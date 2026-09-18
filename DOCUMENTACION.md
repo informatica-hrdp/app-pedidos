@@ -11,7 +11,7 @@ Aplicación web para gestionar pedidos de insumos médicos en un entorno hospita
 - **Backend:** Python con **Flask**.
 - **Base de Datos:** MySQL (`mysql-connector-python`).
 - **Procesamiento de Datos:** `pandas`, `openpyxl`.
-- **Generación de PDFs:** `reportlab` (orientación horizontal / landscape).
+- **Generación de PDFs:** `reportlab` con orientación horizontal (`landscape`), membrete hospitalario, header con logo del hospital, tabla de insumos con estilos de colores y pie de página con fecha de impresión.
 - **Frontend:** HTML5, Tailwind CSS (vía CDN), Vanilla JavaScript (Fetch API, eventos reactivos en tiempo real).
 - **Configuración:** Variables de entorno (`.env`).
 
@@ -35,13 +35,12 @@ Aplicación web para gestionar pedidos de insumos médicos en un entorno hospita
   - `Fecha`: Fecha del pedido (por defecto hoy).
   - `Observación`: Observaciones generales del encabezado.
 - **Búsqueda interactiva con autocompletado en lista desplegable:**
-  - Búsqueda en tiempo real mediante el evento `input` con debounce de 200 ms y cancelación de peticiones con `AbortController`.
-  - Backend optimizado: busca por múltiples palabras y por código en `t_insumos_todo`, con ranking de coincidencia y límite de 40 registros (`LIMIT 40`) para respuesta instantánea.
-  - **Visualización en la lista desplegable:** Muestra únicamente la **Descripción** (con el texto buscado resaltado) y la **Presentación** en la misma línea para una lectura ágil y limpia.
-  - **Navegación con teclado:** Permite desplazarse con flechas `↓` y `↑`, seleccionar con `Enter` y cerrar con `Escape`.
-- **Ventana de selección y cantidad:**
-  - Muestra detallados el **Código**, **Sub Insumo**, **Descripción**, campo de **Observación / Características** (ubicado inmediatamente debajo de la descripción), **Presentación** y **Cantidad Solicitada**.
-  - **Observación por ítem:** Si el usuario ingresa una observación, esta se anexa automáticamente al final de la descripción separada por un guión: `[Descripción] - [Observación]`.
+   - Búsqueda en tiempo real mediante el evento `input` con debounce de 300 ms para evitar peticiones excesivas.
+   - La lista desplegable muestra la **Descripción** y la **Presentación** en cada línea.
+   - El **código** y **subins** no se muestran en la lista pero se guardan en el pedido al seleccionar.
+- **Ventana modal de cantidad:**
+   - Al seleccionar un insumo de la lista, se abre una **ventana modal con estilos hospitalarios** que muestra: **Código**, **Descripción**, **Presentación** y un campo para ingresar la **Cantidad**.
+   - Atajos de teclado: `Escape` para cancelar, `Enter` para confirmar.
 - **Detalle del pedido:**
   - Tabla dinámica con Código, SubInsumo, Descripción (con observación si aplica), Presentación, Cantidad y botón para eliminar ítem.
 - **Acciones:**
