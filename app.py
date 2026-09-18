@@ -22,8 +22,42 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
     SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer,
-    Image, KeepTogether, PageBreak
+    Image, KeepTogether, PageBreak, HRFlowable
 )
+from reportlab.pdfgen import canvas
+
+class NumberedCanvas(canvas.Canvas):
+    def __init__(self, *args, **kwargs):
+        super(NumberedCanvas, self).__init__(*args, **kwargs)
+        self._saved_page_states = []
+
+    def showPage(self):
+        self._saved_page_states.append(dict(self.__dict__))
+        self._startPage()
+
+    def save(self):
+        num_pages = len(self._saved_page_states)
+        for state in self._saved_page_states:
+            self.__dict__.update(state)
+            self.draw_page_number(num_pages)
+            canvas.Canvas.showPage(self)
+        canvas.Canvas.save(self)
+
+    def draw_page_number(self, page_count):
+        self.saveState()
+        self.setFont("Helvetica", 7.5)
+        self.setFillColor(colors.HexColor('#64748b'))
+        # Línea inferior
+        self.setStrokeColor(colors.HexColor('#cbd5e1'))
+        self.setLineWidth(0.75)
+        self.line(28, 28, 792 - 28, 28)
+        # Pie izquierdo
+        self.drawString(28, 17, 'Hospital Interzonal General de Agudos "Dr. Diego Paroissien" • Documento Oficial Interno • Sistema de Pedidos')
+        # Pie derecho
+        page_text = f"Página {self._pageNumber} de {page_count}"
+        self.drawRightString(792 - 28, 17, page_text)
+        self.restoreState()
+
 
 import pandas as pd
 import io
@@ -527,6 +561,11 @@ def exportar_pdf(id_pedido):
             cursor.execute(sql_pedido, (id_pedido,))
             pedido = cursor.fetchone()
 
+            if not pedido:
+                cursor.close()
+                conexion.close()
+                return "Pedido no encontrado", 404
+
             sql_detalle = """
                 SELECT *
                 FROM pedido_detalle
@@ -544,182 +583,359 @@ def exportar_pdf(id_pedido):
             # -------------------------------------
             output = io.BytesIO()
 
-            estilos = getSampleStyleSheet()
+            PAGE_W = 792
+            PAGE_H = 612
+            MARGIN = 28
+
+            doc = SimpleDocTemplate(
+                output,
+                pagesize=landscape(letter),
+                leftMargin=MARGIN,
+                rightMargin=MARGIN,
+                topMargin=MARGIN,
+                bottomMargin=36,
+            )
 
             def esc(text):
                 if text is None:
                     return ""
                 return html_mod.escape(str(text))
 
-            # Estilos personalizados con colores hospitalarios
-            estilos_pedido = ParagraphStyle(
-                'PedidoPersonalizado',
-                parent=estilos['BodyText'],
-                fontSize=9,
-                leading=12,
-                textColor=colors.HexColor('#032533'),
-            )
+            estilos = getSampleStyleSheet()
 
-            titulo_style = ParagraphStyle(
-                'TituloPersonalizado',
+            # Estilos personalizados
+            style_title = ParagraphStyle(
+                'HeaderTitle',
                 parent=estilos['Title'],
-                fontSize=16,
-                leading=18,
+                fontName='Helvetica-Bold',
+                fontSize=18,
+                leading=22,
                 textColor=colors.HexColor('#09475d'),
-                alignment=TA_CENTER,
-                spaceAfter=12,
+                alignment=TA_RIGHT,
+                spaceAfter=3
             )
 
-            info_style = ParagraphStyle(
-                'InfoPersonalizado',
-                parent=estilos['BodyText'],
+            style_subtitle = ParagraphStyle(
+                'HeaderSubtitle',
+                parent=estilos['Normal'],
+                fontName='Helvetica-Bold',
+                fontSize=8,
+                leading=10,
+                textColor=colors.HexColor('#0284c7'),
+                alignment=TA_RIGHT,
+                spaceAfter=3
+            )
+
+            style_emision = ParagraphStyle(
+                'HeaderEmision',
+                parent=estilos['Normal'],
+                fontName='Helvetica',
+                fontSize=8,
+                leading=10.5,
+                textColor=colors.HexColor('#475569'),
+                alignment=TA_RIGHT
+            )
+
+            style_hosp_sub = ParagraphStyle(
+                'HospSub',
+                parent=estilos['Normal'],
+                fontName='Helvetica',
+                fontSize=7.5,
+                leading=9.5,
+                textColor=colors.HexColor('#64748b'),
+                alignment=TA_LEFT
+            )
+
+            style_card_label = ParagraphStyle(
+                'CardLabel',
+                parent=estilos['Normal'],
+                fontName='Helvetica-Bold',
+                fontSize=8,
+                leading=10,
+                textColor=colors.HexColor('#09475d')
+            )
+
+            style_card_val = ParagraphStyle(
+                'CardVal',
+                parent=estilos['Normal'],
+                fontName='Helvetica',
                 fontSize=8.5,
                 leading=11,
-                textColor=colors.HexColor('#032533'),
-                alignment=TA_LEFT,
+                textColor=colors.HexColor('#1e293b')
             )
 
-            doc = SimpleDocTemplate(
-                output,
-                pagesize=landscape(letter),
-                leftMargin=20,
-                rightMargin=20,
-                topMargin=20,
-                bottomMargin=20,
+            style_th = ParagraphStyle(
+                'TableHeader',
+                parent=estilos['Normal'],
+                fontName='Helvetica-Bold',
+                fontSize=8,
+                leading=10,
+                textColor=colors.white,
+                alignment=TA_CENTER
+            )
+
+            style_td = ParagraphStyle(
+                'TableCell',
+                parent=estilos['Normal'],
+                fontName='Helvetica',
+                fontSize=8,
+                leading=10.5,
+                textColor=colors.HexColor('#1e293b')
+            )
+
+            style_td_center = ParagraphStyle(
+                'TableCellCenter',
+                parent=style_td,
+                alignment=TA_CENTER
+            )
+
+            style_td_right = ParagraphStyle(
+                'TableCellRight',
+                parent=style_td,
+                alignment=TA_RIGHT
+            )
+
+            style_firmas_title = ParagraphStyle(
+                'FirmasTitle',
+                parent=estilos['Normal'],
+                fontName='Helvetica-Bold',
+                fontSize=8,
+                leading=10,
+                textColor=colors.HexColor('#09475d'),
+                alignment=TA_CENTER
+            )
+
+            style_firmas_sub = ParagraphStyle(
+                'FirmasSub',
+                parent=estilos['Normal'],
+                fontName='Helvetica',
+                fontSize=7,
+                leading=9,
+                textColor=colors.HexColor('#64748b'),
+                alignment=TA_CENTER
             )
 
             elementos = []
 
             # -------------------------------------
-            # ENCABEZADO CON LOGO
+            # 1. ENCABEZADO CON LOGO Y TÍTULO
             # -------------------------------------
             logo_path = os.path.join(
                 os.path.dirname(os.path.abspath(__file__)),
                 "static", "images", "LogoHospital-fondoTransp.png"
             )
-
             try:
-                logo_img = Image(logo_path, width=120, height=36)
+                logo_img = Image(logo_path, width=175, height=32.6)
             except Exception:
-                logo_img = Paragraph("Hospital Diego Paroissien", titulo_style)
+                logo_img = Paragraph("<b>HOSPITAL DIEGO PAROISSIEN</b>", style_card_label)
 
-            fecha_actual = datetime.now().strftime("%d/%m/%Y %H:%M")
+            header_left = [
+                logo_img,
+                Spacer(1, 3),
+                Paragraph('Hospital Interzonal General de Agudos "Dr. Diego Paroissien"', style_hosp_sub)
+            ]
 
-            encabezado = Table([
-                [logo_img, Paragraph(f"<b>PEDIDO N° {id_pedido}</b>", titulo_style)]
-            ], colWidths=[140, 550])
-            encabezado.setStyle(TableStyle([
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('ALIGN', (0, 0), (0, 0), 'LEFT'),
-                ('ALIGN', (1, 0), (1, 0), 'CENTER'),
+            header_right = [
+                Paragraph("SISTEMA DE GESTIÓN DE SUMINISTROS HOSPITALARIOS", style_subtitle),
+                Paragraph(f"PEDIDO PARA COMPRA N° {id_pedido}", style_title),
+                Paragraph(f"Fecha de Impresión: <b>{datetime.now().strftime('%d/%m/%Y %H:%M')}</b>", style_emision)
+            ]
+
+            header_table = Table([[header_left, header_right]], colWidths=[336, 400])
+            header_table.setStyle(TableStyle([
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
                 ('LEFTPADDING', (0, 0), (-1, -1), 0),
                 ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+                ('TOPPADDING', (0, 0), (-1, -1), 0),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
             ]))
-            elementos.append(encabezado)
+            elementos.append(header_table)
+
+            # Línea divisoria decorativa
+            elementos.append(HRFlowable(width="100%", thickness=2.5, color=colors.HexColor('#09475d'), spaceBefore=2, spaceAfter=8))
+
+            # -------------------------------------
+            # 2. TARJETA DE DATOS DEL PEDIDO
+            # -------------------------------------
+            if hasattr(pedido['FECHA'], 'strftime'):
+                fecha_str = pedido['FECHA'].strftime("%d/%m/%Y")
+            else:
+                try:
+                    fecha_str = datetime.strptime(str(pedido['FECHA']), "%Y-%m-%d").strftime("%d/%m/%Y")
+                except Exception:
+                    fecha_str = str(pedido['FECHA'])
+
+            hora_val = pedido.get('HORA')
+            if hasattr(hora_val, 'strftime'):
+                hora_str = hora_val.strftime("%H:%M:%S")
+            elif isinstance(hora_val, timedelta):
+                total_sec = int(hora_val.total_seconds())
+                h = total_sec // 3600
+                m = (total_sec % 3600) // 60
+                s = total_sec % 60
+                hora_str = f"{h:02d}:{m:02d}:{s:02d}"
+            else:
+                hora_str = str(hora_val or '')
+
+            necesidad_val = str(pedido.get('NECESIDAD', '') or 'Normal').strip()
+            is_urgente = "urgente" in necesidad_val.lower()
+
+            if is_urgente:
+                necesidad_html = '<font color="#b91c1c"><b>URGENTE</b></font>'
+            else:
+                necesidad_html = f'<font color="#0284c7"><b>{esc(necesidad_val)}</b></font>'
+
+            card_data = [
+                [
+                    Paragraph("<b>SERVICIO SOLICITANTE:</b>", style_card_label),
+                    Paragraph(esc(pedido['SERVICIO'] or '-'), style_card_val),
+                    Paragraph("<b>FECHA DEL PEDIDO:</b>", style_card_label),
+                    Paragraph(esc(f"{fecha_str} {hora_str}"), style_card_val),
+                ],
+                [
+                    Paragraph("<b>SOLICITADO POR:</b>", style_card_label),
+                    Paragraph(esc(pedido['SOLICITA'] or 'Personal de Servicio'), style_card_val),
+                    Paragraph("<b>PRIORIDAD / NECESIDAD:</b>", style_card_label),
+                    Paragraph(necesidad_html, style_card_val),
+                ],
+                [
+                    Paragraph("<b>OBSERVACIONES:</b>", style_card_label),
+                    Paragraph(esc(pedido.get('OBSERVACION', '') or 'Sin observaciones.'), style_card_val),
+                    "", ""
+                ]
+            ]
+
+            card_table = Table(card_data, colWidths=[130, 238, 140, 228])
+            card_table.setStyle(TableStyle([
+                ('SPAN', (1, 2), (3, 2)),
+                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8fafc')),
+                ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#cbd5e1')),
+                ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('TOPPADDING', (0, 0), (-1, -1), 4.5),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4.5),
+                ('LEFTPADDING', (0, 0), (-1, -1), 8),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ]))
+            elementos.append(card_table)
             elementos.append(Spacer(1, 10))
 
             # -------------------------------------
-            # DATOS DEL PEDIDO
+            # 3. TABLA DE DETALLE DE INSUMOS
             # -------------------------------------
-            fecha_str = pedido['FECHA'].strftime("%Y-%m-%d") if hasattr(pedido['FECHA'], 'strftime') else str(pedido['FECHA'])
-            hora_str = str(pedido.get('HORA', ''))
+            col_widths = [30, 75, 50, 355, 95, 60, 71]
 
-            info_data = [
-                [Paragraph("<b>Fecha</b>", info_style), Paragraph(esc(f"{fecha_str} {hora_str}"), info_style)],
-                [Paragraph("<b>Servicio</b>", info_style), Paragraph(esc(pedido['SERVICIO'] or '-'), info_style)],
-                [Paragraph("<b>Solicita</b>", info_style), Paragraph(esc(pedido['SOLICITA'] or '-'), info_style)],
-                [Paragraph("<b>Necesidad</b>", info_style), Paragraph(esc(pedido['NECESIDAD'] or '-'), info_style)],
-            ]
-
-            info_table = Table(info_data, colWidths=[100, 400], hAlign='LEFT')
-            info_table.setStyle(TableStyle([
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('LEFTPADDING', (0, 0), (-1, -1), 4),
-                ('RIGHTPADDING', (0, 0), (-1, -1), 4),
-                ('TOPPADDING', (0, 0), (-1, -1), 2),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-                ('LEFTPADDING', (1, 0), (1, -1), 8),
-            ]))
-            elementos.append(info_table)
-
-            # Observación
-            obs_text = esc(pedido.get('OBSERVACION', '') or 'Sin observaciones')
-            elementos.append(Paragraph(f"<b>Observación:</b> {obs_text}", info_style))
-            elementos.append(Spacer(1, 12))
-
-            # -------------------------------------
-            # TABLA DE DETALLE
-            # -------------------------------------
-            data = [[
-                Paragraph("<b>Código</b>", info_style),
-                Paragraph("<b>Subins</b>", info_style),
-                Paragraph("<b>Descripción</b>", info_style),
-                Paragraph("<b>Unidad</b>", info_style),
-                Paragraph("<b>Presentación</b>", info_style),
-                Paragraph("<b>Cantidad</b>", info_style)
+            table_data = [[
+                Paragraph("<b>N°</b>", style_th),
+                Paragraph("<b>CÓDIGO</b>", style_th),
+                Paragraph("<b>SUBINS</b>", style_th),
+                Paragraph("<b>DESCRIPCIÓN DEL INSUMO / ARTÍCULO</b>", style_th),
+                Paragraph("<b>PRESENTACIÓN</b>", style_th),
+                Paragraph("<b>UNIDAD</b>", style_th),
+                Paragraph("<b>CANTIDAD</b>", style_th),
             ]]
 
-            for d in detalles:
-                descripcion = Paragraph(esc(d["DESCRIPCION"]), info_style)
-                data.append([
-                    Paragraph(esc(d["CODIGO"]), info_style),
-                    Paragraph(esc(d["SUBINS"]), info_style),
-                    descripcion,
-                    Paragraph(esc(d["UNIDAD"] or '-'), info_style),
-                    Paragraph(esc(d["PRESENTACION"] or '-'), info_style),
-                    Paragraph(esc(d["CANTIDAD"]), info_style)
+            total_cant = 0
+            for idx, d in enumerate(detalles, start=1):
+                cant = d.get("CANTIDAD", 0)
+                try:
+                    cant_float = float(cant)
+                    cant_str = f"{cant_float:g}"
+                    total_cant += cant_float
+                except Exception:
+                    cant_str = str(cant)
+
+                table_data.append([
+                    Paragraph(str(idx), style_td_center),
+                    Paragraph(esc(d["CODIGO"]), style_td_center),
+                    Paragraph(esc(d["SUBINS"]), style_td_center),
+                    Paragraph(esc(d["DESCRIPCION"]), style_td),
+                    Paragraph(esc(d["PRESENTACION"] or '-'), style_td_center),
+                    Paragraph(esc(d["UNIDAD"] or '-'), style_td_center),
+                    Paragraph(f"<b>{cant_str}</b>", style_td_center),
                 ])
 
-            tabla = Table(
-                data,
-                colWidths=[60, 50, 330, 60, 90, 55]
-            )
+            table_data.append([
+                Paragraph(f"<b>TOTAL RENGLONES: {len(detalles)}</b>", style_card_label),
+                "", "", "", "",
+                Paragraph("<b>TOTAL:</b>", style_td_right),
+                Paragraph(f"<b>{total_cant:g}</b>", style_td_center)
+            ])
 
-            tabla.setStyle(TableStyle([
-                # Header row
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor('#09475d')),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, 0), 8.5),
+            detalle_table = Table(table_data, colWidths=col_widths, repeatRows=1)
+            last_row_idx = len(table_data) - 1
 
-                # Grid
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
-
-                # Data rows
-                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor('#f0f9fc')),
-                ("FONTSIZE", (0, 1), (-1, -1), 8),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-
-                # Alt row coloring
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor('#f0f9fc'), colors.white]),
-            ]))
-
-            elementos.append(tabla)
-
-            # -------------------------------------
-            # PIE DE PÁGINA
-            # -------------------------------------
-            elementos.append(Spacer(1, 12))
-            pie = Table([[
-                Paragraph("<i>Documento interno - Hospital Diego Paroissien</i>", info_style)
-            ]], colWidths=[690])
-            pie.setStyle(TableStyle([
+            t_style = [
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#09475d')),
                 ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('ALIGN', (0, 0), (0, 0), 'LEFT'),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#64748b')),
-            ]))
-            elementos.append(pie)
+                ('TOPPADDING', (0, 0), (-1, 0), 6),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 6),
+                ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+                ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#09475d')),
+                ('ROWBACKGROUNDS', (0, 1), (-1, last_row_idx - 1), [colors.white, colors.HexColor('#f8fafc')]),
+                ('TOPPADDING', (0, 1), (-1, last_row_idx - 1), 4),
+                ('BOTTOMPADDING', (0, 1), (-1, last_row_idx - 1), 4),
+                ('LEFTPADDING', (0, 0), (-1, -1), 5),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 5),
+                ('SPAN', (0, last_row_idx), (4, last_row_idx)),
+                ('BACKGROUND', (0, last_row_idx), (-1, last_row_idx), colors.HexColor('#e2e8f0')),
+                ('TOPPADDING', (0, last_row_idx), (-1, last_row_idx), 5),
+                ('BOTTOMPADDING', (0, last_row_idx), (-1, last_row_idx), 5),
+            ]
+            detalle_table.setStyle(TableStyle(t_style))
+            elementos.append(detalle_table)
 
             # -------------------------------------
-            # GENERAR PDF
+            # 4. BLOQUE DE FIRMAS Y AUTORIZACIÓN
             # -------------------------------------
-            doc.build(elementos)
+            firmas_data = [
+                [
+                    Paragraph("<b>SOLICITANTE</b>", style_firmas_title),
+                    Paragraph("<b>JEFE DE SERVICIO</b>", style_firmas_title),
+                    Paragraph("<b>DEPARTAMENTO DE COMPRAS</b>", style_firmas_title),
+                ],
+                [
+                    Paragraph("Firma y Aclaración", style_firmas_sub),
+                    Paragraph("Firma y Sello", style_firmas_sub),
+                    Paragraph("Recepción y Autorización", style_firmas_sub),
+                ]
+            ]
+
+            inner_firmas = Table(firmas_data, colWidths=[220, 220, 220], rowHeights=[14, 12])
+            inner_firmas.setStyle(TableStyle([
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                ('LINEABOVE', (0, 0), (0, 0), 1, colors.HexColor('#64748b')),
+                ('LINEABOVE', (1, 0), (1, 0), 1, colors.HexColor('#64748b')),
+                ('LINEABOVE', (2, 0), (2, 0), 1, colors.HexColor('#64748b')),
+                ('LEFTPADDING', (0, 0), (-1, -1), 20),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 20),
+                ('TOPPADDING', (0, 0), (-1, 0), 4),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
+            ]))
+
+            firmas_outer = Table([[inner_firmas]], colWidths=[736], hAlign='CENTER')
+            firmas_outer.setStyle(TableStyle([
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('LEFTPADDING', (0, 0), (-1, -1), 30),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 30),
+            ]))
+
+            elementos.append(KeepTogether([
+                Spacer(1, 24),
+                firmas_outer
+            ]))
+
+            # -------------------------------------
+            # 5. GENERAR PDF CON NUMERACIÓN DE PÁGINAS
+            # -------------------------------------
+            doc.build(elementos, canvasmaker=NumberedCanvas)
 
             output.seek(0)
 
             return send_file(
                 output,
-                download_name=f"pedido_{id_pedido}.pdf",
+                download_name=f"pedido_compra_{id_pedido}.pdf",
                 as_attachment=True,
                 mimetype="application/pdf"
             )
