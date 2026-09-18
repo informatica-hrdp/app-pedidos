@@ -606,14 +606,12 @@ def exportar_pdf(id_pedido):
             fecha_actual = datetime.now().strftime("%d/%m/%Y %H:%M")
 
             encabezado = Table([
-                [logo_img, Paragraph(f"<b>PEDIDO N° {id_pedido}</b>", titulo_style),
-                 Paragraph(f"Emitido: {fecha_actual}<br/>Hospital Diego Paroissien", info_style)]
-            ], colWidths=[140, 300, 160])
+                [logo_img, Paragraph(f"<b>PEDIDO N° {id_pedido}</b>", titulo_style)]
+            ], colWidths=[140, 550])
             encabezado.setStyle(TableStyle([
                 ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
                 ('ALIGN', (0, 0), (0, 0), 'LEFT'),
                 ('ALIGN', (1, 0), (1, 0), 'CENTER'),
-                ('ALIGN', (2, 0), (2, 0), 'RIGHT'),
                 ('LEFTPADDING', (0, 0), (-1, -1), 0),
                 ('RIGHTPADDING', (0, 0), (-1, -1), 0),
             ]))
@@ -703,13 +701,11 @@ def exportar_pdf(id_pedido):
             # -------------------------------------
             elementos.append(Spacer(1, 12))
             pie = Table([[
-                Paragraph("<i>Documento interno - Hospital Diego Paroissien</i>", info_style),
-                Paragraph(f"<i>Im preso el: {fecha_actual}</i>", info_style)
-            ]], colWidths=[450, 180])
+                Paragraph("<i>Documento interno - Hospital Diego Paroissien</i>", info_style)
+            ]], colWidths=[690])
             pie.setStyle(TableStyle([
                 ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
                 ('ALIGN', (0, 0), (0, 0), 'LEFT'),
-                ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
                 ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#64748b')),
             ]))
             elementos.append(pie)
