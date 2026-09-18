@@ -1,0 +1,851 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Pedido | Sistema de Pedidos{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+    <div>
+        <h2 class="text-2xl font-bold" style="color: #032533;">📄 Nuevo Pedido de Insumos</h2>
+        <p class="text-sm" style="color: #64748b; margin-top: 2px;">Hospital Diego Paroissien</p>
+    </div>
+    <div class="flex gap-2">
+        <a href="/" class="btn btn-outline">⬅ Volver al Menú</a>
+        <a href="/logout" class="btn btn-danger">Salir</a>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-lg border border-[#e0f2f7] p-6 mb-6">
+    <h3 class="font-bold text-lg mb-4" style="color: #09475d; border-bottom: 2px solid #e0f2f7; padding-bottom: 8px;">📄 Datos Generales del Pedido</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">Servicio</label>
+            <input type="text" id="servicio" class="input-field" value="{{ usuario }}" readonly>
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">Solicita</label>
+            <input type="text" id="solicita" class="input-field" placeholder="Nombre">
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">Necesidad</label>
+            <select id="necesidad" class="input-field">
+                <option value="Prioridad Baja">Prioridad Baja</option>
+                <option value="Prioridad Media">Prioridad Media</option>
+                <option value="Urgente" selected>Urgente</option>
+                <option value="Inmediatamente">Inmediatamente</option>
+                <option value="Por Receta">Por Receta</option>
+                <option value="Por Licitación">Por Licitación</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">Fecha</label>
+            <input type="date" id="fecha" class="input-field">
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">Observación</label>
+        <textarea id="observacion" class="input-field" rows="3" placeholder="Ingrese observaciones..."></textarea>
+    </div>
+</div>
+
+<!-- SELECCIÓN DE INSUMOS CON AUTOCOMPLETADO DESPLEGABLE -->
+<div class="bg-white rounded-2xl shadow-lg border border-[#e0f2f7] p-6 mb-6">
+    <h3 class="font-bold text-lg mb-4" style="color: #09475d; border-bottom: 2px solid #e0f2f7; padding-bottom: 8px;">🔍 Selección de Insumos</h3>
+
+    <div class="relative" id="busquedaContainer">
+        <label for="buscar" class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">
+            Buscar Insumo <span class="font-normal text-xs text-[#64748b] capitalize">(escriba descripción o código para ver opciones)</span>
+        </label>
+        
+        <div class="relative flex items-center">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none" style="color: #0082a6;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" l2="21" y2="21"></line>
+                </svg>
+            </span>
+            
+            <input type="text" id="buscar" class="input-field pl-10 pr-24" 
+                   placeholder="Escriba para buscar por nombre o código (ej: gasa, suero, jeringa, 3202)..." 
+                   autocomplete="off" spellcheck="false">
+
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 gap-2">
+                <button type="button" id="btnLimpiarBusqueda" onclick="limpiarBusqueda()" 
+                        class="hidden text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100 transition" 
+                        title="Limpiar búsqueda">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <div id="spinnerBusqueda" class="hidden text-[#0082a6] animate-spin">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- LISTA DESPLEGABLE FLOTANTE DE RESULTADOS -->
+        <div id="contenedorResultados" class="dropdown-resultados hidden">
+            <div id="dropdownHeader" class="dropdown-header">
+                <span id="dropdownHeaderTexto">Insumos encontrados</span>
+                <span class="text-xs text-slate-500 font-normal hidden sm:inline">Use ↑ / ↓ para moverte • Enter para elegir • Esc para cerrar</span>
+            </div>
+            <div id="resultadoBusqueda" class="dropdown-lista"></div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-lg border border-[#e0f2f7] p-6 mb-6">
+    <div class="flex justify-between items-center mb-4" style="border-bottom: 2px solid #e0f2f7; padding-bottom: 8px;">
+        <h3 class="font-bold text-lg" style="color: #09475d;">📦 Detalle del Pedido</h3>
+        <div class="bg-[#e8f5e9] text-[#198754] px-4 py-2 rounded-lg font-bold">
+            Total Items: <span id="totalItems">0</span>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full" style="border-collapse: collapse;">
+            <thead>
+                <tr style="background: #09475d;">
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Código</th>
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">SubInsumo</th>
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Descripción</th>
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Presentación</th>
+                    <th class="text-white px-3 py-2 text-center text-xs font-bold">Cantidad</th>
+                    <th class="text-white px-3 py-2 text-center text-xs font-bold">Acción</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyPedido" style="background: #fff;">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-lg border border-[#e0f2f7] p-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <button onclick="guardarPedido()"
+            class="btn btn-success flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1 0-4h7.59l1.78-1.78a2 2 0 0 1 2.83.57L19 15.5V18a2 2 0 0 0 2 2v3zm0-7V7a2 2 0 0 0-.89-1.7l-5-3a2 2 0 0 0-2.22 0L5.89 5.3a2 2 0 0 0-1 1.7v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2z"></path></svg>
+            Guardar Pedido
+        </button>
+
+        <button onclick="exportarExcel()"
+            class="btn btn-primary flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="6 2 6 8 20 8"></polyline></svg>
+            Excel
+        </button>
+
+        <button onclick="exportarPDF()"
+            class="btn btn-danger flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4"></path><path d="M4 10l7-7 7 7"></path></svg>
+            PDF
+        </button>
+
+        <button onclick="limpiarFormulario()"
+            class="btn btn-outline flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v6"></path><path d="M6 11h12"></path><path d="M12 11L9 14l3 3 7-7"></path></svg>
+            Nuevo Pedido
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("fecha").value = new Date().toISOString().split("T")[0];
+
+let detalles = [];
+let ultimoPedido = 0;
+let itemSeleccionado = null;
+
+// Variables para búsqueda y lista desplegable
+let timerBusqueda = null;
+let abortControllerActual = null;
+let insumosEncontrados = [];
+let indiceActivo = -1;
+
+const inputBuscar = document.getElementById("buscar");
+const contenedorResultados = document.getElementById("contenedorResultados");
+const resultadoBusqueda = document.getElementById("resultadoBusqueda");
+const dropdownHeaderTexto = document.getElementById("dropdownHeaderTexto");
+const btnLimpiar = document.getElementById("btnLimpiarBusqueda");
+const spinner = document.getElementById("spinnerBusqueda");
+const busquedaContainer = document.getElementById("busquedaContainer");
+
+// Escuchar evento INPUT para responder en tiempo real mientras se escribe
+inputBuscar.addEventListener("input", function() {
+    const texto = inputBuscar.value;
+    
+    // Control de botón limpiar
+    if (texto.trim().length > 0) {
+        btnLimpiar.classList.remove("hidden");
+    } else {
+        btnLimpiar.classList.add("hidden");
+    }
+
+    clearTimeout(timerBusqueda);
+    
+    if (texto.trim().length < 2) {
+        cerrarDropdown();
+        insumosEncontrados = [];
+        indiceActivo = -1;
+        spinner.classList.add("hidden");
+        if (abortControllerActual) abortControllerActual.abort();
+        return;
+    }
+
+    // Mostrar spinner y debounced search (200 ms)
+    spinner.classList.remove("hidden");
+    timerBusqueda = setTimeout(() => {
+        ejecutarBusqueda(texto.trim());
+    }, 200);
+});
+
+// Navegación por teclado en el input de búsqueda
+inputBuscar.addEventListener("keydown", function(e) {
+    if (insumosEncontrados.length === 0 && contenedorResultados.classList.contains("hidden")) {
+        return;
+    }
+
+    if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (contenedorResultados.classList.contains("hidden")) {
+            abrirDropdown();
+        } else if (insumosEncontrados.length > 0) {
+            indiceActivo = (indiceActivo + 1) % insumosEncontrados.length;
+            actualizarItemActivo();
+        }
+    } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!contenedorResultados.classList.contains("hidden") && insumosEncontrados.length > 0) {
+            indiceActivo = indiceActivo <= 0 ? insumosEncontrados.length - 1 : indiceActivo - 1;
+            actualizarItemActivo();
+        }
+    } else if (e.key === "Enter") {
+        if (!contenedorResultados.classList.contains("hidden") && insumosEncontrados.length > 0) {
+            e.preventDefault();
+            if (indiceActivo >= 0 && indiceActivo < insumosEncontrados.length) {
+                seleccionarInsumoPorIndice(indiceActivo);
+            } else if (insumosEncontrados.length === 1) {
+                seleccionarInsumoPorIndice(0);
+            }
+        }
+    } else if (e.key === "Escape") {
+        cerrarDropdown();
+    }
+});
+
+// Reabrir dropdown si se hace foco y hay texto previo
+inputBuscar.addEventListener("focus", function() {
+    if (inputBuscar.value.trim().length >= 2 && insumosEncontrados.length > 0) {
+        abrirDropdown();
+    }
+});
+
+// Cerrar dropdown si se hace clic fuera
+document.addEventListener("click", function(e) {
+    if (busquedaContainer && !busquedaContainer.contains(e.target)) {
+        cerrarDropdown();
+    }
+});
+
+// Cerrar modal con ESC o confirmar con Enter
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && itemSeleccionado) {
+        cerrarModal();
+    }
+    if (e.key === "Enter" && itemSeleccionado && (document.activeElement.id === "modal-cantidad-input" || document.activeElement.id === "modal-observacion-input")) {
+        e.preventDefault();
+        confirmarCantidad();
+    }
+});
+
+function abrirDropdown() {
+    contenedorResultados.classList.remove("hidden");
+}
+
+function cerrarDropdown() {
+    contenedorResultados.classList.add("hidden");
+    indiceActivo = -1;
+    quitarItemActivo();
+}
+
+function limpiarBusqueda() {
+    inputBuscar.value = "";
+    btnLimpiar.classList.add("hidden");
+    spinner.classList.add("hidden");
+    cerrarDropdown();
+    insumosEncontrados = [];
+    if (abortControllerActual) abortControllerActual.abort();
+    inputBuscar.focus();
+}
+
+function escapeHtml(text) {
+    if (!text) return "";
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function resaltarTexto(textoOriginal, query) {
+    if (!textoOriginal) return "Sin descripción";
+    const seguro = escapeHtml(textoOriginal);
+    const palabras = query.trim().split(/\s+/).filter(Boolean);
+    if (palabras.length === 0) return seguro;
+
+    // Escapar caracteres especiales para RegExp
+    const patron = palabras.map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join("|");
+    try {
+        const regex = new RegExp(`(${patron})`, "gi");
+        return seguro.replace(regex, '<mark class="highlight-match">$1</mark>');
+    } catch(e) {
+        return seguro;
+    }
+}
+
+function ejecutarBusqueda(texto) {
+    if (abortControllerActual) {
+        abortControllerActual.abort();
+    }
+    abortControllerActual = new AbortController();
+
+    fetch("/buscar_insumos?q=" + encodeURIComponent(texto), { signal: abortControllerActual.signal })
+        .then(res => {
+            if (!res.ok) throw new Error("Error en el servidor");
+            return res.json();
+        })
+        .then(data => {
+            spinner.classList.add("hidden");
+            if (!Array.isArray(data)) {
+                mostrarError("No se pudieron cargar los insumos");
+                return;
+            }
+
+            insumosEncontrados = data;
+            indiceActivo = -1;
+
+            if (data.length === 0) {
+                dropdownHeaderTexto.textContent = "Sin coincidencias";
+                resultadoBusqueda.innerHTML = `
+                    <div class="px-4 py-6 text-center text-slate-500">
+                        <div class="text-2xl mb-1">🔍</div>
+                        <p class="text-sm font-semibold text-slate-700">No se encontraron insumos</p>
+                        <p class="text-xs text-slate-400 mt-0.5">No hay insumos que contengan "<b>${escapeHtml(texto)}</b>". Pruebe con otra palabra o código.</p>
+                    </div>
+                `;
+                abrirDropdown();
+                return;
+            }
+
+            dropdownHeaderTexto.textContent = `${data.length} insumo${data.length > 1 ? 's' : ''} encontrado${data.length > 1 ? 's' : ''}`;
+
+            let html = "";
+            data.forEach((item, index) => {
+                const descripResaltada = resaltarTexto(item.DESCRIPCI, texto);
+                const presentacion = escapeHtml(item.PRESENTACI || "N/D");
+
+                html += `
+                <div class="item-insumo" id="insumo-item-${index}" 
+                     role="button" tabindex="0" 
+                     onclick="seleccionarInsumoPorIndice(${index})"
+                     onmouseenter="establecerIndiceActivo(${index})">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0 flex items-center flex-wrap gap-2">
+                            <span class="item-descrip">${descripResaltada}</span>
+                            <span class="badge-tag badge-pres shrink-0 font-medium">📦 ${presentacion}</span>
+                        </div>
+                        <div class="shrink-0 flex items-center">
+                            <span class="btn-seleccionar">
+                                + Elegir
+                            </span>
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            resultadoBusqueda.innerHTML = html;
+            abrirDropdown();
+        })
+        .catch(err => {
+            if (err.name === 'AbortError') return;
+            spinner.classList.add("hidden");
+            mostrarError("Error al consultar el servidor");
+        });
+}
+
+function mostrarError(mensaje) {
+    dropdownHeaderTexto.textContent = "Error";
+    resultadoBusqueda.innerHTML = `
+        <div class="px-4 py-4 text-center text-red-500 text-sm">
+            ⚠️ ${escapeHtml(mensaje)}
+        </div>
+    `;
+    abrirDropdown();
+}
+
+function establecerIndiceActivo(index) {
+    indiceActivo = index;
+    actualizarItemActivo(false);
+}
+
+function actualizarItemActivo(scroll = true) {
+    quitarItemActivo();
+    if (indiceActivo >= 0 && indiceActivo < insumosEncontrados.length) {
+        const el = document.getElementById(`insumo-item-${indiceActivo}`);
+        if (el) {
+            el.classList.add("item-activo");
+            if (scroll) {
+                el.scrollIntoView({ block: "nearest" });
+            }
+        }
+    }
+}
+
+function quitarItemActivo() {
+    const previos = resultadoBusqueda.querySelectorAll(".item-activo");
+    previos.forEach(el => el.classList.remove("item-activo"));
+}
+
+function seleccionarInsumoPorIndice(index) {
+    if (index < 0 || index >= insumosEncontrados.length) return;
+    const item = insumosEncontrados[index];
+    agregarInsumo(item);
+}
+
+function agregarInsumo(item) {
+    let existe = detalles.find(x => x.codigo == item.INSUMO && x.subins == item.SUBINS);
+    if (existe) {
+        showToast("El insumo ya fue agregado al pedido", "warning");
+        cerrarDropdown();
+        inputBuscar.focus();
+        return;
+    }
+
+    cerrarDropdown();
+
+    // Guardar referencia del item y abrir modal para especificar cantidad
+    itemSeleccionado = item;
+
+    document.getElementById("modal-codigo").textContent = item.INSUMO || 'S/C';
+    document.getElementById("modal-subins").textContent = (item.SUBINS !== null && item.SUBINS !== undefined) ? item.SUBINS : '0';
+    document.getElementById("modal-descripcion").textContent = item.DESCRIPCI || 'Sin descripción';
+    document.getElementById("modal-presentacion").textContent = item.PRESENTACI || 'N/D';
+    
+    const inputCantidad = document.getElementById("modal-cantidad-input");
+    inputCantidad.value = 1;
+    const inputObservacion = document.getElementById("modal-observacion-input");
+    if (inputObservacion) inputObservacion.value = "";
+    document.getElementById("modal-cantidad").classList.add("active");
+    
+    setTimeout(() => {
+        inputCantidad.focus();
+        inputCantidad.select();
+    }, 50);
+}
+
+function renderTabla() {
+    let html = "";
+    detalles.forEach((item, index) => {
+        html += `
+        <tr class="hover:bg-[#f8f9fa] transition-colors border-b">
+            <td class="px-3 py-2 border text-sm font-mono font-semibold" style="color: #006a8a;">${escapeHtml(item.codigo)}</td>
+            <td class="px-3 py-2 border text-sm font-mono text-center">${escapeHtml(item.subins)}</td>
+            <td class="px-3 py-2 border text-sm font-medium" style="color: #032533;">${escapeHtml(item.descripcion)}</td>
+            <td class="px-3 py-2 border text-sm text-slate-600">${escapeHtml(item.presentacion)}</td>
+            <td class="px-3 py-2 border text-center font-bold text-sm" style="color: #09475d;">${escapeHtml(item.cantidad)}</td>
+            <td class="px-3 py-2 border text-center">
+                <button class="btn btn-danger btn-sm text-xs py-1 px-2.5" onclick="eliminarItem(${index})">Eliminar</button>
+            </td>
+        </tr>`;
+    });
+    document.getElementById("tbodyPedido").innerHTML = html;
+    document.getElementById("totalItems").innerText = detalles.length;
+}
+
+function eliminarItem(index) {
+    detalles.splice(index, 1);
+    renderTabla();
+}
+
+function cerrarModal() {
+    document.getElementById("modal-cantidad").classList.remove("active");
+    itemSeleccionado = null;
+    inputBuscar.focus();
+}
+
+function confirmarCantidad() {
+    const cantidadInput = document.getElementById("modal-cantidad-input");
+    const cantidad = cantidadInput.value.trim();
+    if (!cantidad || parseInt(cantidad) < 1) {
+        showToast("Ingrese una cantidad válida", "warning");
+        cantidadInput.focus();
+        return;
+    }
+    if (!itemSeleccionado) {
+        return;
+    }
+
+    const obsInput = document.getElementById("modal-observacion-input");
+    const observacion = obsInput ? obsInput.value.trim() : "";
+    let descripcionFinal = itemSeleccionado.DESCRIPCI || "Sin descripción";
+    if (observacion) {
+        descripcionFinal = `${descripcionFinal} - ${observacion}`;
+    }
+
+    detalles.push({
+        codigo: itemSeleccionado.INSUMO,
+        subins: itemSeleccionado.SUBINS,
+        descripcion: descripcionFinal,
+        unidad: "",
+        presentacion: itemSeleccionado.PRESENTACI,
+        cantidad: cantidad
+    });
+
+    renderTabla();
+    document.getElementById("modal-cantidad").classList.remove("active");
+    itemSeleccionado = null;
+
+    // Limpiar campo de búsqueda y volver a posicionar el cursor para el siguiente insumo
+    limpiarBusqueda();
+    showToast("Insumo agregado al pedido", "success");
+}
+
+function guardarPedido() {
+    if (detalles.length === 0) {
+        showToast("Debe agregar al menos un insumo al pedido", "warning");
+        return;
+    }
+
+    let datos = {
+        servicio: document.getElementById("servicio").value,
+        solicita: document.getElementById("solicita").value,
+        necesidad: document.getElementById("necesidad").value,
+        observacion: document.getElementById("observacion").value,
+        detalles: detalles
+    };
+
+    fetch("/guardar_pedido", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            ultimoPedido = data.id_pedido;
+            showToast("✅ Pedido guardado correctamente N° " + ultimoPedido, "success");
+        } else {
+            showToast(data.error || "Error al guardar el pedido", "error");
+        }
+    })
+    .catch(() => {
+        showToast("Error de conexión con el servidor", "error");
+    });
+}
+
+function exportarExcel() {
+    if (ultimoPedido == 0) {
+        showToast("Debe guardar el pedido primero", "warning");
+        return;
+    }
+    window.open("/exportar_excel/" + ultimoPedido, "_blank");
+}
+
+function exportarPDF() {
+    if (ultimoPedido == 0) {
+        showToast("Debe guardar el pedido primero", "warning");
+        return;
+    }
+    window.open("/exportar_pdf/" + ultimoPedido, "_blank");
+}
+
+function limpiarFormulario() {
+    document.getElementById("solicita").value = "";
+    document.getElementById("necesidad").value = "Urgente";
+    document.getElementById("observacion").value = "";
+    limpiarBusqueda();
+    detalles = [];
+    ultimoPedido = 0;
+    renderTabla();
+    inputBuscar.focus();
+}
+</script>
+
+<style>
+.input-field {
+    width: 100%;
+    min-height: 45px;
+    border-radius: 0.75rem;
+    border: 1px solid #e0f2f7;
+    padding: 8px 14px;
+    color: #032533;
+    background: #f8fafc;
+    font-size: 0.925rem;
+    transition: all 0.2s ease;
+}
+.input-field:focus {
+    outline: none;
+    border-color: #0082a6;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0, 130, 166, 0.15);
+}
+
+/* LISTA DESPLEGABLE FLOTANTE */
+.dropdown-resultados {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-radius: 0.85rem;
+    box-shadow: 0 20px 25px -5px rgba(3, 37, 51, 0.15), 0 10px 10px -5px rgba(3, 37, 51, 0.08);
+    border: 1px solid #b8e5f0;
+    z-index: 9999;
+    overflow: hidden;
+    animation: dropdownFadeIn 0.18s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-header {
+    background: linear-gradient(180deg, #f0f9fc 0%, #e8f5f9 100%);
+    padding: 0.55rem 0.95rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #006a8a;
+    border-bottom: 1px solid #e0f2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dropdown-lista {
+    max-height: 360px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.dropdown-lista::-webkit-scrollbar {
+    width: 6px;
+}
+.dropdown-lista::-webkit-scrollbar-track {
+    background: #f8fafc;
+}
+.dropdown-lista::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+.dropdown-lista::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.item-insumo {
+    width: 100%;
+    display: block;
+    text-align: left;
+    padding: 0.65rem 0.95rem;
+    border-bottom: 1px solid #f1f5f9;
+    background: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-left-color 0.12s ease;
+    border-left: 4px solid transparent;
+    user-select: none;
+}
+
+.item-insumo:last-child {
+    border-bottom: none;
+}
+
+.item-insumo:hover, 
+.item-insumo.item-activo {
+    background: #f0f9fc;
+    border-left-color: #0082a6;
+}
+
+.item-descrip {
+    color: #032533;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.highlight-match {
+    background-color: #fef08a;
+    color: #854d0e;
+    font-weight: 700;
+    padding: 0 2px;
+    border-radius: 3px;
+}
+
+.badge-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.35rem;
+    line-height: 1.2;
+}
+
+.badge-code {
+    background: #e0f2f7;
+    color: #006a8a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.badge-sub {
+    background: #f1f5f9;
+    color: #475569;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.badge-pres {
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.badge-price {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.btn-seleccionar {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #0082a6;
+    background: #e0f2f7;
+    padding: 0.25rem 0.55rem;
+    border-radius: 0.375rem;
+    transition: all 0.15s ease;
+}
+
+.item-insumo:hover .btn-seleccionar,
+.item-insumo.item-activo .btn-seleccionar {
+    background: #0082a6;
+    color: #ffffff;
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 37, 51, 0.55);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.15s ease;
+}
+.modal-overlay.active { display: flex; }
+.modal-dialog {
+    background: white;
+    border-radius: 1.25rem;
+    width: 90%;
+    max-width: 480px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    animation: modalScale 0.2s ease-out;
+}
+
+@keyframes modalScale {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #006a8a 0%, #3eb2d0 100%);
+    color: white;
+    padding: 1.25rem 1.5rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+.modal-body {
+    padding: 1.5rem;
+}
+.modal-footer {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e0f2f7;
+    background: #f8fafc;
+}
+</style>
+
+<!-- Modal para ingresar cantidad -->
+<div id="modal-cantidad" class="modal-overlay">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            ➕ Agregar Insumo al Pedido
+        </div>
+        <div class="modal-body">
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: #09475d;">Código</label>
+                        <div class="input-field flex items-center font-mono font-bold text-sm" id="modal-codigo" style="background: #f8fafc; color: #006a8a;"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: #09475d;">Sub Insumo</label>
+                        <div class="input-field flex items-center font-mono font-bold text-sm" id="modal-subins" style="background: #f8fafc; color: #006a8a;"></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: #09475d;">Descripción</label>
+                    <div class="input-field flex items-center text-sm font-semibold" id="modal-descripcion" style="background: #f8fafc; color: #032533; min-height: 52px;"></div>
+                </div>
+                <div>
+                    <label for="modal-observacion-input" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: #09475d;">
+                        Observación / Características <span class="font-normal text-xs text-slate-400 capitalize">(opcional)</span>
+                    </label>
+                    <input type="text" id="modal-observacion-input"
+                           class="input-field text-sm"
+                           placeholder="Ej: color azul, medida especial, con aguja...">
+                    <p class="text-[11px] text-slate-400 mt-1">Se agregará al final de la descripción separada por un guión (–).</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: #09475d;">Presentación</label>
+                    <div class="input-field flex items-center text-sm" id="modal-presentacion" style="background: #f8fafc; color: #475569;"></div>
+                </div>
+                <div>
+                    <label for="modal-cantidad-input" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: #09475d;">Cantidad Solicitada</label>
+                    <input type="number" id="modal-cantidad-input" min="1" value="1"
+                           class="input-field text-base font-bold"
+                           placeholder="Ingrese la cantidad (ej: 10)">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button onclick="cerrarModal()" class="btn btn-outline">Cancelar</button>
+            <button onclick="confirmarCantidad()"
+                class="btn btn-success flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v6"></path><path d="M6 11h12"></path><path d="M12 11L9 14l3 3 7-7"></path></svg>
+                Confirmar y Agregar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

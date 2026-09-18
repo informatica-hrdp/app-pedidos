@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Consulta de Pedidos | Sistema de Pedidos{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+    <div>
+        <h2 class="text-2xl font-bold" style="color: #032533;">🔍 Consulta de Pedidos</h2>
+        <p class="text-sm" style="color: #64748b; margin-top: 2px;">Hospital Diego Paroissien</p>
+    </div>
+    <div class="flex gap-2">
+        <a href="/pedidos" class="btn btn-secondary flex items-center gap-2">📋 Todos los Pedidos</a>
+        <a href="/" class="btn btn-outline">⬅ Volver al Menú</a>
+        <a href="/logout" class="btn btn-danger">Salir</a>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-lg border border-[#e0f2f7] p-6 mb-6">
+    <h3 class="font-bold text-lg mb-4" style="color: #09475d;">🔍 Filtros de Búsqueda</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">Desde</label>
+            <input type="date" id="desde" class="input-field">
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">Hasta</label>
+            <input type="date" id="hasta" class="input-field">
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">Servicio</label>
+            {% if usuario == "COMPRAS" %}
+                <input type="text" id="servicio" class="input-field" placeholder="Ingrese servicio">
+            {% else %}
+                <input type="text" id="servicio" class="input-field" value="{{ usuario }}" readonly>
+            {% endif %}
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: #09475d;">Necesidad</label>
+            <input type="text" id="necesidad" class="input-field" placeholder="Filtrar por necesidad">
+        </div>
+        <div class="flex items-end">
+            <button onclick="buscar()" class="btn btn-primary w-full">🔎 Buscar</button>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-lg border border-[#e0f2f7] p-6">
+    <div class="flex justify-between items-center mb-4" style="border-bottom: 2px solid #e0f2f7; padding-bottom: 8px;">
+        <h3 class="font-bold text-lg" style="color: #09475d;">📋 Resultados de Pedidos</h3>
+        <button onclick="exportarConsulta()" class="btn btn-success flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="6 2 6 8 20 8"></polyline></svg>
+            Exportar a Excel
+        </button>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full">
+            <thead>
+                <tr style="background: #09475d;">
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Pedido</th>
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Fecha</th>
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Servicio</th>
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Solicita</th>
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Necesidad</th>
+                    <th class="text-white px-3 py-2 text-center text-xs font-bold">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tablaPedidos" class="bg-white divide-y divide-[#e0f2f7]">
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function buscar(){
+    const params = new URLSearchParams({
+        desde: document.getElementById("desde").value,
+        hasta: document.getElementById("hasta").value,
+        servicio: document.getElementById("servicio").value,
+        necesidad: document.getElementById("necesidad").value
+    });
+
+    fetch(`/api/consulta_pedidos?${params.toString()}`)
+        .then(r => r.json())
+        .then(data => {
+            let html = "";
+            data.forEach(p => {
+                html += `
+                <tr class="hover:bg-[#f8f9fa]">
+                    <td class="px-3 py-2 border">${p.ID_PEDIDO}</td>
+                    <td class="px-3 py-2 border">${p.FECHA || '-'}</td>
+                    <td class="px-3 py-2 border">${p.SERVICIO || '-'}</td>
+                    <td class="px-3 py-2 border">${p.SOLICITA || '-'}</td>
+                    <td class="px-3 py-2 border">${p.NECESIDAD || '-'}</td>
+                    <td class="px-3 py-2 border text-center">
+                        <a href="/pedido/${p.ID_PEDIDO}" class="btn btn-outline btn-sm">📄 Ver</a>
+                        <a href="/exportar_excel/${p.ID_PEDIDO}" class="btn btn-primary btn-sm">📊 Excel</a>
+                        <a href="/exportar_pdf/${p.ID_PEDIDO}" class="btn btn-danger btn-sm">📄 PDF</a>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById("tablaPedidos").innerHTML = html ||
+                '<tr><td colspan="6" class="text-center py-8" style="color: #64748b;">No se encontraron pedidos con los filtros ingresados</td></tr>';
+        })
+        .catch(e => {
+            showToast("Error al buscar pedidos", "error");
+        });
+}
+
+function exportarConsulta(){
+    const params = new URLSearchParams({
+        desde: document.getElementById("desde").value,
+        hasta: document.getElementById("hasta").value,
+        servicio: document.getElementById("servicio").value,
+        necesidad: document.getElementById("necesidad").value
+    }).toString();
+
+    window.open(`/exportar_consulta_excel?${params}`, "_blank");
+}
+
+window.onload = buscar;
+</script>
+
+<style>
+.input-field {
+    width: 100%;
+    min-height: 45px;
+    border-radius: 0.75rem;
+    border: 1px solid #e0f2f7;
+    padding: 8px 12px;
+    color: #032533;
+    background: #f8fafc;
+    transition: all 0.2s ease;
+}
+.input-field:focus {
+    outline: none;
+    border-color: #3eb2d0;
+    background: #ffffff;
+}
+.btn-sm {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Pedido N° {{ pedido.ID_PEDIDO }} | Sistema de Pedidos{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+    <div>
+        <h2 class="text-2xl font-bold" style="color: #032533;">📄 Pedido N° {{ pedido.ID_PEDIDO }}</h2>
+        <p class="text-sm" style="color: #64748b; margin-top: 2px;">Hospital Diego Paroissien</p>
+    </div>
+    <div class="flex gap-2">
+        <a href="/pedidos" class="btn btn-secondary">📋 Todos los Pedidos</a>
+        <a href="/consulta_pedidos" class="btn btn-outline">🔍 Consulta</a>
+        <a href="/exportar_excel/{{ pedido.ID_PEDIDO }}" class="btn btn-primary">📊 Excel</a>
+        <a href="/exportar_pdf/{{ pedido.ID_PEDIDO }}" class="btn btn-danger">📄 PDF</a>
+        <a href="/" class="btn btn-outline">⬅ Menú Principal</a>
+        <a href="/logout" class="btn btn-danger">Salir</a>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-lg border border-[#e0f2f7] p-6 mb-6">
+    <h3 class="font-bold text-lg mb-4" style="color: #09475d; border-bottom: 2px solid #e0f2f7; padding-bottom: 8px;">📄 Datos del Pedido</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="info-card">
+            <div class="info-card-title">📋 Información Básica</div>
+            <div><b>ID Pedido:</b> {{ pedido.ID_PEDIDO }}</div>
+            <div><b>Fecha:</b> {{ pedido.FECHA.strftime('%Y-%m-%d') if pedido.FECHA else '-' }}</div>
+            <div><b>Hora:</b> {{ pedido.HORA or '-' }}</div>
+        </div>
+        <div class="info-card">
+            <div class="info-card-title">🏥 Servicio</div>
+            <div><b>Servicio:</b> {{ pedido.SERVICIO or '-' }}</div>
+            <div><b>Solicita:</b> {{ pedido.SOLICITA or '-' }}</div>
+            <div><b>Necesidad:</b> {{ pedido.NECESIDAD or '-' }}</div>
+        </div>
+        <div class="info-card">
+            <div class="info-card-title">📝 Observaciones</div>
+            <div class="whitespace-pre-wrap">{{ pedido.OBSERVACION or 'Sin observaciones' }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-lg border border-[#e0f2f7] p-6">
+    <h3 class="font-bold text-lg mb-4" style="color: #09475d; border-bottom: 2px solid #e0f2f7; padding-bottom: 8px;">
+        📦 Detalle de Insumos ({{ detalles|length }} items)
+    </h3>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full">
+            <thead>
+                <tr style="background: #09475d;">
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">#</th>
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Código</th>
+                    <th class="text-white px-3 py-2 text-left text-xs font-bold">Subins</th>
+                    <th class="text-white px-3 py-2 text-center text-xs font-bold">Descripción</th>
+                    <th class="text-white px-3 py-2 text-center text-xs font-bold">Unidad</th>
+                    <th class="text-white px-3 py-2 text-center text-xs font-bold">Presentación</th>
+                    <th class="text-white px-3 py-2 text-center text-xs font-bold">Cantidad</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-[#e0f2f7]">
+                {% for d in detalles %}
+                <tr class="hover:bg-[#f8f9fa]">
+                    <td class="px-3 py-2 border">{{ loop.index }}</td>
+                    <td class="px-3 py-2 border">{{ d.CODIGO or '-' }}</td>
+                    <td class="px-3 py-2 border">{{ d.SUBINS or '-' }}</td>
+                    <td class="px-3 py-2 border">{{ d.DESCRIPCION or '-' }}</td>
+                    <td class="px-3 py-2 border text-center">{{ d.UNIDAD or '-' }}</td>
+                    <td class="px-3 py-2 border text-center">{{ d.PRESENTACION or '-' }}</td>
+                    <td class="px-3 py-2 border text-center font-bold">{{ d.CANTIDAD or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-8" style="color: #64748b;">No hay detalles registrados</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+.info-card {
+    background: #f8fafc;
+    border: 1px solid #e0f2f7;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.88rem;
+}
+.info-card-title {
+    font-weight: 700;
+    color: #006a8a;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid #e0f2f7;
+    padding-bottom: 0.25rem;
+}
+</style>
+{% endblock %}

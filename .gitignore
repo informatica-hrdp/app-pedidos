@@ -1,0 +1,24 @@
+# Variables de entorno y secretos
+.env
+
+# Python bytecode y cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Entornos virtuales
+venv/
+env/
+ENV/
+
+# IDEs y editores
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Archivos temporales de agentes/herramientas
+.kilo/
+*.log
