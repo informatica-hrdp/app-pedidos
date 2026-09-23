@@ -122,9 +122,9 @@ flask==3.1.3
 mysql-connector-python==26.7.0
 pandas==3.0.5
 openpyxl==3.1.5
-reportlab>=4.2.5
+reportlab==5.0.1
 python-dotenv==1.2.3
-Werkzeug>=3.0.0
+Werkzeug==3.1.8
 ```
 
 Para instalar las dependencias en un nuevo entorno:
