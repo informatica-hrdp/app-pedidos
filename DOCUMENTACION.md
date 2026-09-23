@@ -27,6 +27,9 @@ Aplicación web para gestionar pedidos de insumos médicos en un entorno hospita
 - `/` — Redirige a `menu_compras.html` o `menu_usuario.html` según el rol.
 - `/menu_compras` — Menú específico para usuarios con rol COMPRAS (hacer pedido, consultar pedidos, importar catálogo SIDICO).
 
+> [!SECURITY]
+> Todas las rutas requieren autenticación. El login es obligatorio para acceder a cualquier funcionalidad del sistema. Las rutas que manejan datos sensibles (pedidos, exportaciones, consultas) verifican la sesión del usuario y devuelven `401 No autorizado` o redirigen a `/login` si no hay sesión activa.
+
 ### C. Pedidos de Insumos (`/pedido`)
 - **Datos generales del pedido:**
   - `Servicio`: Solo lectura, asignado automáticamente al usuario en sesión.
@@ -76,25 +79,28 @@ Aplicación web para gestionar pedidos de insumos médicos en un entorno hospita
 
 ## 5. Endpoints de la API
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| GET | `/login` | Vista de inicio de sesión |
-| POST | `/api/login` | Autenticación con verificación de credenciales |
-| GET | `/logout` | Cierre de sesión del usuario |
-| GET | `/` | Enrutamiento inicial según rol de usuario |
-| GET | `/menu_compras` | Menú principal de Compras |
-| GET | `/pedido` | Formulario de nuevo pedido de insumos |
-| GET | `/buscar_insumos?q={texto}` | Búsqueda optimizada de insumos con autocompletado |
-| POST | `/guardar_pedido` | Inserta encabezado y detalle del pedido en la base de datos |
-| GET | `/pedidos` | Listado general de todos los pedidos |
-| GET | `/pedido/<id>` | Visualización detallada de un pedido |
-| GET | `/consulta_pedidos` | Vista de consulta con filtros |
-| GET | `/api/consulta_pedidos` | API de consulta de pedidos filtrada |
-| GET | `/exportar_consulta_excel` | Exporta la consulta filtrada a Excel |
-| GET | `/exportar_excel/<id>` | Exporta pedido individual a Excel |
-| GET | `/exportar_pdf/<id>` | Exporta pedido individual a PDF |
-| GET | `/importar_insumos` | Vista para importación de insumos SIDICO |
-| POST | `/api/importar_insumos` | Procesa y carga el archivo Excel de insumos en la base de datos |
+> [!NOTE]
+> Todos los endpoints requieren autenticacion (sesion activa) excepto `/login` y `/api/login`. Las rutas que requieren rol especifico verifican la columna `APLICACIONES` o el nombre de usuario `COMPRAS`.
+
+| Metodo | Ruta | Descripcion | Auth |
+|--------|------|-------------|------|
+| GET | `/login` | Vista de inicio de sesion | Publica |
+| POST | `/api/login` | Autenticacion con verificacion de credenciales | Publica |
+| GET | `/logout` | Cierre de sesion del usuario | Requerida |
+| GET | `/` | Enrutamiento inicial segun rol de usuario | Requerida |
+| GET | `/menu_compras` | Menu principal de Compras | Requerida |
+| GET | `/pedido` | Formulario de nuevo pedido de insumos | Requerida |
+| GET | `/buscar_insumos?q={texto}` | Busqueda optimizada de insumos con autocompletado | Requerida |
+| POST | `/guardar_pedido` | Inserta encabezado y detalle del pedido en la base de datos | Requerida |
+| GET | `/pedidos` | Listado general de todos los pedidos | Requerida |
+| GET | `/pedido/<id>` | Visualizacion detallada de un pedido | Requerida |
+| GET | `/consulta_pedidos` | Vista de consulta con filtros | Requerida |
+| GET | `/api/consulta_pedidos` | API de consulta de pedidos filtrada | Requerida |
+| GET | `/exportar_consulta_excel` | Exporta la consulta filtrada a Excel | Requerida |
+| GET | `/exportar_excel/<id>` | Exporta pedido individual a Excel | Requerida |
+| GET | `/exportar_pdf/<id>` | Exporta pedido individual a PDF | Requerida |
+| GET | `/importar_insumos` | Vista para importacion de insumos SIDICO | Requerida |
+| POST | `/api/importar_insumos` | Procesa y carga el archivo Excel de insumos en la base de datos | Requerida |
 
 ## 6. Variables de Entorno (`.env`)
 
@@ -125,6 +131,17 @@ Para instalar las dependencias en un nuevo entorno:
 ```bash
 pip install -r requirements.txt
 ```
+
+## 8. Historial de Cambios
+
+### v1.1 - 2026-09-23 - Proteccion de rutas y correcciones
+- Agregada proteccion `login_required()` a 9 rutas que la tenian ausente:
+  `/menu_compras`, `/buscar_insumos`, `/guardar_pedido`, `/pedidos`,
+  `/pedido/<id>`, `/exportar_excel/<id>`, `/exportar_pdf/<id>`,
+  `/api/consulta_pedidos`, `/exportar_consulta_excel`
+- Corregida indentacion en funcion `exportar_pdf`
+- Tabla de endpoints actualizada con columna de autenticacion
+- `requirements.txt` actualizado con versiones exactas
 
 ---
 *Hospital Interzonal General de Agudos "Dr. Diego Paroissien" - Módulo de Pedidos.*
