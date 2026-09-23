@@ -52,7 +52,7 @@ class NumberedCanvas(canvas.Canvas):
         self.setLineWidth(0.75)
         self.line(28, 28, 792 - 28, 28)
         # Pie izquierdo
-        self.drawString(28, 17, 'Hospital Interzonal General de Agudos "Dr. Diego Paroissien" • Documento Oficial Interno • Sistema de Pedidos')
+        self.drawString(28, 17, 'Documento Oficial Interno • Sistema de Pedidos')
         # Pie derecho
         page_text = f"Página {self._pageNumber} de {page_count}"
         self.drawRightString(792 - 28, 17, page_text)
@@ -658,16 +658,6 @@ def exportar_pdf(id_pedido):
                 alignment=TA_RIGHT
             )
 
-            style_hosp_sub = ParagraphStyle(
-                'HospSub',
-                parent=estilos['Normal'],
-                fontName='Helvetica',
-                fontSize=7.5,
-                leading=9.5,
-                textColor=colors.HexColor('#64748b'),
-                alignment=TA_LEFT
-            )
-
             style_card_label = ParagraphStyle(
                 'CardLabel',
                 parent=estilos['Normal'],
@@ -749,12 +739,11 @@ def exportar_pdf(id_pedido):
             try:
                 logo_img = Image(logo_path, width=175, height=32.6)
             except Exception:
-                logo_img = Paragraph("<b>HOSPITAL DIEGO PAROISSIEN</b>", style_card_label)
+                logo_img = Paragraph("", style_card_label)
 
             header_left = [
                 logo_img,
                 Spacer(1, 3),
-                Paragraph('Hospital Interzonal General de Agudos "Dr. Diego Paroissien"', style_hosp_sub)
             ]
 
             header_right = [
