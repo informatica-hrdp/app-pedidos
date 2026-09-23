@@ -194,6 +194,10 @@ def home():
 
 @app.route("/menu_compras")
 def menu_compras():
+
+    if not login_required():
+        return redirect("/login")
+
     return render_template(
         "menu_compras.html",
         usuario=session.get("nombre")
@@ -249,6 +253,9 @@ def importar_insumos():
 # -------------------------------------------------------
 @app.route("/buscar_insumos")
 def buscar_insumos():
+
+    if not login_required():
+        return jsonify({"error": "No autenticado"}), 401
 
     texto = request.args.get("q", "")
 
@@ -311,6 +318,9 @@ def buscar_insumos():
 # -------------------------------------------------------
 @app.route("/guardar_pedido", methods=["POST"])
 def guardar_pedido():
+
+    if not login_required():
+        return jsonify({"success": False, "error": "No autenticado"}), 401
 
     try:
 
@@ -412,6 +422,9 @@ def guardar_pedido():
 @app.route("/pedidos")
 def pedidos():
 
+    if not login_required():
+        return redirect("/login")
+
     try:
 
         conexion = conectar()
@@ -442,6 +455,9 @@ def pedidos():
 # -------------------------------------------------------
 @app.route("/pedido/<int:id_pedido>")
 def ver_pedido(id_pedido):
+
+    if not login_required():
+        return redirect("/login")
 
     try:
 
@@ -494,6 +510,9 @@ def ver_pedido(id_pedido):
 # -------------------------------------------------------
 @app.route("/exportar_excel/<int:id_pedido>")
 def exportar_excel(id_pedido):
+
+    if not login_required():
+        return jsonify({"error": "No autenticado"}), 401
 
     try:
 
@@ -548,6 +567,9 @@ def exportar_excel(id_pedido):
 def exportar_pdf(id_pedido):
 
         try:
+
+            if not login_required():
+                return "No autenticado", 401
 
             conexion = conectar()
             cursor = conexion.cursor(dictionary=True)
@@ -952,6 +974,9 @@ def exportar_pdf(id_pedido):
 @app.route("/api/consulta_pedidos")
 def api_consulta_pedidos():
 
+    if not login_required():
+        return jsonify({"error": "No autenticado"}), 401
+
     desde = request.args.get("desde", "")
     hasta = request.args.get("hasta", "")
     necesidad = request.args.get("necesidad", "")
@@ -1090,6 +1115,9 @@ def api_consulta_pedidos():
 # -------------------------------------------------------
 @app.route("/exportar_consulta_excel")
 def exportar_consulta_excel():
+
+    if not login_required():
+        return jsonify({"error": "No autenticado"}), 401
 
     desde = request.args.get("desde", "")
     hasta = request.args.get("hasta", "")
