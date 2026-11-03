@@ -52,3 +52,4 @@ En esas áreas rige solo la constitución.
 2026-11-03 · 001-mvp · se retiró el seguimiento de estado del pedido; se fijó el pedido por servicio; duplicado con ventana de 48 h y aviso.
 2026-11-03 · 001-mvp · clarificación: se fijaron los formatos de exportación (modelo de cotización y FG-68), la auditoría, el servicio por usuario y la disponibilidad 24 h.
 2026-11-03 · 001-mvp · cambio en Etapa 3: administración de usuarios desde el panel del sistema (rol Administrador); tres roles.
+2026-11-03 · 001-mvp · revisión crítica del plan: Compras carga pedidos eligiendo el servicio destinatario (RF-43) y se conserva la observación por insumo (RF-44).

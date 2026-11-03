@@ -3,7 +3,7 @@
 Estado: borrador para clarificación (Etapa 2)
 Fecha: 2026-11-03
 Origen: `docs/notas-requisitos.md`
-Revisión: `spec-lint` aplicado el 2026-11-03 (42 RF, 12 RNF)
+Revisión: `spec-lint` aplicado el 2026-11-03 (44 RF, 12 RNF)
 
 ## 1. Contexto y problema
 
@@ -22,7 +22,7 @@ Criterios de éxito declarados por el Solicitante:
 |-----|----------|-----------------|
 | Administrador | Persona responsable de mantener usuarios y servicios | Crear, habilitar y deshabilitar usuarios, y asignarles un servicio |
 | Servicio | Persona que trabaja en uno de los ~15 servicios | Cargar pedidos y consultar, ver y exportar únicamente los pedidos de su servicio |
-| Compras | Personal del área de Compras | Consultar, ver y exportar los pedidos de todos los servicios; importar el catálogo de insumos |
+| Compras | Personal del área de Compras | Cargar pedidos eligiendo el servicio destinatario; consultar, ver y exportar los pedidos de todos los servicios; importar el catálogo de insumos |
 
 Reglas de identidad:
 - Cada persona que ingresa tiene un usuario y un servicio asignado.
@@ -33,7 +33,7 @@ Reglas de identidad:
 ## 3. Alcance
 
 - Inicio de sesión con usuario y clave.
-- Carga de un pedido con: servicio automático, "Solicita" opcional, necesidad obligatoria, observación opcional y fecha.
+- Carga de un pedido con: servicio automático (o elegido por Compras), "Solicita" opcional, necesidad obligatoria, observación opcional y fecha.
 - Búsqueda de insumos sobre el catálogo con selección y carga de cantidad.
 - Detección de pedido duplicado dentro de 48 horas, con aviso y confirmación de la persona.
 - Guardado atómico del pedido y su detalle.
@@ -67,7 +67,7 @@ Reglas de identidad:
 
 ### Carga del pedido
 
-- **RF-06:** EL SISTEMA asignará automáticamente al pedido el servicio de la persona autenticada y no permitirá modificarlo.
+- **RF-06:** EL SISTEMA asignará automáticamente al pedido el servicio de la persona autenticada cuando su rol sea Servicio, sin permitir modificarlo.
 - **RF-07:** EL SISTEMA permitirá registrar un pedido con una necesidad obligatoria, un "Solicita" opcional, una observación opcional y la fecha del día.
 - **RF-08:** EL SISTEMA aceptará una sola necesidad por pedido, elegida entre estos valores: Prioridad Baja, Prioridad Media, Urgente, Inmediatamente, Por Receta y Por Licitación.
 - **RF-09:** EL SISTEMA permitirá buscar insumos del catálogo por texto.
@@ -78,7 +78,7 @@ Reglas de identidad:
 - **RF-14:** SI el pedido no tiene al menos un insumo, ENTONCES EL SISTEMA impedirá guardarlo y avisará el motivo.
 - **RF-15:** SI alguna cantidad es menor o igual a cero o no es un número válido, ENTONCES EL SISTEMA impedirá guardarlo y avisará el motivo.
 - **RF-16:** SI la necesidad no está seleccionada, ENTONCES EL SISTEMA impedirá guardarlo y avisará el motivo.
-- **RF-17:** SI la persona autenticada no tiene un servicio asignado, ENTONCES EL SISTEMA le impedirá cargar pedidos y le informará que debe contactar a quien administra los usuarios.
+- **RF-17:** SI la persona autenticada tiene el rol Servicio y no tiene un servicio asignado, ENTONCES EL SISTEMA le impedirá cargar pedidos y le informará que debe contactar a quien administra los usuarios.
 - **RF-18:** CUANDO ya exista un pedido del mismo servicio con los mismos insumos y las mismas cantidades dentro de las últimas 48 horas, EL SISTEMA advertirá antes de guardar y solicitará confirmación.
 - **RF-19:** CUANDO la persona cancele tras la advertencia de duplicado, EL SISTEMA no guardará el pedido.
 - **RF-20:** CUANDO se reciba el mismo pedido más de una vez dentro de los 5 segundos, EL SISTEMA guardará un solo pedido.
@@ -113,6 +113,11 @@ Reglas de identidad:
 
 - **RF-41:** DONDE la persona tenga el rol Administrador, EL SISTEMA permitirá crear, habilitar, deshabilitar usuarios y asignarles un servicio.
 - **RF-42:** SI una persona sin rol Administrador intenta acceder a la administración, ENTONCES EL SISTEMA negará el acceso.
+
+### Ajustes de la revisión del plan
+
+- **RF-43:** DONDE la persona tenga el rol Compras, EL SISTEMA le permitirá elegir el servicio destinatario al cargar un pedido.
+- **RF-44:** CUANDO la persona agregue un insumo, EL SISTEMA le permitirá registrar una observación opcional por insumo, que se muestra junto a la descripción en pantalla y en las exportaciones.
 
 ## 6. Requisitos no funcionales (RNF)
 
@@ -173,6 +178,7 @@ Reglas de identidad:
 - **CA-19:** El PDF de un pedido sigue el formato institucional FG-68, con logo, nombre de la institución, columna "Marca" vacía y líneas de firma.
 - **CA-20:** Si "Solicita" está vacío, el campo aparece en blanco en el Excel y en el PDF; si tiene valor, se muestra.
 - **CA-21:** Un administrador crea un usuario, le asigna un servicio y ese usuario puede cargar pedidos; un usuario común no accede a la administración.
+- **CA-22:** Un usuario de Compras carga un pedido para un servicio elegido y el pedido queda asociado a ese servicio.
 
 ## 9. Preguntas abiertas
 
