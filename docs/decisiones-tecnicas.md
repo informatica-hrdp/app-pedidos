@@ -1,0 +1,53 @@
+# Decisiones técnicas — Etapa 3
+
+Fecha de inicio: 2026-11-03
+Estado: en curso
+Regla: cada decisión se registra con su justificación y la alternativa descartada. Nada se decide sin confirmación del Responsable técnico.
+
+## Contexto
+
+Sistema de pedidos de insumos por servicio. Reemplaza una aplicación heredada en Visual FoxPro 6. La spec vigente es `specs/001-mvp/spec.md`.
+
+Existe una aplicación en funcionamiento con estas características observadas en el repositorio:
+- Servidor: Python con Flask (`app.py`), plantillas Jinja y Tailwind por CDN.
+- Base de datos: MySQL, acceso con `mysql-connector-python` (`db.py`), credenciales por `.env`.
+- Exportaciones: `pandas` + `openpyxl` para Excel y `reportlab` para PDF.
+- Sin pruebas automatizadas, sin lint ni integración continua.
+- Hallazgos de seguridad abiertos: clave de sesión escrita en el código, endpoint de importación de catálogo sin autenticación, ausencia de CSRF y errores internos expuestos al usuario.
+
+## Restricciones declaradas
+
+- El sistema debe ejecutarse en un **contenedor Docker local** (declarado por el Solicitante el 2026-11-03).
+- Acceso solo desde la **red interna**.
+- Disponibilidad **24 horas**, todos los días.
+- Volumen: ~15 servicios, más de 7 pedidos por día.
+- Usuarios y servicios se administran **directo en la base**, sin pantalla de administración.
+- El intercambio con otros sistemas es por **Excel y PDF**; no hay integración automática.
+
+## Categorías de datos
+
+- **Personal:** usuario, nombre del usuario y servicio asignado. No se prevé DNI, CUIL, legajo ni datos de salud.
+- **Institucional:** servicios, catálogo de insumos y precios de referencia.
+- **Salud:** no aplica; el sistema no trata datos de pacientes.
+- **Base (siempre):** ningún dato real en pruebas, fixtures ni capturas.
+
+## Decisiones
+
+| Tema | Decisión | Justificación | Alternativa descartada | Estado |
+|------|----------|---------------|------------------------|--------|
+| Stack | Python + Django + MariaDB | El Responsable técnico mantiene el sistema y considera que Django administra mejor los permisos y roles | Seguir con Flask + MySQL (código existente, menor riesgo inicial, pero permisos y estructura más artesanales) | Aprobado 2026-11-03 |
+| Alcance del cambio | Se reescribe la capa de servidor; se reutilizan pantallas, reglas de negocio y datos | Evita rehacer producto y conserva el conocimiento del dominio | Empezar de cero en todo | Aprobado 2026-11-03 |
+| Datos iniciales | Arranque limpio, sin migrar historial; los pedidos nuevos empiezan en la puesta en marcha | El Solicitante decidió no migrar; el historial viejo queda en la base actual y FoxPro | Migrar pedidos históricos desde MySQL | Aprobado 2026-11-03 |
+| Despliegue | Un contenedor Docker único con Django + MariaDB y volumen persistente; se desarrolla en la máquina del Responsable técnico y se despliega en un servidor con Dokploy | El Solicitante lo administra y prefiere un solo contenedor | Dos contenedores con Compose (mejor aislamiento, más complejidad operativa) | Aprobado 2026-11-03 |
+| Respaldo | Volcado diario de la base a una carpeta del servidor, retención de 7 días | Pedido del Solicitante; permite recuperar ante pérdida del contenedor | Respaldo semanal o delegado a Dokploy | Aprobado 2026-11-03 |
+| Autenticación y roles | Autenticación de Django y grupos Administrador, Compras y Servicio; altas y cambios por el panel de administración | Aprovecha lo que trae el stack, evita SQL manual y deja registro de cambios | Carga directa por SQL, sin panel | Aprobado 2026-11-03 |
+| Pruebas | `python manage.py test` | Es el runner incluido en Django; no agrega dependencias | pytest-django (dependencia adicional) | Aprobado 2026-11-03 |
+| Lint | Ruff | Una sola herramienta rápida y con configuración mínima | flake8 o ningún linter | Aprobado 2026-11-03 |
+| Zona horaria y formatos | America/Argentina/Buenos_Aires; fechas dd/mm/aaaa; horas de 24 h | Coincide con la spec (RNF-11) y con el uso real | UTC en pantalla | Aprobado 2026-11-03 |
+| Límites del agente | Puede crear y editar archivos de una tarea aprobada, correr pruebas y lint, y levantar Docker local. Prohibido: push, despliegue, base de producción, `.env`, instalar dependencias sin aprobación y migraciones destructivas | Reglas fijas de `AGENTS.md` y decisión del Solicitante | Agente con permisos amplios | Aprobado 2026-11-03 |
+
+## Puntos abiertos
+
+1. **Listado de usuarios:** el Solicitante no lo tiene disponible ahora. Al poner en marcha se cargarán a mano o desde un listado que consiga más adelante.
+2. **Carga inicial del catálogo:** se hace importando el Excel del SIDICO, como en la operación normal.
+3. **Contenido del respaldo:** definir en el plan si se respalda solo la base o también los archivos subidos.

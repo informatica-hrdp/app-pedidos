@@ -22,3 +22,6 @@ ENV/
 # Archivos temporales de agentes/herramientas
 .kilo/
 *.log
+
+# Documentos institucionales de referencia (contienen datos reales)
+docs/formatos/

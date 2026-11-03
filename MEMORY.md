@@ -1,0 +1,54 @@
+# MEMORY
+
+Plantilla: 1.0
+Etapa: 6
+Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en Visual FoxPro 6)
+
+## Etapas
+0 Base · 1 Requisitos · 2 Clarificación · 3 Entrevista técnica · 4 Búsqueda de skills · 5 Arnés completo · 6 Listo
+
+## Aprobaciones
+2026-11-03 · Etapa 1 (requisitos) · aprobada por el Solicitante del proyecto en conversación
+2026-11-03 · Etapa 2 (clarificación) · aprobada por el Solicitante del proyecto en conversación
+2026-11-03 · Etapa 3 (entrevista técnica) · aprobada por el Responsable técnico en conversación
+2026-11-03 · Etapa 5 (arnés completo) · aprobada por el Responsable técnico en conversación
+
+## Decisiones
+- El pedido pertenece al **servicio**, no a la persona; la gente rota de servicio y el historial se conserva.
+- El pedido **no tiene estado** en esta versión (se retiró del alcance el 2026-11-03).
+- Duplicado = mismo servicio + mismos insumos y cantidades dentro de 48 h; el sistema **avisa** y la persona decide.
+- Obligatorios: servicio (automático), necesidad y al menos un insumo con cantidad > 0. "Solicita" y "Observación" opcionales.
+- Catálogo SIDICO: solo Compras; reemplaza todo el catálogo en forma atómica; archivo inválido no toca el catálogo vigente.
+- Los pedidos guardados no se editan ni se eliminan.
+- No se registra qué persona cargó el pedido: identificación por servicio, fecha y hora.
+- Detalle en `docs/notas-requisitos.md` y `specs/001-mvp/spec.md`.
+- Necesidad: se mantienen los seis valores actuales.
+- Catálogo: importación manual por una persona de Compras, sin periodicidad fija.
+- Exportaciones: Excel con modelo de cotización (proveedor y precios vacíos) y PDF con formato institucional FG-68; las pueden usar todos los usuarios; "Solicita" vacío sale en blanco.
+- Auditoría: se registran accesos e importaciones; el pedido se identifica por servicio, fecha y hora.
+- Servicio del usuario: uno solo, tomado de su registro; los cambios se hacen desde el panel de administración (rol Administrador).
+- Disponibilidad: 24 horas, todos los días.
+- Restricción declarada y resuelta en la Etapa 3: el sistema corre en un contenedor Docker local.
+- Stack aprobado: Python + Django + MariaDB; un contenedor Docker único con volumen persistente, desplegado con Dokploy; respaldo diario con retención de 7 días; pruebas con `manage.py test` y lint con Ruff; zona America/Argentina/Buenos_Aires. Detalle en `docs/decisiones-tecnicas.md`.
+
+## Skills instaladas
+- sdd · arnés inicial · 2026-10-09 · revisor pendiente
+- sdd-init · arnés inicial · 2026-10-09 · revisor pendiente
+- spec-lint · arnés inicial · 2026-10-09 · revisor pendiente
+- datos-sensibles · arnés inicial · 2026-10-09 · revisor pendiente
+- grill-me · arnés inicial · 2026-10-09 · revisor pendiente
+- systematic-debugging · arnés inicial · 2026-10-09 · revisor pendiente
+- django-security-review · biblioteca del proyecto · 2026-11-03 · Responsable técnico
+- django-migrations · biblioteca del proyecto · 2026-11-03 · Responsable técnico
+- django-testing · escrita para este proyecto · 2026-11-03 · Responsable técnico
+
+## Sin skill
+- Despliegue con Docker y Dokploy.
+- Interfaz y accesibilidad.
+- Exportaciones Excel y PDF.
+En esas áreas rige solo la constitución.
+
+## Cambios de requisitos
+2026-11-03 · 001-mvp · se retiró el seguimiento de estado del pedido; se fijó el pedido por servicio; duplicado con ventana de 48 h y aviso.
+2026-11-03 · 001-mvp · clarificación: se fijaron los formatos de exportación (modelo de cotización y FG-68), la auditoría, el servicio por usuario y la disponibilidad 24 h.
+2026-11-03 · 001-mvp · cambio en Etapa 3: administración de usuarios desde el panel del sistema (rol Administrador); tres roles.

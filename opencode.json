@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": { "*": "allow", "*.env": "deny", "*.env.*": "deny" },
+    "bash": {
+      "*": "ask",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "python manage.py test*": "allow",
+      "python manage.py makemigrations --check*": "allow",
+      "ruff check*": "allow",
+      "docker ps*": "allow",
+      "git push*": "deny",
+      "rm *": "deny"
+    }
+  }
+}
