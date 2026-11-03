@@ -1,0 +1,172 @@
+# Tareas 001 — MVP: Pedidos de insumos por servicio
+
+Spec: `specs/001-mvp/spec.md` (44 RF, 12 RNF) · Plan: `specs/001-mvp/plan.md`
+Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
+
+## Fase 1 — Base del proyecto
+
+- [ ] **T1. Estructura Django y dependencias.** RF: — · RNF-04
+  - Crear proyecto `config` y apps `cuentas`, `catalogo`, `pedidos`, `reportes`, `comun`.
+  - `requirements.txt` con Django, PyMySQL, openpyxl, reportlab, gunicorn, whitenoise, python-dotenv, ruff.
+  - `.env.example` sin secretos y `ruff.toml`.
+  - Hecho cuando: `python manage.py check` pasa y `ruff check .` no reporta errores.
+
+- [ ] **T2. Configuración por entorno y seguridad base.** RNF-01, RNF-04, RNF-11
+  - `SECRET_KEY`, `DEBUG` y `ALLOWED_HOSTS` desde entorno; zona `America/Argentina/Buenos_Aires`, `USE_TZ=True`, `LANGUAGE_CODE=es-ar`.
+  - Cookies `HttpOnly`, `SameSite=Lax`, `X_FRAME_OPTIONS=DENY`, `SECURE_CONTENT_TYPE_NOSNIFF`.
+  - Hecho cuando: con `DEBUG=False` y variables de entorno, `manage.py check --deploy` no muestra avisos graves.
+
+- [ ] **T3. Modelos de servicio y usuario.** RF-06, RF-26, RF-41
+  - `Servicio` (nombre único, activo) y `Usuario` propio con FK `servicio` (`PROTECT`, nullable).
+  - Grupos `Administrador`, `Compras`, `Servicio`.
+  - Migración inicial y pruebas de modelo.
+  - Hecho cuando: `manage.py test` en verde y `makemigrations --check` sin pendientes.
+
+- [ ] **T4. Administración de usuarios y servicios.** RF-41, RF-42, RNF-12
+  - Registrar `Servicio` y `Usuario` en el admin, con búsqueda y filtros.
+  - Probar que un usuario sin grupo no accede al admin y que los cambios quedan en `LogEntry`.
+  - Hecho cuando: un administrador crea un usuario con servicio desde el admin y queda registrado el cambio.
+
+- [ ] **T5. Login, logout y registro de accesos.** RF-01 a RF-04, RNF-02, RNF-09
+  - Vistas de login y logout; `RegistroAcceso` en señales `user_logged_in` y `user_login_failed`.
+  - Probar credenciales inválidas (mensaje genérico), usuario inactivo, login y logout.
+  - Hecho cuando: los accesos exitosos y fallidos quedan registrados y las pruebas pasan.
+
+## Fase 2 — Permisos y catálogo
+
+- [ ] **T6. Mixins de rol y visibilidad de pedidos.** RF-05, RF-28, RF-29, RF-34, RF-42, RNF-01
+  - Mixin de rol por grupo y `Pedido.objects.visibles_para(usuario)`.
+  - Matriz de pruebas rol × ruta: pública, Servicio, Compras, Administrador.
+  - Hecho cuando: la matriz completa pasa y ninguna vista queda accesible sin sesión.
+
+- [ ] **T7. Modelo de insumos.** RF-09, RNF-06
+  - `Insumo` con los campos del SIDICO, único por (`insumo`, `subins`) e índices de búsqueda.
+  - Hecho cuando: migración aplicada y pruebas de unicidad y búsqueda pasan.
+
+- [ ] **T8. Parser del Excel SIDICO (puro).** RF-38
+  - `validar_columnas` y `parsear_filas` sin acceso a base.
+  - Probar archivo válido, columnas faltantes, filas vacías y valores nulos.
+  - Hecho cuando: las pruebas unitarias del parser pasan sin base de datos.
+
+- [ ] **T9. Importación atómica del catálogo.** RF-36 a RF-39, RNF-09, RNF-12
+  - Vista solo para Compras, límite de 5 MB, `.xlsx`/`.xls`.
+  - Reemplazo total en `transaction.atomic()`; en error no se toca el catálogo.
+  - Registrar `ImportacionCatalogo` con usuario, filas y resultado.
+  - Hecho cuando: archivo válido reemplaza, inválido conserva y sin rol responde 403.
+
+- [ ] **T10. Búsqueda de insumos.** RF-09 a RF-11, RF-40, RNF-06
+  - Endpoint JSON con descripción y presentación, máximo 40 resultados, debounce del lado del cliente.
+  - Probar texto vacío, sin resultados y catálogo vacío.
+  - Hecho cuando: responde en menos de 1 segundo con el catálogo de prueba y las pruebas pasan.
+
+## Fase 3 — Pedidos
+
+- [ ] **T11. Modelos de pedido y detalle.** RF-06 a RF-08, RF-14 a RF-16, RF-23 a RF-25
+  - `Pedido` (fecha, hora, servicio, solicita, necesidad, observación, firma, token único) y `PedidoDetalle`.
+  - Validaciones de cantidad > 0 en el modelo; sin vistas de edición ni borrado.
+  - Hecho cuando: migración aplicada y pruebas de validación de modelo pasan.
+
+- [ ] **T12. Lógica pura de pedidos.** RF-14 a RF-20
+  - `normalizar_items`, `firma_pedido`, `validar_pedido`, `es_duplicado`, `ventana_duplicado`, formateos.
+  - Probar bordes 47 h y 49 h, orden de insumos y cantidades distintas.
+  - Hecho cuando: las pruebas unitarias pasan sin base ni request.
+
+- [ ] **T13. Alta de pedido con transacción e idempotencia.** RF-06, RF-07, RF-12, RF-13, RF-17, RF-21, RF-22, RF-43
+  - Vista de alta: servicio automático para Servicio y selector obligatorio para Compras.
+  - Guardado atómico del encabezado y el detalle; token único para envíos repetidos.
+  - Hecho cuando: un fallo simulado en el detalle no deja encabezado y el doble envío crea un solo pedido.
+
+- [ ] **T14. Advertencia de duplicado.** RF-18 a RF-20
+  - Respuesta 409 con el pedido existente; reenvío con `confirmado=True` guarda.
+  - Probar 47 h advierte, 49 h no advierte, cancelar no guarda, confirmar guarda.
+  - Hecho cuando: los cuatro casos pasan y el mensaje indica la fecha del pedido existente.
+
+- [ ] **T15. Consulta y detalle con permisos.** RF-23 a RF-30, RF-34, RF-35
+  - Filtros por fecha, servicio (solo Compras) y necesidad; orden por fecha e id.
+  - Detalle con `get_object_or_404` sobre el queryset visible; 404 para pedido ajeno o inexistente.
+  - Hecho cuando: un usuario de Servicio no ve pedidos de otro servicio y Compras ve todos.
+
+## Fase 4 — Exportaciones e interfaz
+
+- [ ] **T16. Exportación Excel (cotización).** RF-31, RF-33, RF-44, RNF-08
+  - Modelo de cotización con encabezado, detalle, totales y bloques de proveedor y precios vacíos.
+  - Exportación del resultado de la consulta con los mismos datos del listado.
+  - Hecho cuando: el archivo se abre, tiene los campos del modelo y "Solicita" vacío queda en blanco.
+
+- [ ] **T17. Exportación PDF (FG-68).** RF-32, RF-44, RNF-08
+  - Formato institucional: logo, nombre, bloque de calidad, tabla con "Marca" vacía, observación y firmas.
+  - Numeración de páginas y fecha/hora de impresión.
+  - Hecho cuando: el PDF generado se compara con `docs/formatos/33001.PDF` y coincide en estructura.
+
+- [ ] **T18. Plantillas base, login y menús.** RNF-05
+  - `base.html`, login, menús por rol y Tailwind compilado en `static/`.
+  - Hecho cuando: login y menús se ven sin desplazamiento horizontal en 360, 768 y 1366 px.
+
+- [ ] **T19. Pantalla de nuevo pedido.** RF-09 a RF-13, RF-44, RNF-05
+  - Buscador con debounce, modal de cantidad y observación, tabla de detalle y quitar ítem.
+  - Validaciones visibles antes de enviar y aviso de duplicado con confirmación.
+  - Hecho cuando: se carga un pedido completo desde la pantalla en escritorio y en móvil.
+
+- [ ] **T20. Pantallas de consulta y detalle.** RF-27 a RF-33, RNF-05
+  - Filtros, tabla, detalle y botones de exportación.
+  - Hecho cuando: los filtros y las exportaciones funcionan desde la pantalla en los tres tamaños.
+
+- [ ] **T21. Pantalla de importación de catálogo.** RF-36 a RF-39
+  - Carga de archivo, resumen de importados y mensaje de error claro.
+  - Hecho cuando: un archivo válido muestra el resumen y uno inválido conserva el catálogo.
+
+## Fase 5 — Operación y cierre
+
+- [ ] **T22. Contenedor único, volumen y respaldo.** RNF-04, RNF-10
+  - `Dockerfile` con Django y MariaDB, `entrypoint.sh` que inicializa la base y aplica migraciones, volumen `/var/lib/mysql` y `/respaldos`.
+  - `scripts/respaldo.sh` diario con retención de 7 días; procedimiento de restauración documentado y probado una vez.
+  - Hecho cuando: el contenedor arranca, sobrevive un reinicio con los datos y genera el respaldo del día.
+
+- [ ] **T23. Auditoría, logs y errores.** RNF-03, RNF-09, RNF-12
+  - Plantilla `500.html` genérica, logging sin datos personales y registro de importaciones.
+  - Hecho cuando: un error controlado muestra la plantilla genérica y no expone detalles internos.
+
+- [ ] **T24. Cierre de la spec.** Todos
+  - `manage.py test`, `ruff check .`, `makemigrations --check`, `check --deploy` y README operativo.
+  - Hecho cuando: los cuatro comandos pasan y el README explica arranque, respaldo y restauración.
+
+## Trazabilidad RF/RNF → tareas
+
+| Requisito | Tareas |
+|-----------|--------|
+| RF-01, RF-02, RF-03, RF-04 | T5 |
+| RF-05 | T6 |
+| RF-06 | T3, T13 |
+| RF-07 | T11, T13 |
+| RF-08 | T11, T13 |
+| RF-09 | T7, T10 |
+| RF-10, RF-11 | T10 |
+| RF-12, RF-13 | T19 |
+| RF-14, RF-15, RF-16 | T11, T12 |
+| RF-17 | T13 |
+| RF-18, RF-19, RF-20 | T12, T14 |
+| RF-21, RF-22 | T13 |
+| RF-23, RF-24 | T11, T15 |
+| RF-25, RF-26 | T3, T11, T15 |
+| RF-27, RF-28, RF-29, RF-30 | T15 |
+| RF-31, RF-33 | T16 |
+| RF-32 | T17 |
+| RF-34, RF-35 | T15 |
+| RF-36, RF-37, RF-38, RF-39 | T8, T9, T21 |
+| RF-40 | T10 |
+| RF-41 | T3, T4 |
+| RF-42 | T4, T6 |
+| RF-43 | T13 |
+| RF-44 | T16, T17, T19 |
+| RNF-01 | T6 |
+| RNF-02 | T5 |
+| RNF-03 | T23 |
+| RNF-04 | T2, T22 |
+| RNF-05 | T18, T19, T20 |
+| RNF-06 | T7, T10 |
+| RNF-07 | T13 |
+| RNF-08 | T16, T17 |
+| RNF-09 | T5, T9, T23 |
+| RNF-10 | T22 |
+| RNF-11 | T2 |
+| RNF-12 | T4, T9, T23 |
