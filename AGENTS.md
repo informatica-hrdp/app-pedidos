@@ -19,7 +19,7 @@
   - Contenedor: `docker build -t pedidos .` y `docker run -p 8000:8000 -v pedidos_datos:/datos pedidos`
   - Tests: `python manage.py test`
   - Lint: `ruff check .`
-  - Cierre de tarea: `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check`, `python manage.py check --deploy`
+  - Cierre de tarea: `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check` y `check --deploy` con el perfil de producción (`DJANGO_DEBUG=0`, `PEDIDOS_HTTPS=1` y `DJANGO_SECRET_KEY` definida).
 - Roles y autenticación, y categorías de datos (ver skill datos-sensibles): autenticación de Django con grupos Administrador, Compras y Servicio. Datos de categoría Personal (usuario, nombre y servicio) e Institucional (servicios, catálogo de insumos y precios de referencia). No se tratan datos de salud.
 - Límites del agente (permitido sin preguntar / prohibido):
   - Permitido: crear y editar archivos del repositorio dentro de una tarea aprobada; ejecutar tests y lint; levantar y bajar contenedores Docker locales; consultar estado y diferencias de git.

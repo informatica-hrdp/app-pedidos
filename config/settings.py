@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -100,5 +101,37 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
+
+# Seguridad de sesión y cabeceras
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+
+# La red interna puede funcionar por HTTP. Con PEDIDOS_HTTPS=1 se activan
+# redirección, cookies seguras y HSTS para cuando haya TLS (por ejemplo Dokploy).
+HTTPS = os.getenv("PEDIDOS_HTTPS", "0") == "1"
+SECURE_SSL_REDIRECT = HTTPS
+SESSION_COOKIE_SECURE = HTTPS
+CSRF_COOKIE_SECURE = HTTPS
+SECURE_HSTS_SECONDS = 31536000 if HTTPS else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = HTTPS
+SECURE_HSTS_PRELOAD = HTTPS
+if HTTPS:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+CSRF_TRUSTED_ORIGINS = [
+    origen.strip()
+    for origen in os.getenv("PEDIDOS_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origen.strip()
+]
+
+if not DEBUG and SECRET_KEY.startswith("dev-"):
+    raise ImproperlyConfigured(
+        "Definí DJANGO_SECRET_KEY con un valor propio antes de ejecutar sin DEBUG."
+    )
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
