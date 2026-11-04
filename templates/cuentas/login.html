@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingreso · Pedidos de insumos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; }
+    main { max-width: 22rem; margin: 4rem auto; background: #fff; padding: 2rem; border-radius: .5rem; }
+    h1 { font-size: 1.25rem; margin-top: 0; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input { width: 100%; padding: .5rem; box-sizing: border-box; }
+    button { margin-top: 1.5rem; width: 100%; padding: .6rem; }
+    .error { background: #fee2e2; color: #991b1b; padding: .75rem; border-radius: .375rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pedidos de insumos</h1>
+    {% if form.non_field_errors %}
+      <div class="error" role="alert">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <label for="{{ form.username.id_for_label }}">Usuario</label>
+      {{ form.username }}
+      <label for="{{ form.password.id_for_label }}">Clave</label>
+      {{ form.password }}
+      <button type="submit">Ingresar</button>
+    </form>
+  </main>
+</body>
+</html>

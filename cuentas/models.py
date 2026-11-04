@@ -41,3 +41,32 @@ class Usuario(AbstractUser):
 
     def __str__(self):
         return self.get_full_name() or self.username
+
+
+class RegistroAcceso(models.Model):
+    """Auditoría de ingresos exitosos y fallidos."""
+
+    class Resultado(models.TextChoices):
+        EXITOSO = "exitoso", "Exitoso"
+        FALLIDO = "fallido", "Fallido"
+
+    usuario = models.ForeignKey(
+        Usuario,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="accesos",
+        verbose_name="usuario",
+    )
+    usuario_intentado = models.CharField(max_length=150, blank=True)
+    resultado = models.CharField(max_length=10, choices=Resultado.choices)
+    fecha_hora = models.DateTimeField(auto_now_add=True)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-fecha_hora"]
+        verbose_name = "registro de acceso"
+        verbose_name_plural = "registros de acceso"
+
+    def __str__(self):
+        return f"{self.usuario_intentado or self.usuario} - {self.get_resultado_display()}"

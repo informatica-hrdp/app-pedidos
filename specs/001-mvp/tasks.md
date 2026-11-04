@@ -27,7 +27,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar que un usuario sin grupo no accede al admin y que los cambios quedan en `LogEntry`.
   - Hecho cuando: un administrador crea un usuario con servicio desde el admin y queda registrado el cambio.
 
-- [ ] **T5. Login, logout y registro de accesos.** RF-01 a RF-04, RNF-02, RNF-09
+- [x] **T5. Login, logout y registro de accesos.** RF-01 a RF-04, RNF-02, RNF-09
   - Vistas de login y logout; `RegistroAcceso` en señales `user_logged_in` y `user_login_failed`.
   - Probar credenciales inválidas (mensaje genérico), usuario inactivo, login y logout.
   - Hecho cuando: los accesos exitosos y fallidos quedan registrados y las pruebas pasan.
