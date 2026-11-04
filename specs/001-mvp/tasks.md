@@ -5,24 +5,24 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 
 ## Fase 1 — Base del proyecto
 
-- [ ] **T1. Estructura Django y dependencias.** RF: — · RNF-04
+- [x] **T1. Estructura Django y dependencias.** RF: — · RNF-04
   - Crear proyecto `config` y apps `cuentas`, `catalogo`, `pedidos`, `reportes`, `comun`.
   - `requirements.txt` con Django, PyMySQL, openpyxl, reportlab, gunicorn, whitenoise, python-dotenv, ruff.
   - `.env.example` sin secretos y `ruff.toml`.
   - Hecho cuando: `python manage.py check` pasa y `ruff check .` no reporta errores.
 
-- [ ] **T2. Configuración por entorno y seguridad base.** RNF-01, RNF-04, RNF-11
+- [x] **T2. Configuración por entorno y seguridad base.** RNF-01, RNF-04, RNF-11
   - `SECRET_KEY`, `DEBUG` y `ALLOWED_HOSTS` desde entorno; zona `America/Argentina/Buenos_Aires`, `USE_TZ=True`, `LANGUAGE_CODE=es-ar`.
   - Cookies `HttpOnly`, `SameSite=Lax`, `X_FRAME_OPTIONS=DENY`, `SECURE_CONTENT_TYPE_NOSNIFF`.
   - Hecho cuando: con `DEBUG=False` y variables de entorno, `manage.py check --deploy` no muestra avisos graves.
 
-- [ ] **T3. Modelos de servicio y usuario.** RF-06, RF-26, RF-41
+- [x] **T3. Modelos de servicio y usuario.** RF-06, RF-26, RF-41
   - `Servicio` (nombre único, activo) y `Usuario` propio con FK `servicio` (`PROTECT`, nullable).
   - Grupos `Administrador`, `Compras`, `Servicio`.
   - Migración inicial y pruebas de modelo.
   - Hecho cuando: `manage.py test` en verde y `makemigrations --check` sin pendientes.
 
-- [ ] **T4. Administración de usuarios y servicios.** RF-41, RF-42, RNF-12
+- [x] **T4. Administración de usuarios y servicios.** RF-41, RF-42, RNF-12
   - Registrar `Servicio` y `Usuario` en el admin, con búsqueda y filtros.
   - Probar que un usuario sin grupo no accede al admin y que los cambios quedan en `LogEntry`.
   - Hecho cuando: un administrador crea un usuario con servicio desde el admin y queda registrado el cambio.
