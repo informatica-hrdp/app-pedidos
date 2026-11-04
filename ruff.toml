@@ -1,0 +1,13 @@
+target-version = "py314"
+line-length = 100
+
+exclude = [
+    ".venv",
+    "legacy",
+    "staticfiles",
+    "__pycache__",
+    "*/migrations/*",
+]
+
+[lint]
+select = ["E", "F", "W", "I"]

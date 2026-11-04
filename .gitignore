@@ -25,3 +25,8 @@ ENV/
 
 # Documentos institucionales de referencia (contienen datos reales)
 docs/formatos/
+
+# Django
+.venv/
+staticfiles/
+db.sqlite3
