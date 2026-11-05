@@ -44,7 +44,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Se hace después de T11, cuando existe el modelo `Pedido`.
   - Hecho cuando: Servicio no ve pedidos ajenos, Compras ve todos y el resto responde 404/403.
 
-- [ ] **T7. Modelo de insumos.** RF-09, RNF-06
+- [x] **T7. Modelo de insumos.** RF-09, RNF-06
   - `Insumo` con los campos del SIDICO, único por (`insumo`, `subins`) e índices de búsqueda.
   - Hecho cuando: migración aplicada y pruebas de unicidad y búsqueda pasan.
 
