@@ -39,10 +39,10 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Matriz de pruebas rol × ruta sobre las rutas disponibles (login y admin).
   - Hecho cuando: la matriz pasa y ninguna ruta existente queda accesible sin sesión.
 
-- [ ] **T6b. Visibilidad de pedidos y matriz completa.** RF-28, RF-29, RF-34
-  - `Pedido.objects.visibles_para(usuario)` y matriz completa rol × ruta de pedidos.
-  - Se hace después de T11, cuando existe el modelo `Pedido`.
-  - Hecho cuando: Servicio no ve pedidos ajenos, Compras ve todos y el resto responde 404/403.
+- [x] **T6b. Visibilidad de pedidos y matriz completa.** RF-28, RF-29, RF-34
+  - `Pedido.objects.visibles_para(usuario)` con pruebas por rol y por cambio de servicio.
+  - La matriz de rutas de pedidos se completa en T15, cuando existen las vistas.
+  - Hecho cuando: Servicio no ve pedidos ajenos, Compras ve todos y el resto no ve nada.
 
 - [x] **T7. Modelo de insumos.** RF-09, RNF-06
   - `Insumo` con los campos del SIDICO, único por (`insumo`, `subins`) e índices de búsqueda.

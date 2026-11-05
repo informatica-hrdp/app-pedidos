@@ -7,6 +7,7 @@ from django.db import models
 from django.utils import timezone
 
 from cuentas.models import Servicio
+from cuentas.permisos import es_compras
 
 
 def hora_actual():
@@ -26,6 +27,22 @@ class Necesidad(models.TextChoices):
     INMEDIATAMENTE = "Inmediatamente", "4. Inmediatamente"
     POR_RECETA = "Por Receta", "5. Por Receta"
     POR_LICITACION = "Por Licitación", "6. Por Licitación"
+
+
+class PedidoQuerySet(models.QuerySet):
+    def visibles_para(self, usuario):
+        """Pedidos que puede ver la persona.
+
+        Compras ve todos; el resto ve solo los de su servicio, y quien no
+        tiene servicio no ve ninguno.
+        """
+        if not getattr(usuario, "is_authenticated", False):
+            return self.none()
+        if es_compras(usuario):
+            return self
+        if usuario.servicio_id:
+            return self.filter(servicio_id=usuario.servicio_id)
+        return self.none()
 
 
 class Pedido(models.Model):
@@ -49,6 +66,8 @@ class Pedido(models.Model):
     firma = models.CharField(max_length=64)
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     creado_en = models.DateTimeField(auto_now_add=True)
+
+    objects = PedidoQuerySet.as_manager()
 
     class Meta:
         ordering = ["-fecha", "-hora", "-id"]
