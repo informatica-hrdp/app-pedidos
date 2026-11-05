@@ -30,3 +30,6 @@ docs/formatos/
 .venv/
 staticfiles/
 db.sqlite3
+
+# Herramientas de compilación del CSS
+node_modules/

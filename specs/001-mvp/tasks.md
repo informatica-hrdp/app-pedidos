@@ -103,7 +103,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Numeración de páginas y fecha/hora de impresión.
   - Hecho cuando: el PDF generado se compara con `docs/formatos/33001.PDF` y coincide en estructura.
 
-- [ ] **T18. Plantillas base, login y menús.** RNF-05
+- [x] **T18. Plantillas base, login y menús.** RNF-05
   - `base.html`, login, menús por rol y Tailwind compilado en `static/`.
   - Hecho cuando: login y menús se ven sin desplazamiento horizontal en 360, 768 y 1366 px.
 

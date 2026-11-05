@@ -1,0 +1,12 @@
+{
+  "name": "pedidos-insumos",
+  "private": true,
+  "description": "Interfaz de pedidos de insumos. El CSS se compila con Tailwind y se versiona.",
+  "scripts": {
+    "css:build": "tailwindcss -i ./static/css/entrada.css -o ./static/css/app.css --minify",
+    "css:watch": "tailwindcss -i ./static/css/entrada.css -o ./static/css/app.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  }
+}

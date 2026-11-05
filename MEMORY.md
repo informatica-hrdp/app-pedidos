@@ -30,6 +30,7 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 - Disponibilidad: 24 horas, todos los días.
 - Restricción declarada y resuelta en la Etapa 3: el sistema corre en un contenedor Docker local.
 - Stack aprobado: Python + Django + MariaDB; un contenedor Docker único con volumen persistente, desplegado con Dokploy; respaldo diario con retención de 7 días; pruebas con `manage.py test` y lint con Ruff; zona America/Argentina/Buenos_Aires. Detalle en `docs/decisiones-tecnicas.md`.
+- Interfaz: Tailwind CSS 3.4.19 compilado con npm y versionado en `static/css/app.css`; sin CDN. Node solo se usa en desarrollo. Aprobado 2026-11-05.
 
 ## Skills instaladas
 - sdd · arnés inicial · 2026-10-09 · revisor pendiente

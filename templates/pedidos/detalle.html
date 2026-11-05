@@ -1,67 +1,78 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pedido {{ pedido.pk }} · Pedidos de insumos</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; }
-    main { max-width: 56rem; margin: 2rem auto; background: #fff; padding: 2rem; border-radius: .5rem; }
-    h1 { font-size: 1.25rem; margin-top: 0; }
-    dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; }
-    dt { font-weight: 600; }
-    dd { margin: 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
-    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e5e7eb; }
-    th { font-size: .8rem; text-transform: uppercase; color: #6b7280; }
-    td.numero { text-align: right; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Pedido {{ pedido.pk }}</h1>
-    <dl>
-      <dt>Fecha</dt><dd>{{ pedido.fecha|date:"d/m/Y" }}</dd>
-      <dt>Hora</dt><dd>{{ pedido.hora|time:"H:i" }}</dd>
-      <dt>Servicio</dt><dd>{{ pedido.servicio }}</dd>
-      <dt>Solicita</dt><dd>{{ pedido.solicita }}</dd>
-      <dt>Necesidad</dt><dd>{{ pedido.get_necesidad_display }}</dd>
-      <dt>Observación</dt><dd>{{ pedido.observacion }}</dd>
+{% extends "base.html" %}
+{% block titulo %}Pedido {{ pedido.pk }}{% endblock %}
+{% block contenido %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-marca-600">Pedido</p>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Pedido {{ pedido.pk }}</h1>
+    </div>
+    <a href="{% url 'consulta_pedidos' %}" class="boton-secundario">Volver al listado</a>
+  </div>
+
+  <section class="tarjeta p-6 sm:p-8">
+    <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha</dt>
+        <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ pedido.fecha|date:"d/m/Y" }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Hora</dt>
+        <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ pedido.hora|time:"H:i" }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Servicio</dt>
+        <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ pedido.servicio }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Solicita</dt>
+        <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ pedido.solicita|default:"—" }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Necesidad</dt>
+        <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ pedido.get_necesidad_display }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Observación</dt>
+        <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ pedido.observacion|default:"—" }}</dd>
+      </div>
     </dl>
+  </section>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Renglón</th>
-          <th>Código</th>
-          <th>Subinsumo</th>
-          <th>Descripción</th>
-          <th>Unidad</th>
-          <th>Presentación</th>
-          <th>Cantidad</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for detalle in pedido.detalles.all %}
+  <section class="tarjeta overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="tabla">
+        <thead>
           <tr>
-            <td>{{ forloop.counter }}</td>
-            <td>{{ detalle.codigo }}</td>
-            <td>{{ detalle.subins }}</td>
-            <td>{{ detalle.descripcion }}</td>
-            <td>{{ detalle.unidad }}</td>
-            <td>{{ detalle.presentacion }}</td>
-            <td class="numero">{{ detalle.cantidad }}</td>
+            <th>Renglón</th>
+            <th>Código</th>
+            <th>Subinsumo</th>
+            <th>Descripción</th>
+            <th>Unidad</th>
+            <th>Presentación</th>
+            <th class="text-right">Cantidad</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for detalle in pedido.detalles.all %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td class="font-mono text-xs">{{ detalle.codigo }}</td>
+              <td class="font-mono text-xs">{{ detalle.subins }}</td>
+              <td>{{ detalle.descripcion }}</td>
+              <td>{{ detalle.unidad }}</td>
+              <td>{{ detalle.presentacion }}</td>
+              <td class="text-right font-mono text-xs">{{ detalle.cantidad }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-    <p>
-      <a href="{% url 'exportar_pedido_excel' pedido.pk %}">Exportar Excel</a> ·
-      <a href="{% url 'exportar_pedido_pdf' pedido.pk %}">Exportar PDF</a> ·
-      <a href="{% url 'consulta_pedidos' %}">Volver al listado</a>
-    </p>
-  </main>
-</body>
-</html>
+  <div class="flex flex-wrap gap-3">
+    <a href="{% url 'exportar_pedido_excel' pedido.pk %}" class="boton-secundario">Exportar Excel</a>
+    <a href="{% url 'exportar_pedido_pdf' pedido.pk %}" class="boton-secundario">Exportar PDF</a>
+  </div>
+</div>
+{% endblock %}

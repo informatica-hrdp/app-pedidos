@@ -6,6 +6,7 @@ from config.admin_site import admin_site
 
 urlpatterns = [
     path("admin/", admin_site.urls),
+    path("", include("comun.urls")),
     path("", include("cuentas.urls")),
     path("", include("catalogo.urls")),
     path("", include("pedidos.urls")),

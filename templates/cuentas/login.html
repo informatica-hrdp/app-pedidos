@@ -5,30 +5,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ingreso · Pedidos de insumos</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; }
-    main { max-width: 22rem; margin: 4rem auto; background: #fff; padding: 2rem; border-radius: .5rem; }
-    h1 { font-size: 1.25rem; margin-top: 0; }
-    label { display: block; margin-top: 1rem; font-weight: 600; }
-    input { width: 100%; padding: .5rem; box-sizing: border-box; }
-    button { margin-top: 1.5rem; width: 100%; padding: .6rem; }
-    .error { background: #fee2e2; color: #991b1b; padding: .75rem; border-radius: .375rem; }
-  </style>
+  <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body>
-  <main>
-    <h1>Pedidos de insumos</h1>
-    {% if form.non_field_errors %}
-      <div class="error" role="alert">{{ form.non_field_errors.0 }}</div>
-    {% endif %}
-    <form method="post" action="{% url 'login' %}">
-      {% csrf_token %}
-      <label for="{{ form.username.id_for_label }}">Usuario</label>
-      {{ form.username }}
-      <label for="{{ form.password.id_for_label }}">Clave</label>
-      {{ form.password }}
-      <button type="submit">Ingresar</button>
-    </form>
+<body class="min-h-screen bg-papel text-tinta">
+  <main class="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+    <section class="relative hidden overflow-hidden bg-marca-900 p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
+      <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-marca-700"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full border border-marca-700"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute bottom-24 right-10 h-40 w-40 rounded-full bg-marca-800"></div>
+
+      <div class="relative">
+        <span class="inline-block rounded-lg bg-white p-3 shadow-lg">
+          <img src="{% static 'images/logo.png' %}" alt="Hospital Regional Diego Paroissien" width="827" height="154" class="h-12 w-auto">
+        </span>
+        <p class="mt-6 text-xs font-semibold uppercase tracking-[0.28em] text-marca-300">Hospital Regional Diego Paroissien</p>
+        <h1 class="mt-3 max-w-md text-4xl font-semibold leading-tight xl:text-5xl">Pedidos de insumos</h1>
+        <p class="mt-4 max-w-sm text-base leading-relaxed text-marca-100">
+          Carga y consulta de pedidos de los servicios, con exportación para el área de Compras.
+        </p>
+      </div>
+
+      <p class="relative text-xs text-marca-300">Uso interno · Red institucional</p>
+    </section>
+
+    <section class="flex items-center justify-center px-4 py-10 sm:px-8">
+      <div class="w-full max-w-md">
+        <div class="mb-8 flex items-center gap-3 lg:hidden">
+          <span class="rounded-lg bg-white p-2 shadow-sm ring-1 ring-slate-200">
+            <img src="{% static 'images/logo.png' %}" alt="Hospital Regional Diego Paroissien" width="827" height="154" class="h-8 w-auto">
+          </span>
+          <div class="hidden min-w-0 sm:block">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-marca-700">Hospital Regional</p>
+            <p class="truncate text-sm font-semibold text-marca-900">Diego Paroissien</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-tarjeta sm:p-8">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-marca-600">Acceso</p>
+          <h2 class="mt-2 text-2xl font-semibold tracking-tight">Ingresar</h2>
+          <p class="mt-1 text-sm leading-relaxed text-slate-600">Usá el usuario que te asignó la administración del sistema.</p>
+
+          {% if form.non_field_errors %}
+            <div role="alert" class="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+              {{ form.non_field_errors.0 }}
+            </div>
+          {% endif %}
+
+          <form method="post" action="{% url 'login' %}" class="mt-6 space-y-5" novalidate>
+            {% csrf_token %}
+            <div>
+              <label for="{{ form.username.id_for_label }}" class="etiqueta">Usuario</label>
+              {{ form.username }}
+              {% if form.username.errors %}
+                <p class="mt-1 text-sm text-red-700">{{ form.username.errors.0 }}</p>
+              {% endif %}
+            </div>
+            <div>
+              <label for="{{ form.password.id_for_label }}" class="etiqueta">Clave</label>
+              {{ form.password }}
+              {% if form.password.errors %}
+                <p class="mt-1 text-sm text-red-700">{{ form.password.errors.0 }}</p>
+              {% endif %}
+            </div>
+            <button type="submit" class="boton-primario w-full">Ingresar</button>
+          </form>
+        </div>
+
+        <p class="mt-6 text-center text-xs text-slate-500">Hospital Regional Diego Paroissien · Uso interno</p>
+      </div>
+    </section>
   </main>
 </body>
 </html>
