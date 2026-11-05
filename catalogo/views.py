@@ -4,6 +4,8 @@ import logging
 
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views import View
 
@@ -95,3 +97,41 @@ class ImportarCatalogoView(RolRequeridoMixin, View):
             f"fila {error['fila']}: {error['motivo']}" for error in errores[:5]
         )
         return f"No se importó: {len(errores)} filas con errores. {primeros}"
+
+
+class BuscarInsumosView(View):
+    """Busca insumos por texto y devuelve hasta 40 resultados en JSON."""
+
+    MAXIMO_RESULTADOS = 40
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            return JsonResponse(
+                {"resultados": [], "mensaje": "No autorizado."}, status=403
+            )
+        texto = request.GET.get("q", "").strip()
+        if not texto:
+            return JsonResponse(
+                {"resultados": [], "mensaje": "Escribí para buscar insumos."}
+            )
+        if not Insumo.objects.exists():
+            return JsonResponse(
+                {"resultados": [], "mensaje": "No hay insumos disponibles."}
+            )
+        insumos = Insumo.objects.filter(
+            Q(descripcion__icontains=texto) | Q(solicitado__icontains=texto)
+        ).order_by("descripcion")[: self.MAXIMO_RESULTADOS]
+        resultados = [
+            {
+                "insumo": insumo.insumo,
+                "subins": insumo.subins,
+                "descripcion": insumo.descripcion,
+                "presentacion": insumo.presentacion,
+            }
+            for insumo in insumos
+        ]
+        if not resultados:
+            return JsonResponse(
+                {"resultados": [], "mensaje": "No se encontraron insumos."}
+            )
+        return JsonResponse({"resultados": resultados, "mensaje": ""})

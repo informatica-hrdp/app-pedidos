@@ -59,7 +59,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Registrar `ImportacionCatalogo` con usuario, filas y resultado.
   - Hecho cuando: archivo válido reemplaza, inválido conserva y sin rol responde 403.
 
-- [ ] **T10. Búsqueda de insumos.** RF-09 a RF-11, RF-40, RNF-06
+- [x] **T10. Búsqueda de insumos.** RF-09 a RF-11, RF-40, RNF-06
   - Endpoint JSON con descripción y presentación, máximo 40 resultados, debounce del lado del cliente.
   - Probar texto vacío, sin resultados y catálogo vacío.
   - Hecho cuando: responde en menos de 1 segundo con el catálogo de prueba y las pruebas pasan.
