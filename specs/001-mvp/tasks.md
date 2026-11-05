@@ -34,10 +34,15 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 
 ## Fase 2 — Permisos y catálogo
 
-- [ ] **T6. Mixins de rol y visibilidad de pedidos.** RF-05, RF-28, RF-29, RF-34, RF-42, RNF-01
-  - Mixin de rol por grupo y `Pedido.objects.visibles_para(usuario)`.
-  - Matriz de pruebas rol × ruta: pública, Servicio, Compras, Administrador.
-  - Hecho cuando: la matriz completa pasa y ninguna vista queda accesible sin sesión.
+- [x] **T6a. Roles, mixins y accesos base.** RF-05, RF-42, RNF-01
+  - Mixin de rol por grupo y helpers `es_servicio`, `es_compras`, `es_administrador`.
+  - Matriz de pruebas rol × ruta sobre las rutas disponibles (login y admin).
+  - Hecho cuando: la matriz pasa y ninguna ruta existente queda accesible sin sesión.
+
+- [ ] **T6b. Visibilidad de pedidos y matriz completa.** RF-28, RF-29, RF-34
+  - `Pedido.objects.visibles_para(usuario)` y matriz completa rol × ruta de pedidos.
+  - Se hace después de T11, cuando existe el modelo `Pedido`.
+  - Hecho cuando: Servicio no ve pedidos ajenos, Compras ve todos y el resto responde 404/403.
 
 - [ ] **T7. Modelo de insumos.** RF-09, RNF-06
   - `Insumo` con los campos del SIDICO, único por (`insumo`, `subins`) e índices de búsqueda.
