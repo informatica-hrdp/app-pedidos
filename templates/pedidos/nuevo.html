@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}Nuevo pedido{% endblock %}
 {% block contenido %}
-<div class="mx-auto max-w-3xl">
+<div class="mx-auto max-w-5xl">
   <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
     <div>
       <p class="text-xs font-semibold uppercase tracking-[0.2em] text-marca-600">Pedidos</p>
@@ -16,68 +17,316 @@
         Ya existe un pedido duplicado del {{ duplicado.servicio }} (pedido {{ duplicado.pk }})
         del {{ duplicado.creado_en|date:"d/m/Y" }} a las {{ duplicado.creado_en|time:"H:i" }}.
       </p>
-      <p class="mt-1">Si querés guardarlo igual, confirmá abajo.</p>
+      <p class="mt-1">Si querés guardarlo igual, revisá el detalle y confirmá abajo.</p>
     </div>
   {% endif %}
 
-  <form method="post" action="{% url 'nuevo_pedido' %}" class="tarjeta p-6 sm:p-8">
+  {% if not es_compras and not servicio %}
+    <div role="alert" class="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p class="font-semibold">No tenés un servicio asignado.</p>
+      <p class="mt-1">Contactá a quien administra los usuarios para que te asigne uno antes de cargar pedidos.</p>
+    </div>
+  {% endif %}
+
+  <form id="form-nuevo-pedido" method="post" action="{% url 'nuevo_pedido' %}"
+        class="space-y-6"
+        data-es-compras="{% if es_compras %}1{% else %}0{% endif %}"
+        data-tiene-servicio="{% if servicio %}1{% else %}0{% endif %}"
+        novalidate>
     {% csrf_token %}
     <input type="hidden" name="token" value="{{ valores.token|default:token }}">
-    <input type="hidden" name="items" value="{{ valores.items|default:'[]' }}">
+    <input type="hidden" name="items" id="items" value="{{ valores.items|default:'[]' }}">
     {% if confirmado %}
       <input type="hidden" name="confirmado" value="1">
     {% endif %}
 
-    <div class="space-y-5">
-      {% if es_compras %}
-        <div>
-          <label for="servicio" class="etiqueta">Servicio destinatario</label>
-          <select id="servicio" name="servicio" required class="campo">
-            <option value="">Elegir servicio</option>
-            {% for servicio in servicios %}
-              <option value="{{ servicio.pk }}"
-                {% if valores.servicio == servicio.pk|stringformat:"s" %}selected{% endif %}>
-                {{ servicio.nombre }}
-              </option>
-            {% endfor %}
-          </select>
-        </div>
-      {% else %}
-        <div>
-          <p class="etiqueta">Servicio</p>
-          <p class="mt-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800">
-            {{ servicio|default:"Sin servicio asignado" }}
-          </p>
-        </div>
-      {% endif %}
-
-      <div>
-        <label for="necesidad" class="etiqueta">Necesidad</label>
-        <select id="necesidad" name="necesidad" required class="campo">
-          <option value="">Elegir necesidad</option>
-          {% for valor, etiqueta in necesidades %}
-            <option value="{{ valor }}"
-              {% if valores.necesidad == valor %}selected{% endif %}>{{ etiqueta }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <div>
-        <label for="solicita" class="etiqueta">Solicita (opcional)</label>
-        <input type="text" id="solicita" name="solicita" maxlength="150"
-               value="{{ valores.solicita }}" class="campo">
-      </div>
-
-      <div>
-        <label for="observacion" class="etiqueta">Observación (opcional)</label>
-        <textarea id="observacion" name="observacion" rows="3" class="campo">{{ valores.observacion }}</textarea>
-      </div>
+    <div id="resumen-errores" role="alert" tabindex="-1"
+         class="hidden rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
+      Revisá los datos marcados en el formulario.
     </div>
 
-    <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
-      <button type="submit" class="boton-primario">{% if confirmado %}Confirmar y guardar{% else %}Guardar pedido{% endif %}</button>
+    <section class="tarjeta p-5 sm:p-6" aria-labelledby="datos-titulo">
+      <h2 id="datos-titulo" class="text-base font-semibold text-slate-900">Datos del pedido</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% if es_compras %}
+          <div>
+            <label for="servicio" class="etiqueta">
+              Servicio destinatario <span class="text-red-600" aria-hidden="true">*</span>
+            </label>
+            <select id="servicio" name="servicio" required class="campo"
+                    aria-describedby="error-servicio">
+              <option value="">Elegir servicio</option>
+              {% for servicio in servicios %}
+                <option value="{{ servicio.pk }}"
+                  {% if valores.servicio == servicio.pk|stringformat:"s" %}selected{% endif %}>
+                  {{ servicio.nombre }}
+                </option>
+              {% endfor %}
+            </select>
+            <p id="error-servicio" class="mt-1 hidden text-sm font-medium text-red-700"></p>
+          </div>
+        {% else %}
+          <div>
+            <p class="etiqueta">Servicio</p>
+            <p class="mt-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800">
+              {{ servicio|default:"Sin servicio asignado" }}
+            </p>
+          </div>
+        {% endif %}
+
+        <div>
+          <label for="solicita" class="etiqueta">Solicita <span class="font-normal text-slate-500">(opcional)</span></label>
+          <input type="text" id="solicita" name="solicita" maxlength="150"
+                 value="{{ valores.solicita }}" class="campo"
+                 placeholder="Nombre de quien solicita">
+        </div>
+
+        <div>
+          <label for="necesidad" class="etiqueta">
+            Necesidad <span class="text-red-600" aria-hidden="true">*</span>
+          </label>
+          <select id="necesidad" name="necesidad" required class="campo"
+                  aria-describedby="error-necesidad">
+            <option value="">Elegir necesidad</option>
+            {% for valor, etiqueta in necesidades %}
+              <option value="{{ valor }}"
+                {% if valores.necesidad == valor %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+          </select>
+          <p id="error-necesidad" class="mt-1 hidden text-sm font-medium text-red-700"></p>
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label for="observacion" class="etiqueta">Observación <span class="font-normal text-slate-500">(opcional)</span></label>
+          <textarea id="observacion" name="observacion" rows="2" class="campo"
+                    placeholder="Indicaciones generales del pedido">{{ valores.observacion }}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="tarjeta p-5 sm:p-6" aria-labelledby="buscar-titulo">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="buscar-titulo" class="text-base font-semibold text-slate-900">Buscar insumo</h2>
+        <p class="text-xs text-slate-500">Elegí un resultado y completá la cantidad.</p>
+      </div>
+
+      <div id="buscador" class="relative mt-3" data-url-buscar="{% url 'buscar_insumos' %}">
+        <label for="buscar-insumos" class="etiqueta">Descripción del insumo</label>
+        <div class="relative mt-1">
+          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path stroke-linecap="round" d="m16.5 16.5 4 4"></path>
+            </svg>
+          </span>
+          <input type="text" id="buscar-insumos" role="combobox" aria-expanded="false"
+                 aria-controls="resultados-insumos" aria-autocomplete="list"
+                 aria-describedby="error-items" autocomplete="off" spellcheck="false"
+                 placeholder="Ej.: guante de examen"
+                 class="campo mt-0 pl-10 pr-20">
+          <div class="absolute inset-y-0 right-0 flex items-center gap-1 pr-2">
+            <button type="button" id="limpiar-busqueda"
+                    class="hidden rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-marca-200"
+                    aria-label="Limpiar búsqueda">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"></path>
+              </svg>
+            </button>
+            <span id="spinner-busqueda" class="hidden p-1.5 text-marca-600" aria-hidden="true">
+              <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"></circle>
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+              </svg>
+            </span>
+          </div>
+        </div>
+        <p id="error-items" class="mt-1 hidden text-sm font-medium text-red-700"></p>
+        <p id="mensaje-busqueda" class="mensaje-busqueda hidden" data-tipo="ok" aria-live="polite"></p>
+
+        <div id="panel-resultados"
+             class="absolute left-0 right-0 top-full z-30 mt-2 hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-2">
+            <p id="resultados-estado" class="text-xs font-semibold text-slate-600" aria-live="polite">
+              Insumos encontrados
+            </p>
+            <p class="hidden text-xs text-slate-400 sm:block">Usá ↑ ↓ y Enter</p>
+          </div>
+          <div id="resultados-insumos" role="listbox" aria-label="Insumos encontrados"
+               class="max-h-80 overflow-y-auto"></div>
+          <p id="resultados-vacio" role="status"
+             class="hidden px-4 py-6 text-center text-sm text-slate-500"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tarjeta overflow-hidden" aria-labelledby="detalle-titulo">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-6">
+        <h2 id="detalle-titulo" class="text-base font-semibold text-slate-900">Insumos del pedido</h2>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-marca-50 px-3 py-1 text-xs font-semibold text-marca-800 ring-1 ring-marca-100">
+          <span id="total-insumos">0</span>
+          <span id="total-etiqueta">insumos</span>
+        </span>
+      </div>
+
+      <div id="detalle-escritorio" class="hidden overflow-x-auto lg:block">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Subinsumo</th>
+              <th scope="col">Descripción</th>
+              <th scope="col">Presentación</th>
+              <th scope="col" class="text-right">Cantidad</th>
+              <th scope="col" class="text-right">Quitar</th>
+            </tr>
+          </thead>
+          <tbody id="detalle-cuerpo"></tbody>
+          <tbody id="detalle-vacio-escritorio">
+            <tr>
+              <td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">
+                Todavía no agregaste insumos. Buscá uno por descripción y agregalo con la cantidad.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul id="detalle-movil-items" class="space-y-3 p-4 lg:hidden"></ul>
+      <p id="detalle-vacio-movil" class="p-4 text-sm text-slate-500 lg:hidden">
+        Todavía no agregaste insumos. Buscá uno por descripción y agregalo con la cantidad.
+      </p>
+    </section>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="submit" id="guardar-pedido" class="boton-primario"
+              {% if not es_compras and not servicio %}disabled{% endif %}>
+        {% if confirmado %}Confirmar y guardar{% else %}Guardar pedido{% endif %}
+      </button>
       <a href="{% url 'nuevo_pedido' %}" class="boton-secundario">Cancelar</a>
+      <p class="text-xs text-slate-500">Los pedidos guardados no se editan ni se eliminan.</p>
     </div>
   </form>
 </div>
+
+<div id="modal-insumo" role="presentation"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-marca-900/60 p-4 backdrop-blur-sm">
+  <div role="dialog" aria-modal="true" aria-labelledby="modal-titulo" aria-describedby="modal-descripcion"
+       class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white shadow-2xl">
+    <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+      <div>
+        <h2 id="modal-titulo" class="text-lg font-semibold text-slate-900">Agregar insumo</h2>
+        <p class="mt-0.5 text-sm text-slate-500">Indicá la cantidad y, si hace falta, una observación.</p>
+      </div>
+      <button type="button" id="modal-cerrar"
+              class="rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-marca-200"
+              aria-label="Cerrar">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="space-y-4 px-5 py-5">
+      <dl class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Código</dt>
+          <dd id="modal-codigo" class="mt-0.5 font-mono text-sm text-slate-900"></dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Subinsumo</dt>
+          <dd id="modal-subins" class="mt-0.5 font-mono text-sm text-slate-900"></dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Descripción</dt>
+          <dd id="modal-descripcion" class="mt-0.5 text-sm font-medium text-slate-900"></dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Presentación</dt>
+          <dd id="modal-presentacion" class="mt-0.5 text-sm text-slate-600"></dd>
+        </div>
+      </dl>
+
+      <div>
+        <label for="modal-cantidad" class="etiqueta">
+          Cantidad <span class="text-red-600" aria-hidden="true">*</span>
+        </label>
+        <input type="number" id="modal-cantidad" min="0.001" step="0.001" inputmode="decimal"
+               value="1" class="campo" aria-describedby="error-cantidad">
+        <p id="error-cantidad" class="mt-1 hidden text-sm font-medium text-red-700"></p>
+      </div>
+
+      <div>
+        <label for="modal-observacion" class="etiqueta">
+          Observación del insumo <span class="font-normal text-slate-500">(opcional)</span>
+        </label>
+        <input type="text" id="modal-observacion" maxlength="150" class="campo"
+               placeholder="Ej.: color azul, medida especial">
+        <p id="modal-observacion-ayuda" class="mt-1 text-xs text-slate-500">
+          Se agrega al final de la descripción, separada por un guion.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4">
+      <button type="button" id="modal-cancelar" class="boton-secundario">Cancelar</button>
+      <button type="button" id="modal-agregar" class="boton-primario">Agregar al pedido</button>
+    </div>
+  </div>
+</div>
+
+<template id="plantilla-resultado">
+  <button type="button" role="option" tabindex="-1" aria-selected="false"
+          class="flex w-full items-start justify-between gap-3 border-b border-slate-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-marca-50 focus:bg-marca-50 focus:outline-none">
+    <span class="min-w-0">
+      <span class="block break-words text-sm font-semibold text-slate-900" data-campo="descripcion"></span>
+      <span class="mt-0.5 block font-mono text-xs text-slate-500" data-campo="codigo"></span>
+      <span class="mt-0.5 block text-xs text-slate-500" data-campo="presentacion"></span>
+    </span>
+    <span class="shrink-0 rounded-md bg-marca-50 px-2 py-1 text-xs font-semibold text-marca-700 ring-1 ring-marca-100">
+      Agregar
+    </span>
+  </button>
+</template>
+
+<template id="plantilla-fila">
+  <tr>
+    <td><span data-campo="codigo" class="font-mono text-xs text-slate-700"></span></td>
+    <td><span data-campo="subins" class="font-mono text-xs text-slate-500"></span></td>
+    <td class="text-sm text-slate-800">
+      <span data-campo="descripcion"></span><span data-campo="observacion" class="text-slate-500"></span>
+    </td>
+    <td><span data-campo="presentacion" class="text-sm text-slate-600"></span></td>
+    <td class="text-right"><span data-campo="cantidad" class="font-mono text-sm text-slate-800"></span></td>
+    <td class="text-right">
+      <button type="button" data-accion="quitar"
+              class="text-sm font-semibold text-red-700 hover:text-red-900 hover:underline">Quitar</button>
+    </td>
+  </tr>
+</template>
+
+<template id="plantilla-tarjeta">
+  <li class="rounded-lg border border-slate-200 bg-white p-3">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <p class="break-words text-sm font-semibold text-slate-900">
+          <span data-campo="descripcion"></span><span data-campo="observacion" class="font-normal text-slate-500"></span>
+        </p>
+        <p class="mt-0.5 font-mono text-xs text-slate-500">
+          Cód. <span data-campo="codigo"></span> · Subins. <span data-campo="subins"></span>
+        </p>
+        <p class="mt-1 text-xs text-slate-500">
+          Presentación: <span data-campo="presentacion"></span>
+        </p>
+      </div>
+      <button type="button" data-accion="quitar"
+              class="shrink-0 text-sm font-semibold text-red-700 hover:text-red-900 hover:underline">Quitar</button>
+    </div>
+    <p class="mt-2 text-sm text-slate-700">
+      Cantidad: <span data-campo="cantidad" class="font-mono font-semibold text-slate-900"></span>
+    </p>
+  </li>
+</template>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/nuevo_pedido.js' %}" defer></script>
 {% endblock %}

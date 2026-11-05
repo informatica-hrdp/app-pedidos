@@ -107,7 +107,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - `base.html`, login, menús por rol y Tailwind compilado en `static/`.
   - Hecho cuando: login y menús se ven sin desplazamiento horizontal en 360, 768 y 1366 px.
 
-- [ ] **T19. Pantalla de nuevo pedido.** RF-09 a RF-13, RF-44, RNF-05
+- [x] **T19. Pantalla de nuevo pedido.** RF-09 a RF-13, RF-44, RNF-05
   - Buscador con debounce, modal de cantidad y observación, tabla de detalle y quitar ítem.
   - Validaciones visibles antes de enviar y aviso de duplicado con confirmación.
   - Hecho cuando: se carga un pedido completo desde la pantalla en escritorio y en móvil.
