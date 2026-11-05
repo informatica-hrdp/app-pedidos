@@ -98,7 +98,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Exportación del resultado de la consulta con los mismos datos del listado.
   - Hecho cuando: el archivo se abre, tiene los campos del modelo y "Solicita" vacío queda en blanco.
 
-- [ ] **T17. Exportación PDF (FG-68).** RF-32, RF-44, RNF-08
+- [x] **T17. Exportación PDF (FG-68).** RF-32, RF-44, RNF-08
   - Formato institucional: logo, nombre, bloque de calidad, tabla con "Marca" vacía, observación y firmas.
   - Numeración de páginas y fecha/hora de impresión.
   - Hecho cuando: el PDF generado se compara con `docs/formatos/33001.PDF` y coincide en estructura.

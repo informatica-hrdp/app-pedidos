@@ -2,7 +2,11 @@
 
 from django.urls import path
 
-from reportes.views import ExportarConsultaExcelView, ExportarPedidoExcelView
+from reportes.views import (
+    ExportarConsultaExcelView,
+    ExportarPedidoExcelView,
+    ExportarPedidoPdfView,
+)
 
 urlpatterns = [
     path(
@@ -14,5 +18,10 @@ urlpatterns = [
         "pedidos/<int:pk>/excel",
         ExportarPedidoExcelView.as_view(),
         name="exportar_pedido_excel",
+    ),
+    path(
+        "pedidos/<int:pk>/pdf",
+        ExportarPedidoPdfView.as_view(),
+        name="exportar_pedido_pdf",
     ),
 ]
