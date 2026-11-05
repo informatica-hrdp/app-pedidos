@@ -1,1 +1,136 @@
-"""Vistas de la aplicación."""
+"""Alta y consulta de pedidos."""
+
+import json
+import logging
+import uuid
+from decimal import Decimal
+
+from django.contrib import messages
+from django.db import transaction
+from django.shortcuts import redirect, render
+from django.views import View
+
+from cuentas.models import Servicio
+from cuentas.permisos import RolRequeridoMixin, es_compras
+from cuentas.roles import COMPRAS, SERVICIO
+from pedidos.models import Necesidad, Pedido, PedidoDetalle
+from pedidos.services import firma_pedido, validar_pedido
+
+logger = logging.getLogger(__name__)
+
+
+class NuevoPedidoView(RolRequeridoMixin, View):
+    """Carga de un pedido. El servicio lo pone el sistema o lo elige Compras."""
+
+    roles_requeridos = (SERVICIO, COMPRAS)
+
+    def get(self, request):
+        return render(request, "pedidos/nuevo.html", self._contexto(request))
+
+    def post(self, request):
+        items, error_items = self._leer_items(request.POST.get("items", ""))
+        if error_items:
+            messages.error(request, error_items)
+            return self._volver(request)
+
+        servicio, error_servicio = self._resolver_servicio(request)
+        if error_servicio:
+            messages.error(request, error_servicio)
+            return self._volver(request)
+
+        datos = {"necesidad": request.POST.get("necesidad", "").strip()}
+        motivos = validar_pedido(datos, items)
+        if motivos:
+            for motivo in motivos:
+                messages.error(request, motivo)
+            return self._volver(request)
+
+        token = self._token(request.POST.get("token"))
+        try:
+            with transaction.atomic():
+                pedido, creado = Pedido.objects.get_or_create(
+                    token=token,
+                    defaults={
+                        "servicio": servicio,
+                        "solicita": request.POST.get("solicita", "").strip(),
+                        "necesidad": datos["necesidad"],
+                        "observacion": request.POST.get("observacion", "").strip(),
+                        "firma": firma_pedido(servicio.pk, items),
+                    },
+                )
+                if creado:
+                    PedidoDetalle.objects.bulk_create(
+                        [self._detalle(pedido, item) for item in items]
+                    )
+        except Exception:
+            logger.exception("No se pudo guardar el pedido")
+            messages.error(request, "El pedido no se guardó. Intentá de nuevo.")
+            return self._volver(request)
+
+        messages.success(request, f"Pedido {pedido.pk} guardado.")
+        return redirect("nuevo_pedido")
+
+    def _contexto(self, request):
+        compras = es_compras(request.user)
+        return {
+            "necesidades": Necesidad.choices,
+            "es_compras": compras,
+            "servicios": Servicio.objects.filter(activo=True) if compras else [],
+            "servicio": request.user.servicio,
+            "token": uuid.uuid4(),
+        }
+
+    def _volver(self, request):
+        return redirect("nuevo_pedido")
+
+    @staticmethod
+    def _leer_items(texto):
+        if not texto.strip():
+            return [], None
+        try:
+            items = json.loads(texto)
+        except json.JSONDecodeError:
+            return None, "No se pudieron leer los insumos del pedido."
+        if not isinstance(items, list):
+            return None, "No se pudieron leer los insumos del pedido."
+        return items, None
+
+    @staticmethod
+    def _token(valor):
+        try:
+            return uuid.UUID(str(valor))
+        except (ValueError, TypeError, AttributeError):
+            return uuid.uuid4()
+
+    @staticmethod
+    def _resolver_servicio(request):
+        if es_compras(request.user):
+            servicio_id = request.POST.get("servicio", "").strip()
+            if not servicio_id:
+                return None, "Elegí el servicio destinatario del pedido."
+            servicio = Servicio.objects.filter(pk=servicio_id, activo=True).first()
+            if servicio is None:
+                return None, "El servicio elegido no existe o está inactivo."
+            return servicio, None
+        if request.user.servicio_id is None:
+            return (
+                None,
+                "No tenés un servicio asignado. Contactá a quien administra los usuarios.",
+            )
+        return request.user.servicio, None
+
+    @staticmethod
+    def _detalle(pedido, item):
+        descripcion = str(item.get("descripcion", "")).strip()
+        observacion = str(item.get("observacion", "")).strip()
+        if observacion:
+            descripcion = f"{descripcion} - {observacion}"
+        return PedidoDetalle(
+            pedido=pedido,
+            codigo=str(item.get("codigo", "")).strip(),
+            subins=int(item.get("subins", 0) or 0),
+            descripcion=descripcion,
+            unidad=str(item.get("unidad", "")).strip(),
+            presentacion=str(item.get("presentacion", "")).strip(),
+            cantidad=Decimal(str(item.get("cantidad", "0")).replace(",", ".")),
+        )

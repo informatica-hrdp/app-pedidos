@@ -76,7 +76,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar bordes 47 h y 49 h, orden de insumos y cantidades distintas.
   - Hecho cuando: las pruebas unitarias pasan sin base ni request.
 
-- [ ] **T13. Alta de pedido con transacción e idempotencia.** RF-06, RF-07, RF-12, RF-13, RF-17, RF-21, RF-22, RF-43
+- [x] **T13. Alta de pedido con transacción e idempotencia.** RF-06, RF-07, RF-12, RF-13, RF-17, RF-21, RF-22, RF-43
   - Vista de alta: servicio automático para Servicio y selector obligatorio para Compras.
   - Guardado atómico del encabezado y el detalle; token único para envíos repetidos.
   - Hecho cuando: un fallo simulado en el detalle no deja encabezado y el doble envío crea un solo pedido.
