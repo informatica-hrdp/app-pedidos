@@ -48,7 +48,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - `Insumo` con los campos del SIDICO, único por (`insumo`, `subins`) e índices de búsqueda.
   - Hecho cuando: migración aplicada y pruebas de unicidad y búsqueda pasan.
 
-- [ ] **T8. Parser del Excel SIDICO (puro).** RF-38
+- [x] **T8. Parser del Excel SIDICO (puro).** RF-38
   - `validar_columnas` y `parsear_filas` sin acceso a base.
   - Probar archivo válido, columnas faltantes, filas vacías y valores nulos.
   - Hecho cuando: las pruebas unitarias del parser pasan sin base de datos.
