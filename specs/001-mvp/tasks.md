@@ -41,7 +41,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 
 - [x] **T6b. Visibilidad de pedidos y matriz completa.** RF-28, RF-29, RF-34
   - `Pedido.objects.visibles_para(usuario)` con pruebas por rol y por cambio de servicio.
-  - La matriz de rutas de pedidos se completa en T15, cuando existen las vistas.
+  - La matriz de rutas de pedidos queda cubierta en T15 con las pruebas de consulta y detalle.
   - Hecho cuando: Servicio no ve pedidos ajenos, Compras ve todos y el resto no ve nada.
 
 - [x] **T7. Modelo de insumos.** RF-09, RNF-06
@@ -86,7 +86,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar 47 h advierte, 49 h no advierte, cancelar no guarda, confirmar guarda.
   - Hecho cuando: los cuatro casos pasan y el mensaje indica la fecha del pedido existente.
 
-- [ ] **T15. Consulta y detalle con permisos.** RF-23 a RF-30, RF-34, RF-35
+- [x] **T15. Consulta y detalle con permisos.** RF-23 a RF-30, RF-34, RF-35
   - Filtros por fecha, servicio (solo Compras) y necesidad; orden por fecha e id.
   - Detalle con `get_object_or_404` sobre el queryset visible; 404 para pedido ajeno o inexistente.
   - Hecho cuando: un usuario de Servicio no ve pedidos de otro servicio y Compras ve todos.

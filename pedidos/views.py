@@ -3,11 +3,13 @@
 import json
 import logging
 import uuid
+from datetime import datetime
 from decimal import Decimal
 
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views import View
 
@@ -181,3 +183,61 @@ class NuevoPedidoView(RolRequeridoMixin, View):
             presentacion=str(item.get("presentacion", "")).strip(),
             cantidad=Decimal(str(item.get("cantidad", "0")).replace(",", ".")),
         )
+
+
+def _fecha(valor):
+    """Acepta fechas en formato argentino (dd/mm/aaaa) o ISO (aaaa-mm-dd)."""
+    valor = (valor or "").strip()
+    for formato in ("%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(valor, formato).date()
+        except ValueError:
+            continue
+    return None
+
+
+class ConsultaPedidosView(LoginRequiredMixin, View):
+    """Listado de pedidos visibles para la persona, con filtros."""
+
+    def get(self, request):
+        compras = es_compras(request.user)
+        servicio_elegido = ""
+        if compras:
+            valor = request.GET.get("servicio", "").strip()
+            if valor.isdigit():
+                servicio_elegido = valor
+        necesidad = request.GET.get("necesidad", "").strip()
+        filtros = {
+            "desde": _fecha(request.GET.get("desde")),
+            "hasta": _fecha(request.GET.get("hasta")),
+            "servicio": servicio_elegido,
+            "necesidad": necesidad if necesidad in Necesidad.values else "",
+        }
+        pedidos = Pedido.objects.visibles_para(request.user)
+        if filtros["desde"]:
+            pedidos = pedidos.filter(fecha__gte=filtros["desde"])
+        if filtros["hasta"]:
+            pedidos = pedidos.filter(fecha__lte=filtros["hasta"])
+        if filtros["servicio"]:
+            pedidos = pedidos.filter(servicio_id=filtros["servicio"])
+        if filtros["necesidad"]:
+            pedidos = pedidos.filter(necesidad=filtros["necesidad"])
+        contexto = {
+            "pedidos": pedidos,
+            "filtros": filtros,
+            "necesidades": Necesidad.choices,
+            "es_compras": compras,
+            "servicios": Servicio.objects.filter(activo=True) if compras else [],
+        }
+        return render(request, "pedidos/consulta.html", contexto)
+
+
+class DetallePedidoView(LoginRequiredMixin, View):
+    """Detalle de un pedido visible; 404 si es de otro servicio o no existe."""
+
+    def get(self, request, pk):
+        pedido = get_object_or_404(
+            Pedido.objects.visibles_para(request.user).prefetch_related("detalles"),
+            pk=pk,
+        )
+        return render(request, "pedidos/detalle.html", {"pedido": pedido})

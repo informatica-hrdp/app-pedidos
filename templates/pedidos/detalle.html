@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedido {{ pedido.pk }} · Pedidos de insumos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; }
+    main { max-width: 56rem; margin: 2rem auto; background: #fff; padding: 2rem; border-radius: .5rem; }
+    h1 { font-size: 1.25rem; margin-top: 0; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e5e7eb; }
+    th { font-size: .8rem; text-transform: uppercase; color: #6b7280; }
+    td.numero { text-align: right; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pedido {{ pedido.pk }}</h1>
+    <dl>
+      <dt>Fecha</dt><dd>{{ pedido.fecha|date:"d/m/Y" }}</dd>
+      <dt>Hora</dt><dd>{{ pedido.hora|time:"H:i" }}</dd>
+      <dt>Servicio</dt><dd>{{ pedido.servicio }}</dd>
+      <dt>Solicita</dt><dd>{{ pedido.solicita }}</dd>
+      <dt>Necesidad</dt><dd>{{ pedido.get_necesidad_display }}</dd>
+      <dt>Observación</dt><dd>{{ pedido.observacion }}</dd>
+    </dl>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Renglón</th>
+          <th>Código</th>
+          <th>Subinsumo</th>
+          <th>Descripción</th>
+          <th>Unidad</th>
+          <th>Presentación</th>
+          <th>Cantidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for detalle in pedido.detalles.all %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ detalle.codigo }}</td>
+            <td>{{ detalle.subins }}</td>
+            <td>{{ detalle.descripcion }}</td>
+            <td>{{ detalle.unidad }}</td>
+            <td>{{ detalle.presentacion }}</td>
+            <td class="numero">{{ detalle.cantidad }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <p><a href="{% url 'consulta_pedidos' %}">Volver al listado</a></p>
+  </main>
+</body>
+</html>
