@@ -71,7 +71,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Validaciones de cantidad > 0 en el modelo; sin vistas de edición ni borrado.
   - Hecho cuando: migración aplicada y pruebas de validación de modelo pasan.
 
-- [ ] **T12. Lógica pura de pedidos.** RF-14 a RF-20
+- [x] **T12. Lógica pura de pedidos.** RF-14 a RF-20
   - `normalizar_items`, `firma_pedido`, `validar_pedido`, `es_duplicado`, `ventana_duplicado`, formateos.
   - Probar bordes 47 h y 49 h, orden de insumos y cantidades distintas.
   - Hecho cuando: las pruebas unitarias pasan sin base ni request.
