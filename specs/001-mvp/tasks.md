@@ -53,7 +53,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar archivo válido, columnas faltantes, filas vacías y valores nulos.
   - Hecho cuando: las pruebas unitarias del parser pasan sin base de datos.
 
-- [ ] **T9. Importación atómica del catálogo.** RF-36 a RF-39, RNF-09, RNF-12
+- [x] **T9. Importación atómica del catálogo.** RF-36 a RF-39, RNF-09, RNF-12
   - Vista solo para Compras, límite de 5 MB, `.xlsx`/`.xls`.
   - Reemplazo total en `transaction.atomic()`; en error no se toca el catálogo.
   - Registrar `ImportacionCatalogo` con usuario, filas y resultado.

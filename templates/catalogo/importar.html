@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Importar catálogo · Pedidos de insumos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; }
+    main { max-width: 40rem; margin: 2rem auto; background: #fff; padding: 2rem; border-radius: .5rem; }
+    h1 { font-size: 1.25rem; margin-top: 0; }
+    ul { padding-left: 1.25rem; }
+    .success { background: #dcfce7; color: #166534; padding: .75rem; border-radius: .375rem; }
+    .error { background: #fee2e2; color: #991b1b; padding: .75rem; border-radius: .375rem; }
+    button { margin-top: 1rem; padding: .6rem 1.2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Importar catálogo de insumos</h1>
+    <p>Insumos cargados actualmente: <strong>{{ cantidad }}</strong></p>
+    <p>El archivo del SIDICO reemplaza todo el catálogo. Si tiene errores, no se modifica nada.</p>
+    {% if messages %}
+      <ul>
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <form method="post" action="{% url 'importar_catalogo' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label for="archivo">Archivo (.xlsx o .xls, hasta 5 MB)</label>
+      <input type="file" id="archivo" name="archivo" accept=".xlsx,.xls" required>
+      <button type="submit">Importar</button>
+    </form>
+  </main>
+</body>
+</html>
