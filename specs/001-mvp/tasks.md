@@ -66,7 +66,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 
 ## Fase 3 — Pedidos
 
-- [ ] **T11. Modelos de pedido y detalle.** RF-06 a RF-08, RF-14 a RF-16, RF-23 a RF-25
+- [x] **T11. Modelos de pedido y detalle.** RF-06 a RF-08, RF-14 a RF-16, RF-23 a RF-25
   - `Pedido` (fecha, hora, servicio, solicita, necesidad, observación, firma, token único) y `PedidoDetalle`.
   - Validaciones de cantidad > 0 en el modelo; sin vistas de edición ni borrado.
   - Hecho cuando: migración aplicada y pruebas de validación de modelo pasan.
