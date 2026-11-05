@@ -57,7 +57,10 @@
       </tbody>
     </table>
 
-    <p><a href="{% url 'consulta_pedidos' %}">Volver al listado</a></p>
+    <p>
+      <a href="{% url 'exportar_pedido_excel' pedido.pk %}">Exportar Excel</a> ·
+      <a href="{% url 'consulta_pedidos' %}">Volver al listado</a>
+    </p>
   </main>
 </body>
 </html>

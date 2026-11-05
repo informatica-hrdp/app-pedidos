@@ -59,6 +59,12 @@
       <button type="submit">Filtrar</button>
     </form>
 
+    <p>
+      <a href="{% url 'exportar_consulta_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+        Exportar Excel
+      </a>
+    </p>
+
     {% if pedidos %}
       <table>
         <thead>

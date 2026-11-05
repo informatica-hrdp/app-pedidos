@@ -93,7 +93,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 
 ## Fase 4 — Exportaciones e interfaz
 
-- [ ] **T16. Exportación Excel (cotización).** RF-31, RF-33, RF-44, RNF-08
+- [x] **T16. Exportación Excel (cotización).** RF-31, RF-33, RF-44, RNF-08
   - Modelo de cotización con encabezado, detalle, totales y bloques de proveedor y precios vacíos.
   - Exportación del resultado de la consulta con los mismos datos del listado.
   - Hecho cuando: el archivo se abre, tiene los campos del modelo y "Solicita" vacío queda en blanco.

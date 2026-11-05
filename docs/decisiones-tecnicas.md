@@ -47,6 +47,7 @@ Existe una aplicación en funcionamiento con estas características observadas e
 | Lint | Ruff | Una sola herramienta rápida y con configuración mínima | flake8 o ningún linter | Aprobado 2026-11-03 |
 | Zona horaria y formatos | America/Argentina/Buenos_Aires; fechas dd/mm/aaaa; horas de 24 h | Coincide con la spec (RNF-11) y con el uso real | UTC en pantalla | Aprobado 2026-11-03 |
 | Límites del agente | Puede crear y editar archivos de una tarea aprobada, correr pruebas y lint, y levantar Docker local. Prohibido: push, despliegue, base de producción, `.env`, instalar dependencias sin aprobación y migraciones destructivas | Reglas fijas de `AGENTS.md` y decisión del Solicitante | Agente con permisos amplios | Aprobado 2026-11-03 |
+| Excel de cotización | MOTIVO = observación general del pedido; DEPÓSITO = servicio; se agrega el campo SOLICITA (vacío queda en blanco); proveedor y precios quedan vacíos | El modelo `37161.xls` tiene MOTIVO y DEPÓSITO, que el sistema no guarda, y la spec pide número, fecha, necesidad y depósito; el criterio de T16 pide que "Solicita" vacío quede en blanco | Dejar MOTIVO y DEPÓSITO vacíos o no incluir SOLICITA | Aprobado 2026-11-05 |
 
 ## Puntos abiertos
 

@@ -3,7 +3,6 @@
 import json
 import logging
 import uuid
-from datetime import datetime
 from decimal import Decimal
 
 from django.contrib import messages
@@ -16,6 +15,7 @@ from django.views import View
 from cuentas.models import Servicio
 from cuentas.permisos import RolRequeridoMixin, es_compras
 from cuentas.roles import COMPRAS, SERVICIO
+from pedidos.filtros import filtrar_pedidos
 from pedidos.models import Necesidad, Pedido, PedidoDetalle
 from pedidos.services import firma_pedido, validar_pedido, ventana_duplicado
 
@@ -185,50 +185,11 @@ class NuevoPedidoView(RolRequeridoMixin, View):
         )
 
 
-def _fecha(valor):
-    """Acepta fechas en formato argentino (dd/mm/aaaa) o ISO (aaaa-mm-dd)."""
-    valor = (valor or "").strip()
-    for formato in ("%Y-%m-%d", "%d/%m/%Y"):
-        try:
-            return datetime.strptime(valor, formato).date()
-        except ValueError:
-            continue
-    return None
-
-
 class ConsultaPedidosView(LoginRequiredMixin, View):
     """Listado de pedidos visibles para la persona, con filtros."""
 
     def get(self, request):
-        compras = es_compras(request.user)
-        servicio_elegido = ""
-        if compras:
-            valor = request.GET.get("servicio", "").strip()
-            if valor.isdigit():
-                servicio_elegido = valor
-        necesidad = request.GET.get("necesidad", "").strip()
-        filtros = {
-            "desde": _fecha(request.GET.get("desde")),
-            "hasta": _fecha(request.GET.get("hasta")),
-            "servicio": servicio_elegido,
-            "necesidad": necesidad if necesidad in Necesidad.values else "",
-        }
-        pedidos = Pedido.objects.visibles_para(request.user)
-        if filtros["desde"]:
-            pedidos = pedidos.filter(fecha__gte=filtros["desde"])
-        if filtros["hasta"]:
-            pedidos = pedidos.filter(fecha__lte=filtros["hasta"])
-        if filtros["servicio"]:
-            pedidos = pedidos.filter(servicio_id=filtros["servicio"])
-        if filtros["necesidad"]:
-            pedidos = pedidos.filter(necesidad=filtros["necesidad"])
-        contexto = {
-            "pedidos": pedidos,
-            "filtros": filtros,
-            "necesidades": Necesidad.choices,
-            "es_compras": compras,
-            "servicios": Servicio.objects.filter(activo=True) if compras else [],
-        }
+        contexto = filtrar_pedidos(request.user, request.GET)
         return render(request, "pedidos/consulta.html", contexto)
 
 
