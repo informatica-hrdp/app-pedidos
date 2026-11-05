@@ -15,6 +15,7 @@
     ul { padding-left: 1.25rem; }
     .success { background: #dcfce7; color: #166534; padding: .75rem; border-radius: .375rem; }
     .error { background: #fee2e2; color: #991b1b; padding: .75rem; border-radius: .375rem; }
+    .acciones { display: flex; gap: .75rem; align-items: center; }
   </style>
 </head>
 <body>
@@ -27,17 +28,30 @@
         {% endfor %}
       </ul>
     {% endif %}
+    {% if duplicado %}
+      <div class="error">
+        <p>Ya existe un pedido duplicado del {{ duplicado.servicio }} (pedido {{ duplicado.pk }})
+          del {{ duplicado.creado_en|date:"d/m/Y" }} a las {{ duplicado.creado_en|time:"H:i" }}.</p>
+        <p>Si querés guardarlo igual, confirmá abajo.</p>
+      </div>
+    {% endif %}
     <form method="post" action="{% url 'nuevo_pedido' %}">
       {% csrf_token %}
-      <input type="hidden" name="token" value="{{ token }}">
-      <input type="hidden" name="items" id="items" value="[]">
+      <input type="hidden" name="token" value="{{ valores.token|default:token }}">
+      <input type="hidden" name="items" value="{{ valores.items|default:'[]' }}">
+      {% if confirmado %}
+        <input type="hidden" name="confirmado" value="1">
+      {% endif %}
 
       {% if es_compras %}
         <label for="servicio">Servicio destinatario</label>
         <select id="servicio" name="servicio" required>
           <option value="">Elegir servicio</option>
           {% for servicio in servicios %}
-            <option value="{{ servicio.pk }}">{{ servicio.nombre }}</option>
+            <option value="{{ servicio.pk }}"
+              {% if valores.servicio == servicio.pk|stringformat:"s" %}selected{% endif %}>
+              {{ servicio.nombre }}
+            </option>
           {% endfor %}
         </select>
       {% else %}
@@ -49,17 +63,22 @@
       <select id="necesidad" name="necesidad" required>
         <option value="">Elegir necesidad</option>
         {% for valor, etiqueta in necesidades %}
-          <option value="{{ valor }}">{{ etiqueta }}</option>
+          <option value="{{ valor }}"
+            {% if valores.necesidad == valor %}selected{% endif %}>{{ etiqueta }}</option>
         {% endfor %}
       </select>
 
       <label for="solicita">Solicita (opcional)</label>
-      <input type="text" id="solicita" name="solicita" maxlength="150">
+      <input type="text" id="solicita" name="solicita" maxlength="150"
+             value="{{ valores.solicita }}">
 
       <label for="observacion">Observación (opcional)</label>
-      <textarea id="observacion" name="observacion" rows="3"></textarea>
+      <textarea id="observacion" name="observacion" rows="3">{{ valores.observacion }}</textarea>
 
-      <button type="submit">Guardar pedido</button>
+      <div class="acciones">
+        <button type="submit">{% if confirmado %}Confirmar y guardar{% else %}Guardar pedido{% endif %}</button>
+        <a href="{% url 'nuevo_pedido' %}">Cancelar</a>
+      </div>
     </form>
   </main>
 </body>

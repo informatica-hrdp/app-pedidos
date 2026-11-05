@@ -81,7 +81,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Guardado atómico del encabezado y el detalle; token único para envíos repetidos.
   - Hecho cuando: un fallo simulado en el detalle no deja encabezado y el doble envío crea un solo pedido.
 
-- [ ] **T14. Advertencia de duplicado.** RF-18 a RF-20
+- [x] **T14. Advertencia de duplicado.** RF-18 a RF-20
   - Respuesta 409 con el pedido existente; reenvío con `confirmado=True` guarda.
   - Probar 47 h advierte, 49 h no advierte, cancelar no guarda, confirmar guarda.
   - Hecho cuando: los cuatro casos pasan y el mensaje indica la fecha del pedido existente.

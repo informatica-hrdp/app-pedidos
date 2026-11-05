@@ -8,13 +8,14 @@ from decimal import Decimal
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views import View
 
 from cuentas.models import Servicio
 from cuentas.permisos import RolRequeridoMixin, es_compras
 from cuentas.roles import COMPRAS, SERVICIO
 from pedidos.models import Necesidad, Pedido, PedidoDetalle
-from pedidos.services import firma_pedido, validar_pedido
+from pedidos.services import firma_pedido, validar_pedido, ventana_duplicado
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,12 @@ class NuevoPedidoView(RolRequeridoMixin, View):
                 messages.error(request, motivo)
             return self._volver(request)
 
+        firma = firma_pedido(servicio.pk, items)
+        if not self._confirmado(request):
+            duplicado = self._duplicado(servicio, firma)
+            if duplicado is not None:
+                return self._advertir(request, duplicado)
+
         token = self._token(request.POST.get("token"))
         try:
             with transaction.atomic():
@@ -55,7 +62,7 @@ class NuevoPedidoView(RolRequeridoMixin, View):
                         "solicita": request.POST.get("solicita", "").strip(),
                         "necesidad": datos["necesidad"],
                         "observacion": request.POST.get("observacion", "").strip(),
-                        "firma": firma_pedido(servicio.pk, items),
+                        "firma": firma,
                     },
                 )
                 if creado:
@@ -82,6 +89,46 @@ class NuevoPedidoView(RolRequeridoMixin, View):
 
     def _volver(self, request):
         return redirect("nuevo_pedido")
+
+    @staticmethod
+    def _confirmado(request):
+        return request.POST.get("confirmado", "").strip().lower() in {
+            "1",
+            "true",
+            "on",
+            "si",
+            "sí",
+        }
+
+    @staticmethod
+    def _duplicado(servicio, firma):
+        return (
+            Pedido.objects.filter(
+                servicio=servicio,
+                firma=firma,
+                creado_en__gte=ventana_duplicado(timezone.now()),
+            )
+            .order_by("-creado_en")
+            .first()
+        )
+
+    def _advertir(self, request, duplicado):
+        contexto = self._contexto(request)
+        contexto.update(
+            {
+                "duplicado": duplicado,
+                "confirmado": True,
+                "valores": {
+                    "servicio": request.POST.get("servicio", ""),
+                    "necesidad": request.POST.get("necesidad", ""),
+                    "solicita": request.POST.get("solicita", ""),
+                    "observacion": request.POST.get("observacion", ""),
+                    "items": request.POST.get("items", "[]"),
+                    "token": request.POST.get("token", ""),
+                },
+            }
+        )
+        return render(request, "pedidos/nuevo.html", contexto, status=409)
 
     @staticmethod
     def _leer_items(texto):
