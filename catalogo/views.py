@@ -113,7 +113,7 @@ class ImportarCatalogoView(RolRequeridoMixin, View):
 
 
 class BuscarInsumosView(View):
-    """Busca insumos por texto y devuelve hasta 40 resultados en JSON."""
+    """Busca insumos por texto o código y devuelve hasta 40 resultados en JSON."""
 
     MAXIMO_RESULTADOS = 40
 
@@ -132,7 +132,9 @@ class BuscarInsumosView(View):
                 {"resultados": [], "mensaje": "No hay insumos disponibles."}
             )
         insumos = Insumo.objects.filter(
-            Q(descripcion__icontains=texto) | Q(solicitado__icontains=texto)
+            Q(insumo__icontains=texto)
+            | Q(descripcion__icontains=texto)
+            | Q(solicitado__icontains=texto)
         ).order_by("descripcion")[: self.MAXIMO_RESULTADOS]
         resultados = [
             {

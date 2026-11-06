@@ -133,6 +133,12 @@ class BuscadorYDetalleTests(NuevoPedidoInterfazBase):
             with self.subTest(plantilla=plantilla):
                 self.assertContains(respuesta, plantilla)
 
+    def test_los_textos_del_buscador_son_los_acordados(self):
+        respuesta = self.pantalla(self.persona)
+        self.assertContains(respuesta, "Agregar insumo")
+        self.assertContains(respuesta, "Buscar insumo")
+        self.assertNotContains(respuesta, "Descripción del insumo")
+
     def test_el_javascript_esta_versionado_y_se_carga_diferido(self):
         respuesta = self.pantalla(self.persona)
         self.assertContains(respuesta, "js/nuevo_pedido.js")

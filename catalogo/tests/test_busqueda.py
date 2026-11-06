@@ -61,6 +61,22 @@ class BusquedaInsumosTests(TestCase):
         datos = self.buscar("guante").json()
         self.assertEqual(len(datos["resultados"]), 1)
 
+    def test_busca_por_codigo(self):
+        self.crear("0101", "Guante de examen")
+        self.crear("0102", "Venda de gasa")
+        datos = self.buscar("0101").json()
+        self.assertEqual(len(datos["resultados"]), 1)
+        self.assertEqual(datos["resultados"][0]["insumo"], "0101")
+
+    def test_busca_por_codigo_parcial(self):
+        self.crear("0101", "Guante de examen")
+        self.crear("0102", "Venda de gasa")
+        datos = self.buscar("010").json()
+        self.assertEqual(
+            {resultado["insumo"] for resultado in datos["resultados"]},
+            {"0101", "0102"},
+        )
+
     def test_texto_vacio_no_busca(self):
         self.crear("0101", "Guante de examen")
         datos = self.buscar("").json()

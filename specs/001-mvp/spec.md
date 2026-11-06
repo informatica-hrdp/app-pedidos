@@ -70,8 +70,8 @@ Reglas de identidad:
 - **RF-06:** EL SISTEMA asignará automáticamente al pedido el servicio de la persona autenticada cuando su rol sea Servicio, sin permitir modificarlo.
 - **RF-07:** EL SISTEMA permitirá registrar un pedido con una necesidad obligatoria, un "Solicita" opcional, una observación opcional y la fecha del día.
 - **RF-08:** EL SISTEMA aceptará una sola necesidad por pedido, elegida entre estos valores: Prioridad Baja, Prioridad Media, Urgente, Inmediatamente, Por Receta y Por Licitación.
-- **RF-09:** EL SISTEMA permitirá buscar insumos del catálogo por texto.
-- **RF-10:** CUANDO la búsqueda devuelva resultados, EL SISTEMA mostrará por cada insumo su descripción y su presentación.
+- **RF-09:** EL SISTEMA permitirá buscar insumos del catálogo por texto (descripción o nombre solicitado) o por código.
+- **RF-10:** CUANDO la búsqueda devuelva resultados, EL SISTEMA mostrará por cada insumo su código, su descripción y su presentación.
 - **RF-11:** SI la búsqueda no encuentra insumos, ENTONCES EL SISTEMA informará que no hay resultados, sin mostrar un error.
 - **RF-12:** CUANDO la persona seleccione un insumo, EL SISTEMA solicitará la cantidad antes de incorporarlo al detalle del pedido.
 - **RF-13:** EL SISTEMA permitirá quitar un insumo del detalle antes de guardar.
@@ -96,7 +96,7 @@ Reglas de identidad:
 - **RF-29:** DONDE la persona tenga el rol de Compras, EL SISTEMA le mostrará los pedidos de todos los servicios y le permitirá filtrar por servicio.
 - **RF-30:** EL SISTEMA permitirá ver el detalle de un pedido con sus datos generales y sus insumos.
 - **RF-31:** EL SISTEMA permitirá exportar un pedido individual a Excel con el modelo de cotización, dejando vacíos los campos de proveedor, CUIT, domicilio, teléfono, email, precio unitario, precio total y total.
-- **RF-32:** EL SISTEMA permitirá exportar un pedido individual a PDF con el formato institucional: logo y nombre de la institución, bloque "Sistema de Gestión de Calidad" con código FG-68, revisión y fecha de revisión, número de pedido, fecha, hora, servicio, solicitante, necesidad, tabla con renglón, código, descripción, unidad, presentación, marca (vacía) y cantidad, observación y líneas de firma.
+- **RF-32:** EL SISTEMA permitirá exportar un pedido individual a PDF con el formato institucional: logo, leyenda "Sistema de Gestión de Compras" debajo del logo, bloque "Sistema de Gestión de Calidad" con código FG-68, revisión y fecha de revisión, número de pedido, fecha, hora, servicio, solicitante, necesidad, tabla con renglón, código, descripción, unidad, presentación, marca (vacía) y cantidad, observación y líneas de firma.
 - **RF-33:** EL SISTEMA permitirá exportar a Excel el resultado de una consulta, con los mismos datos que muestra el listado.
 - **RF-34:** SI la persona intenta ver o exportar un pedido de un servicio distinto al suyo y no tiene el rol de Compras, ENTONCES EL SISTEMA negará la operación.
 - **RF-35:** SI el pedido solicitado no existe, ENTONCES EL SISTEMA informará que no se encontró.
@@ -175,7 +175,7 @@ Reglas de identidad:
 - **CA-16:** Una persona sin servicio asignado no puede cargar pedidos y recibe la indicación de contactar a quien administra los usuarios.
 - **CA-17:** Un doble clic en "Guardar" produce un solo pedido.
 - **CA-18:** El Excel de un pedido sigue el modelo de cotización y los campos de proveedor y precios aparecen vacíos.
-- **CA-19:** El PDF de un pedido sigue el formato institucional FG-68, con logo, nombre de la institución, columna "Marca" vacía y líneas de firma.
+- **CA-19:** El PDF de un pedido sigue el formato institucional FG-68, con logo, leyenda "Sistema de Gestión de Compras" debajo del logo, columna "Marca" vacía y líneas de firma; no muestra el nombre de la institución.
 - **CA-20:** Si "Solicita" está vacío, el campo aparece en blanco en el Excel y en el PDF; si tiene valor, se muestra.
 - **CA-21:** Un administrador crea un usuario, le asigna un servicio y ese usuario puede cargar pedidos; un usuario común no accede a la administración.
 - **CA-22:** Un usuario de Compras carga un pedido para un servicio elegido y el pedido queda asociado a ese servicio.
@@ -186,7 +186,7 @@ Reglas de identidad:
 |---|----------|-------------|---------|
 | Q1 | **Resuelta 2026-11-03:** se mantienen los seis valores de necesidad (Prioridad Baja, Prioridad Media, Urgente, Inmediatamente, Por Receta, Por Licitación). | Solicitante | — |
 | Q2 | **Resuelta 2026-11-03:** sin periodicidad fija; se importa cuando cambia el catálogo y la operación la inicia a mano una persona de Compras. | Solicitante | — |
-| Q3 | **Resuelta 2026-11-03:** el Excel replica el modelo de cotización, disponible para todos los usuarios, con proveedor y precios vacíos para que Compras los complete fuera del sistema; el PDF replica el formato institucional FG-68 con logo, nombre de la institución y columna "Marca" vacía. Modelos en `docs/formatos/`. | Solicitante | — |
+| Q3 | **Resuelta 2026-11-03, actualizada 2026-11-06:** el Excel replica el modelo de cotización, disponible para todos los usuarios, con proveedor y precios vacíos para que Compras los complete fuera del sistema; el PDF replica el formato institucional FG-68 con logo, leyenda "Sistema de Gestión de Compras" debajo del logo, sin el nombre de la institución, y columna "Marca" vacía. Modelos en `docs/formatos/`. | Solicitante | — |
 | Q4 | **Resuelta 2026-11-03:** se confirma el alcance. El pedido queda identificado por servicio, fecha y hora; no se registra la autoría por persona. | Solicitante | — |
 | Q5 | **Resuelta 2026-11-03, actualizada 2026-11-06:** cada usuario tiene un servicio asignado en su registro y el sistema lo toma de ahí; un usuario pertenece a un solo servicio. Los cambios de servicio los realiza el rol Administrador desde el panel de administración. | Responsable técnico | - |
 | Q6 | **Resuelta 2026-11-03:** si "Solicita" está vacío, el campo sale en blanco en el Excel y en el PDF; si tiene valor, se muestra. | Solicitante | — |

@@ -106,12 +106,12 @@
 
     <section class="tarjeta p-5 sm:p-6" aria-labelledby="buscar-titulo">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="buscar-titulo" class="text-base font-semibold text-slate-900">Buscar insumo</h2>
-        <p class="text-xs text-slate-500">Elegí un resultado y completá la cantidad.</p>
+        <h2 id="buscar-titulo" class="text-base font-semibold text-slate-900">Agregar insumo</h2>
+        <p class="text-xs text-slate-500">Buscá por descripción o código y elegí un resultado.</p>
       </div>
 
       <div id="buscador" class="relative mt-3" data-url-buscar="{% url 'buscar_insumos' %}">
-        <label for="buscar-insumos" class="etiqueta">Descripción del insumo</label>
+        <label for="buscar-insumos" class="etiqueta">Buscar insumo</label>
         <div class="relative mt-1">
           <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400" aria-hidden="true">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -122,7 +122,7 @@
           <input type="text" id="buscar-insumos" role="combobox" aria-expanded="false"
                  aria-controls="resultados-insumos" aria-autocomplete="list"
                  aria-describedby="error-items" autocomplete="off" spellcheck="false"
-                 placeholder="Ej.: guante de examen"
+                 placeholder="Ej.: guante de examen o 0101"
                  class="campo mt-0 pl-10 pr-20">
           <div class="absolute inset-y-0 right-0 flex items-center gap-1 pr-2">
             <button type="button" id="limpiar-busqueda"

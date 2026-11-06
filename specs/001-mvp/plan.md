@@ -114,7 +114,7 @@ borrar respaldos con más de 7 días
 | Login | `/login` | Público | Usuario y clave |
 | Inicio | `/` | Todos | Redirige según grupo |
 | Nuevo pedido | `/pedidos/nuevo` | Servicio, Compras | Servicio de solo lectura para Servicio y selector obligatorio para Compras; necesidad, solicita, observación, buscador y detalle |
-| Búsqueda | `/api/insumos?q=` | Autenticados | JSON con descripción y presentación |
+| Búsqueda | `/api/insumos?q=` | Autenticados | JSON con código, descripción y presentación; búsqueda por texto o código |
 | Consulta | `/pedidos` | Todos | Filtros y tabla; Compras elige servicio |
 | Detalle | `/pedidos/<id>` | Dueño o Compras | Encabezado y detalle |
 | Importar catálogo | `/catalogo/importar` | Compras | Archivo y resumen |

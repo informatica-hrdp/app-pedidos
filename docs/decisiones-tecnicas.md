@@ -54,6 +54,7 @@ Existe una aplicación en funcionamiento con estas características observadas e
 | Contenido del respaldo | Solo la base de datos | La aplicación no persiste archivos subidos: el Excel del SIDICO se procesa en memoria y los estáticos viajan en la imagen | Respaldar también archivos subidos (no existen) | Aprobado 2026-11-06 (T22) |
 | Logs y errores | Registro en la consola del contenedor con un filtro que elimina la query string y las trazas; plantilla `500.html` genérica; auditoría en base de accesos e importaciones | RNF-03 y RNF-09; evita exponer datos personales y detalles internos | Registrar trazas completas (riesgo de datos personales) | Aprobado 2026-11-06 (T23) |
 | Límite del archivo de catálogo | 20 MB | El archivo real del SIDICO supera los 5 MB; 20 MB cubre el caso sin aumentar de forma desmedida el uso de memoria | 5 MB (rechaza el archivo actual) o 50 MB (más memoria) | Aprobado 2026-11-06 (T25) |
+| Encabezado del PDF FG-68 | Logo institucional y, debajo, la leyenda "Sistema de Gestión de Compras"; sin el nombre de la institución; se mantiene el bloque "Sistema de Gestión de Calidad" con FG-68 | Pedido del Solicitante del 2026-11-06 para simplificar el encabezado y ubicar la leyenda debajo del logo | Mantener "HOSPITAL REGIONAL DIEGO PAROISSIEN" en el encabezado (descartado por pedido del Solicitante) | Aprobado 2026-11-06 (T26) |
 
 ## Puntos abiertos
 

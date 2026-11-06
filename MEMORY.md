@@ -20,6 +20,7 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 - Obligatorios: servicio (automático), necesidad y al menos un insumo con cantidad > 0. "Solicita" y "Observación" opcionales.
 - Catálogo SIDICO: solo Compras; reemplaza todo el catálogo en forma atómica; archivo inválido no toca el catálogo vigente.
 - Los pedidos guardados no se editan ni se eliminan.
+- Alta de pedidos: textos "Agregar insumo" y "Buscar insumo"; búsqueda por descripción o código. PDF FG-68 sin nombre de institución y con "Sistema de Gestión de Compras" debajo del logo. Aprobado 2026-11-06 (T26).
 - No se registra qué persona cargó el pedido: identificación por servicio, fecha y hora.
 - Detalle en `docs/notas-requisitos.md` y `specs/001-mvp/spec.md`.
 - Necesidad: se mantienen los seis valores actuales.
@@ -56,6 +57,7 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 En esas áreas rige solo la constitución.
 
 ## Cambios de requisitos
+2026-11-06 · 001-mvp · ajustes de alta y PDF: textos del buscador, búsqueda por código, sin nombre de institución y leyenda de Compras debajo del logo (T26).
 2026-11-03 · 001-mvp · se retiró el seguimiento de estado del pedido; se fijó el pedido por servicio; duplicado con ventana de 48 h y aviso.
 2026-11-03 · 001-mvp · clarificación: se fijaron los formatos de exportación (modelo de cotización y FG-68), la auditoría, el servicio por usuario y la disponibilidad 24 h.
 2026-11-03 · 001-mvp · cambio en Etapa 3: administración de usuarios desde el panel del sistema (rol Administrador); tres roles.

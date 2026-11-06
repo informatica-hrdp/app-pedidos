@@ -2,6 +2,7 @@
 
 import re
 from datetime import date, time
+from unittest.mock import MagicMock
 
 from django.contrib.auth.models import Group
 from django.test import TestCase
@@ -10,7 +11,7 @@ from django.urls import reverse
 from cuentas.models import Servicio, Usuario
 from cuentas.roles import COMPRAS, SERVICIO
 from pedidos.models import Necesidad, Pedido, PedidoDetalle
-from reportes.pdf import datos_pdf
+from reportes.pdf import SISTEMA, _pagina, datos_pdf
 
 TIPO_PDF = "application/pdf"
 
@@ -94,13 +95,28 @@ class PdfPedidoTests(PdfBase):
         self.client.force_login(self.persona_a)
         contenido = self.contenido(self.exportar())
         for texto in (
-            "HOSPITAL REGIONAL DIEGO PAROISSIEN",
+            SISTEMA,
             "Sistema de Gestión de Calidad",
             "FG-68",
             "Rev. 0",
             "31/12/2006",
         ):
             self.assertIn(texto, contenido)
+        self.assertNotIn("HOSPITAL REGIONAL DIEGO PAROISSIEN", contenido)
+
+    def test_el_sistema_de_compras_va_debajo_del_logo(self):
+        lienzo = MagicMock()
+        _pagina(lienzo, None)
+        llamadas = lienzo.drawString.call_args_list
+        textos = [llamada.args[2] for llamada in llamadas]
+        self.assertIn(SISTEMA, textos)
+        self.assertNotIn("HOSPITAL REGIONAL DIEGO PAROISSIEN", textos)
+        llamada_sistema = next(
+            llamada for llamada in llamadas if llamada.args[2] == SISTEMA
+        )
+        imagen = lienzo.drawImage.call_args
+        self.assertEqual(llamada_sistema.args[0], 30)
+        self.assertLess(llamada_sistema.args[1], imagen.args[2])
 
     def test_los_datos_del_pedido_van_en_el_encabezado(self):
         self.client.force_login(self.persona_a)

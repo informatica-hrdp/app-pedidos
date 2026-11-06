@@ -60,8 +60,8 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Hecho cuando: archivo válido reemplaza, inválido conserva y sin rol responde 403.
 
 - [x] **T10. Búsqueda de insumos.** RF-09 a RF-11, RF-40, RNF-06
-  - Endpoint JSON con descripción y presentación, máximo 40 resultados, debounce del lado del cliente.
-  - Probar texto vacío, sin resultados y catálogo vacío.
+  - Endpoint JSON con código, descripción y presentación; búsqueda por texto o código, máximo 40 resultados, debounce del lado del cliente.
+  - Probar texto vacío, sin resultados, catálogo vacío y búsqueda por código.
   - Hecho cuando: responde en menos de 1 segundo con el catálogo de prueba y las pruebas pasan.
 
 ## Fase 3 — Pedidos
@@ -99,7 +99,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Hecho cuando: el archivo se abre, tiene los campos del modelo y "Solicita" vacío queda en blanco.
 
 - [x] **T17. Exportación PDF (FG-68).** RF-32, RF-44, RNF-08
-  - Formato institucional: logo, nombre, bloque de calidad, tabla con "Marca" vacía, observación y firmas.
+  - Formato institucional: logo, leyenda "Sistema de Gestión de Compras" debajo del logo, bloque de calidad, tabla con "Marca" vacía, observación y firmas; sin el nombre de la institución.
   - Numeración de páginas y fecha/hora de impresión.
   - Hecho cuando: el PDF generado se compara con `docs/formatos/33001.PDF` y coincide en estructura.
 
@@ -139,6 +139,11 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Actualizar límite, mensaje de pantalla, plantilla y pruebas.
   - Hecho cuando: un archivo de 20 MB no se rechaza por tamaño y uno mayor se rechaza con el mensaje correcto.
 
+- [x] **T26. Ajustes de textos, búsqueda por código y encabezado PDF.** RF-09, RF-10, RF-32
+  - Cambiar los textos del buscador a "Agregar insumo" y "Buscar insumo"; permitir buscar por código.
+  - Quitar el nombre de la institución del PDF y poner "Sistema de Gestión de Compras" debajo del logo.
+  - Hecho cuando: la pantalla muestra los textos acordados, la búsqueda por código devuelve el insumo y el PDF no incluye el nombre de la institución.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -148,8 +153,8 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RF-06 | T3, T13 |
 | RF-07 | T11, T13 |
 | RF-08 | T11, T13 |
-| RF-09 | T7, T10 |
-| RF-10, RF-11 | T10 |
+| RF-09 | T7, T10, T26 |
+| RF-10, RF-11 | T10, T26 |
 | RF-12, RF-13 | T19 |
 | RF-14, RF-15, RF-16 | T11, T12 |
 | RF-17 | T13 |
@@ -159,7 +164,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RF-25, RF-26 | T3, T11, T15 |
 | RF-27, RF-28, RF-29, RF-30 | T15 |
 | RF-31, RF-33 | T16 |
-| RF-32 | T17 |
+| RF-32 | T17, T26 |
 | RF-34, RF-35 | T15 |
 | RF-36, RF-37, RF-38, RF-39 | T8, T9, T21, T25 |
 | RF-40 | T10 |

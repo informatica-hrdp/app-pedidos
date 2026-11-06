@@ -13,7 +13,6 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 from pedidos.services import formatear_necesidad, formatear_solicita
 
-INSTITUCION = "HOSPITAL REGIONAL DIEGO PAROISSIEN"
 SISTEMA = "Sistema de Gestión de Compras"
 CALIDAD = "Sistema de Gestión de Calidad"
 CODIGO = "FG-68"
@@ -114,10 +113,8 @@ def _pagina(lienzo, documento):
         lienzo.drawImage(
             str(RUTA_LOGO), 30, alto - 62, width=140, height=26, mask="auto"
         )
-    lienzo.setFont("Helvetica-Bold", 12)
-    lienzo.drawString(185, alto - 40, INSTITUCION)
     lienzo.setFont("Helvetica", 8.5)
-    lienzo.drawString(185, alto - 52, SISTEMA)
+    lienzo.drawString(30, alto - 72, SISTEMA)
 
     lienzo.setFont("Helvetica-Bold", 8.5)
     lienzo.drawRightString(ancho - 30, alto - 30, CALIDAD)
@@ -245,7 +242,7 @@ def generar_pdf_pedido(pedido):
         topMargin=95,
         bottomMargin=45,
         title=f"Pedido {datos['numero']}",
-        author=INSTITUCION,
+        author=SISTEMA,
     )
     documento.build(
         _historia(datos),
