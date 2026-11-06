@@ -61,3 +61,4 @@ En esas áreas rige solo la constitución.
 2026-11-03 · 001-mvp · cambio en Etapa 3: administración de usuarios desde el panel del sistema (rol Administrador); tres roles.
 2026-11-03 · 001-mvp · revisión crítica del plan: Compras carga pedidos eligiendo el servicio destinatario (RF-43) y se conserva la observación por insumo (RF-44).
 2026-11-06 · 001-mvp · se corrigió Q5: el cambio de servicio de un usuario lo realiza el rol Administrador desde el panel de administración, no directo en la base.
+2026-11-06 · 001-mvp · se amplió el límite del archivo de importación de catálogo de 5 MB a 20 MB (T25).

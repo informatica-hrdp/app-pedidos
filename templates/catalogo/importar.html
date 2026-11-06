@@ -20,12 +20,12 @@
       </div>
 
       <div class="mt-6">
-        <label for="archivo" class="etiqueta">Archivo (.xlsx o .xls, hasta 5 MB)</label>
+        <label for="archivo" class="etiqueta">Archivo (.xlsx o .xls, hasta {{ tamano_maximo_mb }} MB)</label>
         <input type="file" id="archivo" name="archivo" accept=".xlsx,.xls" required
                aria-describedby="ayuda-archivo"
                class="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-marca-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-marca-700 hover:file:bg-marca-100 sm:mr-4 sm:text-sm sm:file:px-4 sm:file:text-sm">
         <p id="ayuda-archivo" class="mt-2 text-xs leading-relaxed text-slate-500">
-          Se aceptan planillas .xlsx y .xls de hasta 5 MB. El archivo se procesa en el momento y no se guarda en el servidor.
+          Se aceptan planillas .xlsx y .xls de hasta {{ tamano_maximo_mb }} MB. El archivo se procesa en el momento y no se guarda en el servidor.
         </p>
       </div>
 

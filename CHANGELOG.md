@@ -7,6 +7,7 @@
 - Contenedor único con MariaDB, Gunicorn y respaldo diario con retención de 7 días; procedimiento de restauración documentado.
 - Auditoría de accesos, importaciones y cambios de administración; logs sin datos personales; plantilla de error 500 genérica.
 - README operativo con arranque local, Docker, variables de entorno, respaldo y restauración.
+- Límite de importación de catálogo ampliado a 20 MB.
 - Eliminación de la aplicación Flask heredada.
 
 ## 1.0 (2026-10-09, borrador sin probar)

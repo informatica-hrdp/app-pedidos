@@ -4,7 +4,8 @@ from io import BytesIO
 from pathlib import Path
 
 EXTENSIONES = (".xlsx", ".xls")
-TAMANO_MAXIMO = 5 * 1024 * 1024
+TAMANO_MAXIMO = 20 * 1024 * 1024
+TAMANO_MAXIMO_MB = TAMANO_MAXIMO // (1024 * 1024)
 
 
 class ArchivoInvalido(Exception):

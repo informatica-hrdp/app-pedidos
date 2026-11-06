@@ -9,7 +9,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views import View
 
-from catalogo.lectores import TAMANO_MAXIMO, ArchivoInvalido, leer_filas
+from catalogo.lectores import TAMANO_MAXIMO, TAMANO_MAXIMO_MB, ArchivoInvalido, leer_filas
 from catalogo.models import ImportacionCatalogo, Insumo
 from catalogo.services import (
     COLUMNAS_SIDICO,
@@ -36,6 +36,7 @@ class ImportarCatalogoView(RolRequeridoMixin, View):
                 "cantidad": Insumo.objects.count(),
                 "ultima": ImportacionCatalogo.objects.select_related("usuario").first(),
                 "columnas": COLUMNAS_SIDICO,
+                "tamano_maximo_mb": TAMANO_MAXIMO_MB,
             },
         )
 
@@ -46,7 +47,10 @@ class ImportarCatalogoView(RolRequeridoMixin, View):
             return redirect("importar_catalogo")
         if archivo.size > TAMANO_MAXIMO:
             return self._rechazar(
-                request, archivo.name, 0, "El archivo supera los 5 MB."
+                request,
+                archivo.name,
+                0,
+                f"El archivo supera los {TAMANO_MAXIMO_MB} MB.",
             )
         try:
             encabezados, filas = leer_filas(archivo.name, archivo.read())

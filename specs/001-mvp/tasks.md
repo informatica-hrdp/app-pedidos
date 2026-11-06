@@ -54,7 +54,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Hecho cuando: las pruebas unitarias del parser pasan sin base de datos.
 
 - [x] **T9. Importación atómica del catálogo.** RF-36 a RF-39, RNF-09, RNF-12
-  - Vista solo para Compras, límite de 5 MB, `.xlsx`/`.xls`.
+  - Vista solo para Compras, límite de 5 MB (ampliado a 20 MB en T25), `.xlsx`/`.xls`.
   - Reemplazo total en `transaction.atomic()`; en error no se toca el catálogo.
   - Registrar `ImportacionCatalogo` con usuario, filas y resultado.
   - Hecho cuando: archivo válido reemplaza, inválido conserva y sin rol responde 403.
@@ -135,6 +135,10 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - `manage.py test`, `ruff check .`, `makemigrations --check`, `check --deploy` y README operativo.
   - Hecho cuando: los cuatro comandos pasan y el README explica arranque, respaldo y restauración.
 
+- [x] **T25. Aumentar el límite de importación de catálogo a 20 MB.** RF-36, RF-38
+  - Actualizar límite, mensaje de pantalla, plantilla y pruebas.
+  - Hecho cuando: un archivo de 20 MB no se rechaza por tamaño y uno mayor se rechaza con el mensaje correcto.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -157,7 +161,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RF-31, RF-33 | T16 |
 | RF-32 | T17 |
 | RF-34, RF-35 | T15 |
-| RF-36, RF-37, RF-38, RF-39 | T8, T9, T21 |
+| RF-36, RF-37, RF-38, RF-39 | T8, T9, T21, T25 |
 | RF-40 | T10 |
 | RF-41 | T3, T4 |
 | RF-42 | T4, T6 |

@@ -153,13 +153,22 @@ class ImportarCatalogoTests(TestCase):
         self.assertEqual(registro.resultado, ImportacionCatalogo.Resultado.RECHAZADO)
 
     def test_archivo_demasiado_grande_se_rechaza(self):
-        contenido = b"0" * (5 * 1024 * 1024 + 1)
+        contenido = b"0" * (20 * 1024 * 1024 + 1)
         respuesta = self.subir(contenido, "grande.xlsx")
         self.assertEqual(respuesta.status_code, 302)
         self.assertEqual(Insumo.objects.count(), 1)
         registro = ImportacionCatalogo.objects.get()
         self.assertEqual(registro.resultado, ImportacionCatalogo.Resultado.RECHAZADO)
-        self.assertIn("5 MB", registro.detalle)
+        self.assertIn("20 MB", registro.detalle)
+
+    def test_archivo_de_20_mb_no_se_rechaza_por_tamano(self):
+        contenido = b"0" * (20 * 1024 * 1024)
+        respuesta = self.subir(contenido, "limite.xlsx")
+        self.assertEqual(respuesta.status_code, 302)
+        registro = ImportacionCatalogo.objects.get()
+        self.assertEqual(registro.resultado, ImportacionCatalogo.Resultado.RECHAZADO)
+        self.assertNotIn("20 MB", registro.detalle)
+        self.assertIn("no se pudo leer", registro.detalle.lower())
 
     def test_error_al_guardar_no_deja_el_catalogo_vacio(self):
         contenido = crear_xlsx([fila(insumo="0101"), fila(insumo="0102")])
@@ -206,7 +215,7 @@ class ImportarCatalogoTests(TestCase):
             with self.subTest(fragmento=fragmento):
                 self.assertContains(pantalla, fragmento)
         self.assertContains(pantalla, "Importar")
-        self.assertContains(pantalla, "5 MB")
+        self.assertContains(pantalla, "20 MB")
         self.assertContains(pantalla, "reemplaza todo el catálogo")
         self.assertContains(pantalla, "Todavía no se importó")
         self.assertEqual(pantalla.context["cantidad"], 1)

@@ -14,7 +14,7 @@ Aplicación web para que los servicios de la institución carguen pedidos de ins
 - Obligatorios: servicio, necesidad y al menos un insumo con cantidad mayor que cero.
 - "Solicita" y "Observación" son opcionales.
 - Si hay un pedido del mismo servicio con los mismos insumos y cantidades dentro de las últimas 48 horas, el sistema avisa y la persona decide si lo guarda.
-- El catálogo SIDICO lo importa únicamente Compras; el reemplazo es total y atómico. Un archivo inválido conserva el catálogo anterior.
+- El catálogo SIDICO lo importa únicamente Compras desde un archivo `.xlsx` o `.xls` de hasta 20 MB; el reemplazo es total y atómico. Un archivo inválido conserva el catálogo anterior.
 - Exportaciones: Excel con el modelo de cotización y PDF con el formato institucional FG-68.
 
 ## Roles

@@ -90,7 +90,7 @@ GET /pedidos?desde&hasta&servicio&necesidad
 
 ```
 POST /catalogo/importar (archivo)   [solo Compras]
-1. Validar extensión .xlsx/.xls y tamaño <= 5 MB
+1. Validar extensión .xlsx/.xls y tamaño <= 20 MB
 2. encabezados = leer primera fila; faltantes = validar_columnas(...)
 3. Si faltantes → 400 y no tocar el catálogo (RF-38)
 4. filas, errores = parsear_filas(...)
@@ -135,7 +135,7 @@ Revisión con `django-security-review` aplicada al diseño:
 3. **CSRF:** middleware activo; todos los POST con `{% csrf_token %}`; sin `csrf_exempt`.
 4. **SQL:** solo ORM. Sin `raw()` ni `extra()`.
 5. **Plantillas:** sin `|safe` ni `mark_safe` sobre datos de usuario; autoescape activo.
-6. **Archivos subidos:** extensión y tipo validados, tamaño máximo 5 MB, procesados en memoria, no se guardan ni se sirven.
+6. **Archivos subidos:** extensión y tipo validados, tamaño máximo 20 MB, procesados en memoria, no se guardan ni se sirven.
 7. **Configuración:** `DEBUG=False`, `ALLOWED_HOSTS` desde entorno, `SECRET_KEY` desde entorno, cookies `HttpOnly` y `SameSite=Lax`, `SECURE_CONTENT_TYPE_NOSNIFF`, `X_FRAME_OPTIONS=DENY`, `check --deploy` sin avisos graves.
 8. **Auditoría:** `RegistroAcceso` en `user_logged_in` y `user_login_failed`; `ImportacionCatalogo` en cada importación; `LogEntry` del admin para altas y cambios de usuario.
 9. **Logs y errores:** logger sin datos personales; plantilla `500.html` genérica; nunca se devuelve `str(e)` al usuario.

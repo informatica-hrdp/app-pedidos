@@ -53,6 +53,7 @@ Existe una aplicación en funcionamiento con estas características observadas e
 | Operación del contenedor | Un único `entrypoint.sh` inicia MariaDB, prepara la base, aplica migraciones, programa el respaldo con `cron` y ejecuta Gunicorn como el usuario sin privilegios `pedidos`; datos en `/var/lib/mysql` y respaldos en `/respaldos` | Un solo contenedor aprobado por el Solicitante; el arranque es reproducible y el proceso de la aplicación no corre como root | Supervisor (supervisord) o dos contenedores (más piezas y complejidad operativa) | Aprobado 2026-11-06 (T22) |
 | Contenido del respaldo | Solo la base de datos | La aplicación no persiste archivos subidos: el Excel del SIDICO se procesa en memoria y los estáticos viajan en la imagen | Respaldar también archivos subidos (no existen) | Aprobado 2026-11-06 (T22) |
 | Logs y errores | Registro en la consola del contenedor con un filtro que elimina la query string y las trazas; plantilla `500.html` genérica; auditoría en base de accesos e importaciones | RNF-03 y RNF-09; evita exponer datos personales y detalles internos | Registrar trazas completas (riesgo de datos personales) | Aprobado 2026-11-06 (T23) |
+| Límite del archivo de catálogo | 20 MB | El archivo real del SIDICO supera los 5 MB; 20 MB cubre el caso sin aumentar de forma desmedida el uso de memoria | 5 MB (rechaza el archivo actual) o 50 MB (más memoria) | Aprobado 2026-11-06 (T25) |
 
 ## Puntos abiertos
 
