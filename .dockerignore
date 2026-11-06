@@ -19,8 +19,7 @@ staticfiles
 .env.*
 !.env.example
 
-# Aplicación heredada y documentos institucionales.
-legacy
+# Documentos institucionales.
 docs
 
 # Herramientas locales de agentes y editores.

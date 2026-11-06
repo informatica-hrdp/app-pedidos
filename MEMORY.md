@@ -36,6 +36,7 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 - Contenedor y respaldo: MariaDB y Gunicorn en un único contenedor; datos en `/var/lib/mysql` y respaldos en `/respaldos`; respaldo diario a las 03:00 con retención de 7 días; solo se respalda la base. Aprobado 2026-11-06 (T22).
 - Logs y errores: salida a consola con filtro que quita la query string y las trazas; plantilla `500.html` genérica; auditoría de accesos e importaciones en base. Aprobado 2026-11-06 (T23).
 - Cierre de la spec: README operativo con arranque local, Docker, variables, respaldo y restauración; verificación final con `manage.py test`, `ruff check .`, `makemigrations --check` y `check --deploy` en perfil de producción. Aprobado 2026-11-06 (T24).
+- Limpieza final: se eliminó `legacy/` (aplicación Flask heredada); no se usa en Django ni se incluye en la imagen. Aprobado 2026-11-06.
 
 ## Skills instaladas
 - sdd · arnés inicial · 2026-10-09 · revisor pendiente

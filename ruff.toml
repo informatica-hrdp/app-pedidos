@@ -3,7 +3,6 @@ line-length = 100
 
 exclude = [
     ".venv",
-    "legacy",
     "staticfiles",
     "__pycache__",
     "*/migrations/*",
