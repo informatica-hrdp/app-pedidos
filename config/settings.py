@@ -136,6 +136,53 @@ CSRF_TRUSTED_ORIGINS = [
     if origen.strip()
 ]
 
+# Los errores se registran en la salida del contenedor. El filtro quita la
+# query string y las trazas, que pueden contener valores de formularios o
+# búsquedas; nunca se registran usuarios, nombres, claves ni datos de personas.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "sin_datos_personales": {
+            "()": "comun.logging.SinDatosPersonalesFilter",
+        },
+    },
+    "formatters": {
+        "seguro": {
+            "format": "{asctime} {levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "consola": {
+            "class": "logging.StreamHandler",
+            "formatter": "seguro",
+            "filters": ["sin_datos_personales"],
+        },
+    },
+    "root": {
+        "handlers": ["consola"],
+        "level": "WARNING",
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["consola"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+        "django.security": {
+            "handlers": ["consola"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "catalogo": {
+            "handlers": ["consola"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
+
 if not DEBUG and SECRET_KEY.startswith("dev-"):
     raise ImproperlyConfigured(
         "Definí DJANGO_SECRET_KEY con un valor propio antes de ejecutar sin DEBUG."

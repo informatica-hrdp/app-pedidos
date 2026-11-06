@@ -127,7 +127,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - `scripts/respaldo.sh` diario con retención de 7 días; procedimiento de restauración documentado y probado una vez.
   - Hecho cuando: el contenedor arranca, sobrevive un reinicio con los datos y genera el respaldo del día.
 
-- [ ] **T23. Auditoría, logs y errores.** RNF-03, RNF-09, RNF-12
+- [x] **T23. Auditoría, logs y errores.** RNF-03, RNF-09, RNF-12
   - Plantilla `500.html` genérica, logging sin datos personales y registro de importaciones.
   - Hecho cuando: un error controlado muestra la plantilla genérica y no expone detalles internos.
 

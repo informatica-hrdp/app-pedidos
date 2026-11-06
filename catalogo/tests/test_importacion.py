@@ -129,6 +129,14 @@ class ImportarCatalogoTests(TestCase):
         self.assertEqual(registro.resultado, ImportacionCatalogo.Resultado.RECHAZADO)
         self.assertIn("fila 3", registro.detalle.lower())
 
+    def test_la_importacion_rechazada_queda_con_usuario_y_fecha(self):
+        contenido = crear_xlsx([fila()], encabezados=["Insumo", "SubIns."])
+        self.subir(contenido, "incompleto.xlsx")
+
+        registro = ImportacionCatalogo.objects.get()
+        self.assertEqual(registro.usuario, self.compras)
+        self.assertIsNotNone(registro.fecha_hora)
+
     def test_extension_invalida_se_rechaza(self):
         respuesta = self.subir(b"contenido", "sidico.txt")
         self.assertEqual(respuesta.status_code, 302)
