@@ -11,7 +11,12 @@ from django.views import View
 
 from catalogo.lectores import TAMANO_MAXIMO, ArchivoInvalido, leer_filas
 from catalogo.models import ImportacionCatalogo, Insumo
-from catalogo.services import parsear_filas, resumen_importacion, validar_columnas
+from catalogo.services import (
+    COLUMNAS_SIDICO,
+    parsear_filas,
+    resumen_importacion,
+    validar_columnas,
+)
 from cuentas.permisos import RolRequeridoMixin
 from cuentas.roles import COMPRAS
 
@@ -27,7 +32,11 @@ class ImportarCatalogoView(RolRequeridoMixin, View):
         return render(
             request,
             "catalogo/importar.html",
-            {"cantidad": Insumo.objects.count()},
+            {
+                "cantidad": Insumo.objects.count(),
+                "ultima": ImportacionCatalogo.objects.select_related("usuario").first(),
+                "columnas": COLUMNAS_SIDICO,
+            },
         )
 
     def post(self, request):

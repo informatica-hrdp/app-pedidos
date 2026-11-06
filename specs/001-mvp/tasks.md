@@ -116,7 +116,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Filtros, tabla, detalle y botones de exportación.
   - Hecho cuando: los filtros y las exportaciones funcionan desde la pantalla en los tres tamaños.
 
-- [ ] **T21. Pantalla de importación de catálogo.** RF-36 a RF-39
+- [x] **T21. Pantalla de importación de catálogo.** RF-36 a RF-39
   - Carga de archivo, resumen de importados y mensaje de error claro.
   - Hecho cuando: un archivo válido muestra el resumen y uno inválido conserva el catálogo.
 

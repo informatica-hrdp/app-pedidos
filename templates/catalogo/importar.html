@@ -1,30 +1,100 @@
 {% extends "base.html" %}
 {% block titulo %}Importar catálogo{% endblock %}
 {% block contenido %}
-<div class="mx-auto max-w-2xl">
+<div class="mx-auto max-w-5xl">
   <div class="mb-6">
     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-marca-600">Catálogo</p>
     <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Importar catálogo de insumos</h1>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+      Subí el archivo del SIDICO. La importación reemplaza todo el catálogo; si el archivo tiene errores, no se modifica nada.
+    </p>
   </div>
 
-  <form method="post" action="{% url 'importar_catalogo' %}" enctype="multipart/form-data" class="tarjeta p-6 sm:p-8">
-    {% csrf_token %}
-    <p class="text-sm text-slate-700">
-      Insumos cargados actualmente: <strong class="font-semibold text-slate-900">{{ cantidad }}</strong>
-    </p>
-    <p class="mt-2 text-sm leading-relaxed text-slate-600">
-      El archivo del SIDICO reemplaza todo el catálogo. Si tiene errores, no se modifica nada.
-    </p>
+  <div class="grid gap-6 lg:grid-cols-3">
+    <form id="formulario-importacion" method="post" action="{% url 'importar_catalogo' %}" enctype="multipart/form-data" class="tarjeta p-6 sm:p-8 lg:col-span-2">
+      {% csrf_token %}
+      <h2 class="text-base font-semibold text-slate-900">Archivo del SIDICO</h2>
 
-    <div class="mt-6">
-      <label for="archivo" class="etiqueta">Archivo (.xlsx o .xls, hasta 5 MB)</label>
-      <input type="file" id="archivo" name="archivo" accept=".xlsx,.xls" required
-             class="mt-1 block w-full text-sm text-slate-600 file:mr-4 file:rounded-md file:border-0 file:bg-marca-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-marca-700 hover:file:bg-marca-100">
-    </div>
+      <div class="mt-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="note">
+        <strong class="font-semibold">Importante:</strong> la importación reemplaza todo el catálogo.
+      </div>
 
-    <div class="mt-8 border-t border-slate-100 pt-6">
-      <button type="submit" class="boton-primario">Importar</button>
-    </div>
-  </form>
+      <div class="mt-6">
+        <label for="archivo" class="etiqueta">Archivo (.xlsx o .xls, hasta 5 MB)</label>
+        <input type="file" id="archivo" name="archivo" accept=".xlsx,.xls" required
+               aria-describedby="ayuda-archivo"
+               class="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-marca-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-marca-700 hover:file:bg-marca-100 sm:mr-4 sm:text-sm sm:file:px-4 sm:file:text-sm">
+        <p id="ayuda-archivo" class="mt-2 text-xs leading-relaxed text-slate-500">
+          Se aceptan planillas .xlsx y .xls de hasta 5 MB. El archivo se procesa en el momento y no se guarda en el servidor.
+        </p>
+      </div>
+
+      <div id="columnas-esperadas" class="mt-6">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Columnas esperadas</p>
+        <ul class="mt-2 flex flex-wrap gap-1.5">
+          {% for columna in columnas %}
+            <li class="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700">{{ columna }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="mt-8 border-t border-slate-100 pt-6">
+        <button id="boton-importar" type="submit" class="boton-primario w-full sm:w-auto">Importar catálogo</button>
+      </div>
+    </form>
+
+    <aside class="space-y-6">
+      <section id="catalogo-actual" class="tarjeta p-6" aria-labelledby="catalogo-actual-titulo">
+        <h2 id="catalogo-actual-titulo" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Catálogo actual</h2>
+        <p class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-semibold tracking-tight text-marca-700">{{ cantidad }}</span>
+          <span class="text-sm text-slate-600">insumo{{ cantidad|pluralize }}</span>
+        </p>
+        <p class="mt-2 text-xs leading-relaxed text-slate-500">Disponibles para cargar pedidos.</p>
+      </section>
+
+      {% if ultima %}
+        <section id="ultima-importacion" class="tarjeta p-6" aria-labelledby="ultima-importacion-titulo">
+          <div class="flex items-start justify-between gap-3">
+            <h2 id="ultima-importacion-titulo" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Última importación</h2>
+            <span id="resultado-importacion" data-resultado="{{ ultima.resultado }}"
+                  class="inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 {% if ultima.resultado == 'exitoso' %}bg-emerald-50 text-emerald-800 ring-emerald-200{% else %}bg-red-50 text-red-800 ring-red-200{% endif %}">
+              {{ ultima.get_resultado_display }}
+            </span>
+          </div>
+
+          <p class="mt-3 break-words text-sm font-semibold text-slate-900">{{ ultima.archivo }}</p>
+
+          <dl class="mt-4 space-y-2 text-sm">
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-500">Fecha y hora</dt>
+              <dd class="text-right font-medium text-slate-800">{{ ultima.fecha_hora|date:"d/m/Y" }} · {{ ultima.fecha_hora|time:"H:i" }}</dd>
+            </div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-500">Importado por</dt>
+              <dd class="text-right font-medium text-slate-800">{{ ultima.usuario.get_full_name|default:ultima.usuario.username|default:"—" }}</dd>
+            </div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-500">Filas</dt>
+              <dd id="filas-importadas" class="text-right font-medium text-slate-800">{{ ultima.filas }}</dd>
+            </div>
+          </dl>
+
+          {% if ultima.detalle %}
+            <p id="detalle-importacion"
+               class="mt-4 rounded-md border px-3 py-2 text-xs leading-relaxed {% if ultima.resultado == 'exitoso' %}border-emerald-200 bg-emerald-50 text-emerald-900{% else %}border-red-200 bg-red-50 text-red-900{% endif %}">
+              {{ ultima.detalle }}
+            </p>
+          {% endif %}
+        </section>
+      {% else %}
+        <section id="sin-importaciones" class="tarjeta p-6" aria-labelledby="sin-importaciones-titulo">
+          <h2 id="sin-importaciones-titulo" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Última importación</h2>
+          <p class="mt-2 text-sm font-semibold text-slate-900">Todavía no se importó el catálogo.</p>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500">Cuando importes un archivo, acá vas a ver el resultado.</p>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
 </div>
 {% endblock %}

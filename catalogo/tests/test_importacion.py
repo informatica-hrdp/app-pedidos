@@ -178,3 +178,86 @@ class ImportarCatalogoTests(TestCase):
         self.assertEqual(respuesta.status_code, 302)
         pantalla = self.client.get(reverse("importar_catalogo"))
         self.assertContains(pantalla, "Se importaron 1 insumos")
+
+    def test_la_pantalla_incluye_el_formulario_y_el_estado_inicial(self):
+        pantalla = self.client.get(reverse("importar_catalogo"))
+
+        self.assertEqual(pantalla.status_code, 200)
+        for fragmento in (
+            'id="formulario-importacion"',
+            'enctype="multipart/form-data"',
+            'method="post"',
+            'type="file"',
+            'name="archivo"',
+            'accept=".xlsx,.xls"',
+            'id="boton-importar"',
+            'id="catalogo-actual"',
+            'id="sin-importaciones"',
+            'id="columnas-esperadas"',
+        ):
+            with self.subTest(fragmento=fragmento):
+                self.assertContains(pantalla, fragmento)
+        self.assertContains(pantalla, "Importar")
+        self.assertContains(pantalla, "5 MB")
+        self.assertContains(pantalla, "reemplaza todo el catálogo")
+        self.assertContains(pantalla, "Todavía no se importó")
+        self.assertEqual(pantalla.context["cantidad"], 1)
+        for columna in COLUMNAS_SIDICO:
+            with self.subTest(columna=columna):
+                self.assertContains(pantalla, columna)
+
+    def test_la_pantalla_muestra_el_resumen_de_la_importacion_exitosa(self):
+        contenido = crear_xlsx(
+            [
+                fila(insumo="0101", descripcion="Guante de examen"),
+                fila(insumo="0102", descripcion="Venda de gasa", **{"SubIns.": 1}),
+            ]
+        )
+        self.subir(contenido)
+        pantalla = self.client.get(reverse("importar_catalogo"))
+
+        self.assertContains(pantalla, "Se importaron 2 insumos")
+        self.assertContains(pantalla, 'id="ultima-importacion"')
+        self.assertContains(pantalla, "sidico.xlsx")
+        self.assertContains(pantalla, 'id="resultado-importacion"')
+        self.assertContains(pantalla, 'data-resultado="exitoso"')
+        self.assertContains(pantalla, "Exitoso")
+        self.assertContains(pantalla, 'id="filas-importadas"')
+        self.assertContains(pantalla, "persona.compras")
+        self.assertNotContains(pantalla, 'id="sin-importaciones"')
+        self.assertEqual(pantalla.context["cantidad"], 2)
+        self.assertEqual(Insumo.objects.count(), 2)
+
+    def test_la_pantalla_muestra_el_error_de_la_importacion_rechazada(self):
+        contenido = crear_xlsx([fila()], encabezados=["Insumo", "SubIns."])
+        self.subir(contenido, "incompleto.xlsx")
+        pantalla = self.client.get(reverse("importar_catalogo"))
+
+        self.assertContains(pantalla, "Faltan las columnas")
+        self.assertContains(pantalla, "Presentación")
+        self.assertContains(pantalla, 'id="ultima-importacion"')
+        self.assertContains(pantalla, "incompleto.xlsx")
+        self.assertContains(pantalla, 'data-resultado="rechazado"')
+        self.assertContains(pantalla, "Rechazado")
+        self.assertContains(pantalla, 'id="detalle-importacion"')
+        self.assertEqual(pantalla.context["cantidad"], 1)
+        self.assertTrue(Insumo.objects.filter(pk=self.anterior.pk).exists())
+
+    def test_la_pantalla_muestra_el_error_de_una_fila(self):
+        contenido = crear_xlsx([fila(), fila(insumo="0102", descripcion="")])
+        self.subir(contenido)
+        pantalla = self.client.get(reverse("importar_catalogo"))
+
+        self.assertContains(pantalla, "fila 3")
+        self.assertContains(pantalla, 'data-resultado="rechazado"')
+        self.assertContains(pantalla, 'id="detalle-importacion"')
+        self.assertEqual(pantalla.context["cantidad"], 1)
+        self.assertTrue(Insumo.objects.filter(pk=self.anterior.pk).exists())
+
+    def test_la_pantalla_actualiza_el_conteo_del_catalogo(self):
+        contenido = crear_xlsx([fila(insumo="0101"), fila(insumo="0102")])
+        self.subir(contenido)
+        pantalla = self.client.get(reverse("importar_catalogo"))
+
+        self.assertEqual(pantalla.context["cantidad"], 2)
+        self.assertContains(pantalla, "Catálogo actual")
