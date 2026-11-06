@@ -112,7 +112,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Validaciones visibles antes de enviar y aviso de duplicado con confirmación.
   - Hecho cuando: se carga un pedido completo desde la pantalla en escritorio y en móvil.
 
-- [ ] **T20. Pantallas de consulta y detalle.** RF-27 a RF-33, RNF-05
+- [x] **T20. Pantallas de consulta y detalle.** RF-27 a RF-33, RNF-05
   - Filtros, tabla, detalle y botones de exportación.
   - Hecho cuando: los filtros y las exportaciones funcionan desde la pantalla en los tres tamaños.
 

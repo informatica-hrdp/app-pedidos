@@ -198,7 +198,9 @@ class DetallePedidoView(LoginRequiredMixin, View):
 
     def get(self, request, pk):
         pedido = get_object_or_404(
-            Pedido.objects.visibles_para(request.user).prefetch_related("detalles"),
+            Pedido.objects.visibles_para(request.user)
+            .select_related("servicio")
+            .prefetch_related("detalles"),
             pk=pk,
         )
         return render(request, "pedidos/detalle.html", {"pedido": pedido})

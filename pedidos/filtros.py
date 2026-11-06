@@ -33,7 +33,11 @@ def filtrar_pedidos(usuario, parametros):
         "servicio": servicio_elegido,
         "necesidad": necesidad if necesidad in Necesidad.values else "",
     }
-    pedidos = Pedido.objects.visibles_para(usuario).prefetch_related("detalles")
+    pedidos = (
+        Pedido.objects.visibles_para(usuario)
+        .select_related("servicio")
+        .prefetch_related("detalles")
+    )
     if filtros["desde"]:
         pedidos = pedidos.filter(fecha__gte=filtros["desde"])
     if filtros["hasta"]:

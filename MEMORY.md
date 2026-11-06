@@ -32,6 +32,7 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 - Stack aprobado: Python + Django + MariaDB; un contenedor Docker único con volumen persistente, desplegado con Dokploy; respaldo diario con retención de 7 días; pruebas con `manage.py test` y lint con Ruff; zona America/Argentina/Buenos_Aires. Detalle en `docs/decisiones-tecnicas.md`.
 - Interfaz: Tailwind CSS 3.4.19 compilado con npm y versionado en `static/css/app.css`; sin CDN. Node solo se usa en desarrollo. Aprobado 2026-11-05.
 - Alta de pedidos: buscador con debounce de 300 ms, modal de cantidad con Escape/Enter, tabla en escritorio y tarjetas en móvil; validaciones junto al campo y aviso de duplicado con confirmación.
+- Consulta y detalle: filtros con "Limpiar", tabla en escritorio y tarjetas en móvil/tablet, conteo de resultados, botones de exportación visibles y cantidades sin ceros. Aprobado 2026-11-06.
 
 ## Skills instaladas
 - sdd · arnés inicial · 2026-10-09 · revisor pendiente
