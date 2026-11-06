@@ -42,7 +42,7 @@ El sistema reemplaza una aplicación anterior hecha en Visual FoxPro 6. El motiv
 | 27 | Corte de conexión | Avisar que no se guardó y **no dejar pedido a medias**. |
 | 28 | Otros sistemas | Sí hay otros sistemas; el puente es la **exportación a Excel y PDF**. |
 | 29 | Volumen y acceso | ~15 servicios, más de 7 pedidos por día; computadora, celular y tablet; **solo red interna**. |
-| 30 | Administración de usuarios | Se hace **directo en la base**, sin pantalla de administración. El **historial se conserva**. |
+| 30 | Administración de usuarios | Se hace desde el **panel de administración** (rol Administrador), no directo en la base. El **historial se conserva**. |
 | 31 | Fuera de alcance v1 | Conforme con la lista propuesta (ver sección 4 de la spec). |
 
 ## Reglas de negocio acordadas

@@ -188,7 +188,7 @@ Reglas de identidad:
 | Q2 | **Resuelta 2026-11-03:** sin periodicidad fija; se importa cuando cambia el catálogo y la operación la inicia a mano una persona de Compras. | Solicitante | — |
 | Q3 | **Resuelta 2026-11-03:** el Excel replica el modelo de cotización, disponible para todos los usuarios, con proveedor y precios vacíos para que Compras los complete fuera del sistema; el PDF replica el formato institucional FG-68 con logo, nombre de la institución y columna "Marca" vacía. Modelos en `docs/formatos/`. | Solicitante | — |
 | Q4 | **Resuelta 2026-11-03:** se confirma el alcance. El pedido queda identificado por servicio, fecha y hora; no se registra la autoría por persona. | Solicitante | — |
-| Q5 | **Resuelta 2026-11-03:** cada usuario tiene un servicio asignado en su registro y el sistema lo toma de ahí; un usuario pertenece a un solo servicio. Los cambios de servicio se hacen directo en la base de datos. | Responsable técnico | — |
+| Q5 | **Resuelta 2026-11-03, actualizada 2026-11-06:** cada usuario tiene un servicio asignado en su registro y el sistema lo toma de ahí; un usuario pertenece a un solo servicio. Los cambios de servicio los realiza el rol Administrador desde el panel de administración. | Responsable técnico | - |
 | Q6 | **Resuelta 2026-11-03:** si "Solicita" está vacío, el campo sale en blanco en el Excel y en el PDF; si tiene valor, se muestra. | Solicitante | — |
 | Q7 | **Resuelta 2026-11-03:** el sistema debe estar disponible las 24 horas, todos los días. | Solicitante | — |
 | Q8 | **Restricción declarada (2026-11-03):** el sistema debe ejecutarse en un contenedor Docker local. Se define en la Etapa 3 (imagen base, datos persistentes, respaldos y red interna). | Responsable técnico | — |
