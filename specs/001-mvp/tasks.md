@@ -144,6 +144,11 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Quitar el nombre de la institución del PDF y poner "Sistema de Gestión de Compras" debajo del logo.
   - Hecho cuando: la pantalla muestra los textos acordados, la búsqueda por código devuelve el insumo y el PDF no incluye el nombre de la institución.
 
+- [x] **T27. Checklist de puesta en marcha.** RNF-04, RNF-10
+  - Documentar variables, volúmenes, primer administrador, datos iniciales, verificación funcional, respaldo/restauración y rollback.
+  - Enlazar el checklist desde el README.
+  - Hecho cuando: el documento cubre el despliegue en Dokploy y queda enlazado.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -175,12 +180,12 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RNF-01 | T6 |
 | RNF-02 | T5 |
 | RNF-03 | T23 |
-| RNF-04 | T2, T22 |
+| RNF-04 | T2, T22, T27 |
 | RNF-05 | T18, T19, T20 |
 | RNF-06 | T7, T10 |
 | RNF-07 | T13 |
 | RNF-08 | T16, T17 |
 | RNF-09 | T5, T9, T23 |
-| RNF-10 | T22 |
+| RNF-10 | T22, T27 |
 | RNF-11 | T2 |
 | RNF-12 | T4, T9, T23 |
