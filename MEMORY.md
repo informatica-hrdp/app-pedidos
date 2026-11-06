@@ -33,6 +33,7 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 - Interfaz: Tailwind CSS 3.4.19 compilado con npm y versionado en `static/css/app.css`; sin CDN. Node solo se usa en desarrollo. Aprobado 2026-11-05.
 - Alta de pedidos: buscador con debounce de 300 ms, modal de cantidad con Escape/Enter, tabla en escritorio y tarjetas en móvil; validaciones junto al campo y aviso de duplicado con confirmación.
 - Consulta y detalle: filtros con "Limpiar", tabla en escritorio y tarjetas en móvil/tablet, conteo de resultados, botones de exportación visibles y cantidades sin ceros. Aprobado 2026-11-06.
+- Contenedor y respaldo: MariaDB y Gunicorn en un único contenedor; datos en `/var/lib/mysql` y respaldos en `/respaldos`; respaldo diario a las 03:00 con retención de 7 días; solo se respalda la base. Aprobado 2026-11-06 (T22).
 
 ## Skills instaladas
 - sdd · arnés inicial · 2026-10-09 · revisor pendiente

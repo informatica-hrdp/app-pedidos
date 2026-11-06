@@ -1,0 +1,32 @@
+# Contexto mínimo y sin secretos para la imagen.
+.git
+.gitignore
+.gitattributes
+.venv
+venv
+env
+ENV
+node_modules
+__pycache__
+*.py[cod]
+*.so
+*.log
+db.sqlite3
+staticfiles
+
+# Secretos: nunca copiar el .env heredado ni variantes locales.
+.env
+.env.*
+!.env.example
+
+# Aplicación heredada y documentos institucionales.
+legacy
+docs
+
+# Herramientas locales de agentes y editores.
+.agents
+.kilo
+.opencode
+.vscode
+.ruff_cache
+specs

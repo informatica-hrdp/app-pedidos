@@ -122,7 +122,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 
 ## Fase 5 — Operación y cierre
 
-- [ ] **T22. Contenedor único, volumen y respaldo.** RNF-04, RNF-10
+- [x] **T22. Contenedor único, volumen y respaldo.** RNF-04, RNF-10
   - `Dockerfile` con Django y MariaDB, `entrypoint.sh` que inicializa la base y aplica migraciones, volumen `/var/lib/mysql` y `/respaldos`.
   - `scripts/respaldo.sh` diario con retención de 7 días; procedimiento de restauración documentado y probado una vez.
   - Hecho cuando: el contenedor arranca, sobrevive un reinicio con los datos y genera el respaldo del día.

@@ -1,0 +1,5 @@
+# Los scripts se ejecutan dentro del contenedor Linux: siempre con LF.
+*.sh text eol=lf
+Dockerfile text eol=lf
+# Docker lee este archivo tal cual: un CRLF rompería las exclusiones de secretos.
+.dockerignore text eol=lf
