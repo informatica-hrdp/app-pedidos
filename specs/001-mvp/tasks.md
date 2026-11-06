@@ -131,7 +131,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Plantilla `500.html` genérica, logging sin datos personales y registro de importaciones.
   - Hecho cuando: un error controlado muestra la plantilla genérica y no expone detalles internos.
 
-- [ ] **T24. Cierre de la spec.** Todos
+- [x] **T24. Cierre de la spec.** Todos
   - `manage.py test`, `ruff check .`, `makemigrations --check`, `check --deploy` y README operativo.
   - Hecho cuando: los cuatro comandos pasan y el README explica arranque, respaldo y restauración.
 

@@ -1,7 +1,7 @@
 # Decisiones técnicas — Etapa 3
 
 Fecha de inicio: 2026-11-03
-Estado: en curso
+Estado: cerrado para la spec 001-mvp (2026-11-06)
 Regla: cada decisión se registra con su justificación y la alternativa descartada. Nada se decide sin confirmación del Responsable técnico.
 
 ## Contexto
@@ -21,7 +21,7 @@ Existe una aplicación en funcionamiento con estas características observadas e
 - Acceso solo desde la **red interna**.
 - Disponibilidad **24 horas**, todos los días.
 - Volumen: ~15 servicios, más de 7 pedidos por día.
-- Usuarios y servicios se administran **directo en la base**, sin pantalla de administración.
+- Usuarios y servicios se administran desde el **panel de administración** de Django, restringido al rol Administrador (decisión del 2026-11-03).
 - El intercambio con otros sistemas es por **Excel y PDF**; no hay integración automática.
 
 ## Categorías de datos
