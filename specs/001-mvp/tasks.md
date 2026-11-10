@@ -149,6 +149,10 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Enlazar el checklist desde el README.
   - Hecho cuando: el documento cubre el despliegue en Dokploy y queda enlazado.
 
+- [x] **T28. Mostrar el PDF del pedido al guardar.** RF-45
+  - Tras guardar, redirigir al PDF del pedido y servirlo para verlo o imprimirlo en el navegador.
+  - Hecho cuando: guardar un pedido responde con una redirección a su PDF, el PDF se sirve para visualización y un doble envío muestra el mismo PDF sin crear otro pedido.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -177,6 +181,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RF-42 | T4, T6 |
 | RF-43 | T13 |
 | RF-44 | T16, T17, T19 |
+| RF-45 | T28 |
 | RNF-01 | T6 |
 | RNF-02 | T5 |
 | RNF-03 | T23 |

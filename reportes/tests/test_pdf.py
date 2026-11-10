@@ -91,6 +91,14 @@ class PdfPedidoTests(PdfBase):
         self.assertTrue(respuesta.content.startswith(b"%PDF"))
         self.assertIn(b"%%EOF", respuesta.content[-20:])
 
+    def test_se_sirve_para_verlo_o_imprimirlo_en_el_navegador(self):
+        self.client.force_login(self.persona_a)
+        respuesta = self.exportar()
+        self.assertTrue(
+            respuesta["Content-Disposition"].startswith("inline;"),
+            respuesta["Content-Disposition"],
+        )
+
     def test_el_encabezado_tiene_el_bloque_de_calidad(self):
         self.client.force_login(self.persona_a)
         contenido = self.contenido(self.exportar())

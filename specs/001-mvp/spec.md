@@ -88,6 +88,7 @@ Reglas de identidad:
 - **RF-24:** EL SISTEMA no permitirá eliminar un pedido guardado.
 - **RF-25:** EL SISTEMA registrará en cada pedido el servicio, la fecha y la hora de carga.
 - **RF-26:** MIENTRAS una persona cambie de servicio, EL SISTEMA conservará los pedidos anteriores asociados al servicio original.
+- **RF-45:** CUANDO la persona guarde un pedido, EL SISTEMA guardará el pedido y mostrará su PDF con el formato FG-68 en el navegador, para descargarlo o imprimirlo.
 
 ### Consulta, detalle y exportación
 
@@ -154,6 +155,7 @@ Reglas de identidad:
 | CL-14 | Se consulta por identificador un pedido de otro servicio sin rol de Compras | Se niega la operación | RF-34 |
 | CL-15 | Se exporta un pedido inexistente | Se informa que no se encontró | RF-35 |
 | CL-16 | Se intenta importar el catálogo sin rol de Compras | Se niega la operación | RF-39 |
+| CL-17 | Doble clic en "Guardar" | Se guarda un solo pedido y se muestra su PDF | RF-20, RF-45 |
 
 ## 8. Criterios de aceptación
 
@@ -179,6 +181,7 @@ Reglas de identidad:
 - **CA-20:** Si "Solicita" está vacío, el campo aparece en blanco en el Excel y en el PDF; si tiene valor, se muestra.
 - **CA-21:** Un administrador crea un usuario, le asigna un servicio y ese usuario puede cargar pedidos; un usuario común no accede a la administración.
 - **CA-22:** Un usuario de Compras carga un pedido para un servicio elegido y el pedido queda asociado a ese servicio.
+- **CA-23:** Al guardar un pedido, el navegador muestra su PDF FG-68 y desde ahí se puede descargar o imprimir; no se vuelve al formulario vacío.
 
 ## 9. Preguntas abiertas
 

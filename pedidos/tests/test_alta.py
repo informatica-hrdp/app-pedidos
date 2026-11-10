@@ -114,6 +114,15 @@ class AltaPedidoTests(NuevoPedidoBase):
         )
         self.assertEqual(len(pedido.firma), 64)
 
+    def test_al_guardar_muestra_el_pdf_del_pedido(self):
+        self.client.force_login(self.persona_servicio)
+        respuesta = self.enviar()
+        pedido = Pedido.objects.get()
+        self.assertEqual(
+            respuesta["Location"],
+            reverse("exportar_pedido_pdf", args=[pedido.pk]),
+        )
+
     def test_la_observacion_del_insumo_se_concatena_a_la_descripcion(self):
         self.client.force_login(self.persona_servicio)
         self.enviar(items=[self.item(observacion="color azul")])
@@ -198,6 +207,15 @@ class IdempotenciaYTransaccionTests(NuevoPedidoBase):
         self.client.post(reverse("nuevo_pedido"), datos)
         self.assertEqual(Pedido.objects.count(), 1)
         self.assertEqual(PedidoDetalle.objects.count(), 1)
+
+    def test_doble_envio_muestra_el_mismo_pdf(self):
+        datos = self.datos()
+        primera = self.client.post(reverse("nuevo_pedido"), datos)
+        segunda = self.client.post(reverse("nuevo_pedido"), datos)
+        pedido = Pedido.objects.get()
+        pdf = reverse("exportar_pedido_pdf", args=[pedido.pk])
+        self.assertEqual(primera["Location"], pdf)
+        self.assertEqual(segunda["Location"], pdf)
 
     def test_si_falla_el_detalle_no_queda_el_encabezado(self):
         with mock.patch.object(

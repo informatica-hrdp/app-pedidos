@@ -14,9 +14,9 @@ TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 TIPO_PDF = "application/pdf"
 
 
-def _respuesta(contenido, nombre, tipo):
+def _respuesta(contenido, nombre, tipo, disposicion="attachment"):
     respuesta = HttpResponse(contenido, content_type=tipo)
-    respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
+    respuesta["Content-Disposition"] = f'{disposicion}; filename="{nombre}"'
     return respuesta
 
 
@@ -42,7 +42,10 @@ class ExportarPedidoPdfView(LoginRequiredMixin, View):
             pk=pk,
         )
         return _respuesta(
-            generar_pdf_pedido(pedido), f"pedido_{pedido.pk}.pdf", TIPO_PDF
+            generar_pdf_pedido(pedido),
+            f"pedido_{pedido.pk}.pdf",
+            TIPO_PDF,
+            disposicion="inline",
         )
 
 

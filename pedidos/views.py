@@ -31,6 +31,11 @@ class NuevoPedidoView(RolRequeridoMixin, View):
         return render(request, "pedidos/nuevo.html", self._contexto(request))
 
     def post(self, request):
+        token = self._token(request.POST.get("token"))
+        repetido = Pedido.objects.filter(token=token).first()
+        if repetido is not None:
+            return redirect("exportar_pedido_pdf", pk=repetido.pk)
+
         items, error_items = self._leer_items(request.POST.get("items", ""))
         if error_items:
             messages.error(request, error_items)
@@ -54,7 +59,6 @@ class NuevoPedidoView(RolRequeridoMixin, View):
             if duplicado is not None:
                 return self._advertir(request, duplicado)
 
-        token = self._token(request.POST.get("token"))
         try:
             with transaction.atomic():
                 pedido, creado = Pedido.objects.get_or_create(
@@ -76,8 +80,7 @@ class NuevoPedidoView(RolRequeridoMixin, View):
             messages.error(request, "El pedido no se guardó. Intentá de nuevo.")
             return self._volver(request)
 
-        messages.success(request, f"Pedido {pedido.pk} guardado.")
-        return redirect("nuevo_pedido")
+        return redirect("exportar_pedido_pdf", pk=pedido.pk)
 
     def _contexto(self, request):
         compras = es_compras(request.user)
