@@ -73,7 +73,12 @@ POST /pedidos/nuevo (token, servicio?, necesidad, solicita, observacion, items[]
      insertar Pedido(fecha=hoy, hora=ahora, servicio=servicio, firma, token)
      insertar PedidoDetalle por cada item (descripción con observación por insumo)
    Si falla cualquier inserción → rollback total (RF-21, RF-22)
-9. Redirigir al PDF del pedido guardado (RF-45)
+9. Responder según el modo de envío:
+   - Con JavaScript: 201 JSON con la URL del PDF; el navegador la abre en una ventana
+     nueva y recarga el formulario vacío con el aviso "Pedido guardado" (RF-45)
+   - Sin JavaScript (respaldo): redirigir al PDF del pedido guardado
+   Si hubo validación, error o duplicado sin confirmar: 400/409 y no se abre la ventana
+   nueva; los datos del formulario se conservan (RF-46)
 ```
 
 ### Consulta y exportación
@@ -117,15 +122,15 @@ borrar respaldos con más de 7 días
 | Búsqueda | `/api/insumos?q=` | Autenticados | JSON con código, descripción y presentación; búsqueda por texto o código |
 | Consulta | `/pedidos` | Todos | Filtros y tabla; Compras elige servicio |
 | Detalle | `/pedidos/<id>` | Dueño o Compras | Encabezado y detalle |
-| PDF del pedido | `/pedidos/<id>/pdf` | Dueño o Compras | FG-68; se abre en el navegador para descargar o imprimir (RF-45) |
+| PDF del pedido | `/pedidos/<id>/pdf` | Dueño o Compras | FG-68; se sirve para descargar o imprimir (RF-45) |
 | Importar catálogo | `/catalogo/importar` | Compras | Archivo y resumen |
 | Administración | `/admin/` | Administrador | Usuarios, servicios y grupos |
 
 - Buscador con debounce de 300 ms; modal de cantidad con Escape y Enter.
 - Tabla de detalle con código, subinsumo, descripción, presentación, cantidad y quitar.
-- Mensajes de validación junto al campo; al guardar se muestra el PDF del pedido.
+- Mensajes de validación junto al campo; al guardar se abre el PDF del pedido en una ventana nueva y la ventana de carga queda vacía con el aviso "Pedido guardado".
+- Aviso de duplicado como confirmación explícita antes de reenviar con `confirmado=True`; si no se confirma, no se abre ninguna ventana nueva y los datos se conservan.
 - Diseño adaptable con Tailwind **compilado y versionado** en `static/` (sin CDN, por la red interna).
-- Aviso de duplicado como confirmación explícita antes de reenviar con `confirmado=True`.
 
 ## 6. Seguridad, permisos y auditoría
 
@@ -160,7 +165,8 @@ Revisión con `django-security-review` aplicada al diseño:
 | Sesiones en base | Sesiones en cookie firmada | Permite revocar sesiones y auditar |
 | Respaldo con `mysqldump` + cron en el contenedor | Respaldo desde el host | El contenedor es el único que conoce la base |
 | Zona `America/Argentina/Buenos_Aires`, `USE_TZ=True` | UTC en pantalla | Coincide con RNF-11 |
-| Al guardar se muestra el PDF en el navegador (`inline`) | Pantalla intermedia de confirmación con enlaces | El pedido queda listo para imprimir o descargar en un solo paso (RF-45) |
+| Al guardar se abre el PDF en una ventana nueva y la ventana de carga queda vacía con aviso | Redirigir la misma pestaña al PDF o mostrar una pantalla intermedia con enlaces | Permite imprimir o descargar sin perder el formulario y cargar otro pedido enseguida (RF-45) |
+| Envío con `fetch` y pestaña reservada antes de guardar | `target="_blank"` en el formulario o `window.open` al recibir la respuesta | La pestaña se abre dentro del gesto del usuario (no la bloquea el navegador) y solo se navega al PDF si el guardado fue exitoso (RF-46) |
 
 **Dependencias nuevas que requieren aprobación:** `Django`, `PyMySQL`, `openpyxl`, `reportlab`, `gunicorn`, `whitenoise`, `python-dotenv`, `ruff` (desarrollo). Aprobadas el 2026-11-03: `gunicorn` y `whitenoise`; el resto ya estaba en el stack.
 
@@ -176,7 +182,7 @@ Revisión con `django-security-review` aplicada al diseño:
 | Atomicidad e idempotencia | Falla en detalle → rollback; doble envío con mismo token → un pedido | `pedidos/tests/test_atomicidad.py` |
 | Catálogo | Archivo válido reemplaza, inválido conserva, interrumpido conserva, sin rol rechaza | `catalogo/tests/test_importacion.py` |
 | Exportaciones | Excel con campos vacíos de proveedor y precios; PDF con formato y "Solicita" vacío | `reportes/tests/test_excel.py`, `reportes/tests/test_pdf.py` |
-| PDF al guardar | Guardar redirige al PDF del pedido y el PDF se sirve para verlo o imprimirlo | `pedidos/tests/test_alta.py`, `reportes/tests/test_pdf.py` |
+| PDF al guardar | Envío con JavaScript devuelve JSON con la URL del PDF, se abre en ventana nueva y el formulario queda vacío con aviso; error o duplicado no abre ventana y conserva los datos | `pedidos/tests/test_alta.py`, `pedidos/tests/test_duplicados.py`, `reportes/tests/test_pdf.py` |
 | Auditoría | Login exitoso y fallido registrados; importación registrada | `cuentas/tests/test_auditoria.py` |
 | Fechas y zona | Fecha y hora en zona de la institución | `pedidos/tests/test_fechas.py` |
 
@@ -201,7 +207,7 @@ Revisión con `django-security-review` aplicada al diseño:
 | RF-34, RF-35 | `comun/permisos.py`, `pedidos/views.py` |
 | RF-36 a RF-40 | `catalogo` (importación y búsqueda) |
 | RF-41, RF-42 | `cuentas/admin.py`, `cuentas/views.py` |
-| RF-45 | `pedidos/views.py` (redirección tras guardar) y `reportes/views.py` (PDF en el navegador) |
+| RF-45, RF-46 | `pedidos/views.py` (respuesta JSON o redirección tras guardar), `pedidos/static` (ventana nueva y formulario limpio) y `reportes/views.py` (PDF en el navegador) |
 | RNF-01, RNF-02 | `comun/permisos.py`, `config/settings.py` |
 | RNF-03, RNF-09 | `config/settings.py` (logs), `cuentas/signals.py` |
 | RNF-04 | `Dockerfile`, `config/settings.py` (`ALLOWED_HOSTS`) |

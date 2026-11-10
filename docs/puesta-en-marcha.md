@@ -84,6 +84,8 @@ Después, desde `/admin/`:
 
 - [ ] `/login` responde 200.
 - [ ] Ingresa un usuario de Servicio y carga un pedido con al menos un insumo.
+- [ ] Al guardar, el PDF FG-68 se abre en una ventana nueva y la pestaña original queda con el formulario vacío y el aviso "Pedido guardado".
+- [ ] Un error de validación o un duplicado sin confirmar no abre la ventana nueva y conserva los datos cargados.
 - [ ] Se muestra el aviso de duplicado cuando corresponde.
 - [ ] El pedido aparece en la consulta y en el detalle.
 - [ ] La exportación Excel abre con el modelo de cotización.
@@ -115,7 +117,7 @@ La restauración se prueba en una ventana controlada y con aprobación humana. N
 - [ ] Restauración probada en un entorno controlado.
 - [ ] Datos iniciales cargados.
 - [ ] Aceptación del Solicitante.
-- [ ] Versión etiquetada, por ejemplo `v1.2.0`.
+- [ ] Versión etiquetada, por ejemplo `v1.3.0`.
 
 ## 10. Rollback
 

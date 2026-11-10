@@ -11,6 +11,13 @@
     <a href="{% url 'consulta_pedidos' %}" class="boton-secundario">Volver al listado</a>
   </div>
 
+  {% if request.GET.guardado == "1" %}
+    <div role="status" class="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+      <p class="font-semibold">Pedido guardado.</p>
+      <p class="mt-1">El PDF se abrió en una ventana nueva para descargarlo o imprimirlo. Ya podés cargar otro pedido.</p>
+    </div>
+  {% endif %}
+
   {% if duplicado %}
     <div role="alert" class="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
       <p class="font-semibold">
@@ -20,6 +27,12 @@
       <p class="mt-1">Si querés guardarlo igual, revisá el detalle y confirmá abajo.</p>
     </div>
   {% endif %}
+
+  <div id="aviso-duplicado" role="alert" tabindex="-1"
+       class="mb-6 hidden rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    <p id="aviso-duplicado-texto" class="font-semibold"></p>
+    <p class="mt-1">Si querés guardarlo igual, revisá el detalle y confirmá con «Confirmar y guardar».</p>
+  </div>
 
   {% if not es_compras and not servicio %}
     <div role="alert" class="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -36,9 +49,7 @@
     {% csrf_token %}
     <input type="hidden" name="token" value="{{ valores.token|default:token }}">
     <input type="hidden" name="items" id="items" value="{{ valores.items|default:'[]' }}">
-    {% if confirmado %}
-      <input type="hidden" name="confirmado" value="1">
-    {% endif %}
+    <input type="hidden" name="confirmado" id="confirmado" value="{% if confirmado %}1{% endif %}">
 
     <div id="resumen-errores" role="alert" tabindex="-1"
          class="hidden rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">

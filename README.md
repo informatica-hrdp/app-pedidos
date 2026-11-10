@@ -2,7 +2,7 @@
 
 Aplicación web para que los servicios de la institución carguen pedidos de insumos y el área de Compras los reciba, consulte y exporte. Reemplaza la aplicación heredada en Visual FoxPro 6.
 
-- Versión: `1.2` (spec `001-mvp`).
+- Versión: `1.3` (spec `001-mvp`).
 - Stack: Python 3.14, Django 6.1, MariaDB en producción y SQLite en desarrollo.
 - Interfaz: Tailwind CSS compilado y versionado; producción no necesita Node.
 - Acceso: solo desde la red interna de la institución.
@@ -16,6 +16,7 @@ Aplicación web para que los servicios de la institución carguen pedidos de ins
 - Si hay un pedido del mismo servicio con los mismos insumos y cantidades dentro de las últimas 48 horas, el sistema avisa y la persona decide si lo guarda.
 - El catálogo SIDICO lo importa únicamente Compras desde un archivo `.xlsx` o `.xls` de hasta 20 MB; el reemplazo es total y atómico. Un archivo inválido conserva el catálogo anterior.
 - Exportaciones: Excel con el modelo de cotización y PDF con el formato institucional FG-68.
+- Al guardar un pedido, su PDF se abre en una ventana nueva para descargarlo o imprimirlo; la pestaña de carga queda vacía con el aviso "Pedido guardado", lista para cargar otro pedido.
 
 ## Roles
 

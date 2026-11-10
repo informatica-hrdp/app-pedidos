@@ -39,6 +39,7 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 - Cierre de la spec: README operativo con arranque local, Docker, variables, respaldo y restauración; verificación final con `manage.py test`, `ruff check .`, `makemigrations --check` y `check --deploy` en perfil de producción. Aprobado 2026-11-06 (T24).
 - Limpieza final: se eliminó `legacy/` (aplicación Flask heredada); no se usa en Django ni se incluye en la imagen. Aprobado 2026-11-06.
 - Alta de pedidos: al guardar se muestra el PDF FG-68 del pedido en el navegador para descargarlo o imprimirlo; el PDF se sirve `inline` y un reenvío con el mismo token muestra el mismo PDF. Aprobado 2026-11-10 (T28).
+- Alta de pedidos: al guardar, el PDF FG-68 se abre en una ventana nueva y la pestaña de carga queda vacía con el aviso "Pedido guardado", lista para otro pedido; si hay validación, error o duplicado sin confirmar, no se abre la ventana y se conservan los datos. Aprobado 2026-11-10 (T29).
 
 ## Skills instaladas
 - sdd · arnés inicial · 2026-10-09 · revisor pendiente
@@ -58,6 +59,7 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 En esas áreas rige solo la constitución.
 
 ## Cambios de requisitos
+2026-11-10 · 001-mvp · RF-45 reescrito y RF-46 agregado: al guardar, el PDF se abre en una ventana nueva y el formulario queda vacío con aviso; si falla o hay duplicado sin confirmar no se abre ventana y se conservan los datos (T29).
 2026-11-10 · 001-mvp · se agregó RF-45: al guardar un pedido se muestra su PDF FG-68 en el navegador para descargarlo o imprimirlo (T28).
 2026-11-06 · 001-mvp · ajustes de alta y PDF: textos del buscador, búsqueda por código, sin nombre de institución y leyenda de Compras debajo del logo (T26).
 2026-11-03 · 001-mvp · se retiró el seguimiento de estado del pedido; se fijó el pedido por servicio; duplicado con ventana de 48 h y aviso.

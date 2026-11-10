@@ -8,7 +8,9 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 
@@ -31,33 +33,30 @@ class NuevoPedidoView(RolRequeridoMixin, View):
         return render(request, "pedidos/nuevo.html", self._contexto(request))
 
     def post(self, request):
+        pide_json = self._pide_json(request)
         token = self._token(request.POST.get("token"))
         repetido = Pedido.objects.filter(token=token).first()
         if repetido is not None:
-            return redirect("exportar_pedido_pdf", pk=repetido.pk)
+            return self._mostrar_pdf(repetido, pide_json, creado=False)
 
         items, error_items = self._leer_items(request.POST.get("items", ""))
         if error_items:
-            messages.error(request, error_items)
-            return self._volver(request)
+            return self._error(request, [error_items], pide_json)
 
         servicio, error_servicio = self._resolver_servicio(request)
         if error_servicio:
-            messages.error(request, error_servicio)
-            return self._volver(request)
+            return self._error(request, [error_servicio], pide_json)
 
         datos = {"necesidad": request.POST.get("necesidad", "").strip()}
         motivos = validar_pedido(datos, items)
         if motivos:
-            for motivo in motivos:
-                messages.error(request, motivo)
-            return self._volver(request)
+            return self._error(request, motivos, pide_json)
 
         firma = firma_pedido(servicio.pk, items)
         if not self._confirmado(request):
             duplicado = self._duplicado(servicio, firma)
             if duplicado is not None:
-                return self._advertir(request, duplicado)
+                return self._advertir(request, duplicado, pide_json)
 
         try:
             with transaction.atomic():
@@ -77,10 +76,36 @@ class NuevoPedidoView(RolRequeridoMixin, View):
                     )
         except Exception:
             logger.exception("No se pudo guardar el pedido")
-            messages.error(request, "El pedido no se guardó. Intentá de nuevo.")
-            return self._volver(request)
+            return self._error(
+                request,
+                ["El pedido no se guardó. Intentá de nuevo."],
+                pide_json,
+                status=500,
+            )
 
+        return self._mostrar_pdf(pedido, pide_json, creado=creado)
+
+    @staticmethod
+    def _pide_json(request):
+        return request.headers.get("x-requested-with") == "XMLHttpRequest"
+
+    def _mostrar_pdf(self, pedido, pide_json, creado=True):
+        if pide_json:
+            return JsonResponse(
+                {
+                    "pdf_url": reverse("exportar_pedido_pdf", args=[pedido.pk]),
+                    "formulario_url": reverse("nuevo_pedido") + "?guardado=1",
+                },
+                status=201 if creado else 200,
+            )
         return redirect("exportar_pedido_pdf", pk=pedido.pk)
+
+    def _error(self, request, motivos, pide_json, status=400):
+        if pide_json:
+            return JsonResponse({"errores": list(motivos)}, status=status)
+        for motivo in motivos:
+            messages.error(request, motivo)
+        return self._volver(request)
 
     def _contexto(self, request):
         compras = es_compras(request.user)
@@ -117,7 +142,25 @@ class NuevoPedidoView(RolRequeridoMixin, View):
             .first()
         )
 
-    def _advertir(self, request, duplicado):
+    def _advertir(self, request, duplicado, pide_json=False):
+        if pide_json:
+            local = timezone.localtime(duplicado.creado_en)
+            return JsonResponse(
+                {
+                    "duplicado": {
+                        "pedido": duplicado.pk,
+                        "servicio": str(duplicado.servicio),
+                        "fecha": local.strftime("%d/%m/%Y"),
+                        "hora": local.strftime("%H:%M"),
+                    },
+                    "mensaje": (
+                        f"Ya existe un pedido duplicado del {duplicado.servicio} "
+                        f"(pedido {duplicado.pk}) del {local:%d/%m/%Y} "
+                        f"a las {local:%H:%M}."
+                    ),
+                },
+                status=409,
+            )
         contexto = self._contexto(request)
         contexto.update(
             {

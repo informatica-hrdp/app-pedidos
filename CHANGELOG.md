@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3 (2026-11-10)
+
+- Al guardar un pedido, su PDF FG-68 se abre en una ventana nueva para descargarlo o imprimirlo; la pestaña de carga queda vacía con el aviso "Pedido guardado", lista para cargar otro pedido.
+- Si el pedido no se guarda por validación, error o duplicado sin confirmar, no se abre la ventana nueva y los datos cargados se conservan.
+- Checklist de puesta en marcha con variables, volúmenes, primer administrador, datos iniciales, verificación funcional, respaldo/restauración y rollback.
+
 ## 1.2 (2026-11-06)
 
 - Implementación del MVP de pedidos de insumos con Django y MariaDB: roles Administrador, Compras y Servicio; alta, consulta y detalle de pedidos; aviso de duplicados a 48 h; catálogo SIDICO; exportaciones Excel y PDF FG-68.

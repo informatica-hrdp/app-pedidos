@@ -88,7 +88,8 @@ Reglas de identidad:
 - **RF-24:** EL SISTEMA no permitirá eliminar un pedido guardado.
 - **RF-25:** EL SISTEMA registrará en cada pedido el servicio, la fecha y la hora de carga.
 - **RF-26:** MIENTRAS una persona cambie de servicio, EL SISTEMA conservará los pedidos anteriores asociados al servicio original.
-- **RF-45:** CUANDO la persona guarde un pedido, EL SISTEMA guardará el pedido y mostrará su PDF con el formato FG-68 en el navegador, para descargarlo o imprimirlo.
+- **RF-45:** CUANDO la persona guarde un pedido, EL SISTEMA guardará el pedido, abrirá su PDF con el formato FG-68 en una ventana nueva para descargarlo o imprimirlo, y dejará la ventana de carga con un formulario vacío y un aviso de pedido guardado, lista para cargar otro pedido.
+- **RF-46:** SI el pedido no se guarda por una validación, un error o un aviso de duplicado sin confirmar, ENTONCES EL SISTEMA no abrirá la ventana nueva y conservará los datos cargados en el formulario.
 
 ### Consulta, detalle y exportación
 
@@ -156,6 +157,8 @@ Reglas de identidad:
 | CL-15 | Se exporta un pedido inexistente | Se informa que no se encontró | RF-35 |
 | CL-16 | Se intenta importar el catálogo sin rol de Compras | Se niega la operación | RF-39 |
 | CL-17 | Doble clic en "Guardar" | Se guarda un solo pedido y se muestra su PDF | RF-20, RF-45 |
+| CL-18 | Se guarda el pedido y se cierra la ventana del PDF | La ventana de carga quedó vacía, con el aviso de pedido guardado, y permite cargar otro pedido | RF-45 |
+| CL-19 | El pedido no se guarda por validación o error, o hay un duplicado sin confirmar | No se abre ninguna ventana nueva y los datos del formulario se conservan | RF-46 |
 
 ## 8. Criterios de aceptación
 
@@ -181,7 +184,8 @@ Reglas de identidad:
 - **CA-20:** Si "Solicita" está vacío, el campo aparece en blanco en el Excel y en el PDF; si tiene valor, se muestra.
 - **CA-21:** Un administrador crea un usuario, le asigna un servicio y ese usuario puede cargar pedidos; un usuario común no accede a la administración.
 - **CA-22:** Un usuario de Compras carga un pedido para un servicio elegido y el pedido queda asociado a ese servicio.
-- **CA-23:** Al guardar un pedido, el navegador muestra su PDF FG-68 y desde ahí se puede descargar o imprimir; no se vuelve al formulario vacío.
+- **CA-23:** Al guardar un pedido, su PDF FG-68 se abre en una ventana nueva y desde ahí se puede descargar o imprimir; la ventana original queda con el formulario vacío y el aviso de pedido guardado, lista para cargar otro pedido.
+- **CA-24:** Si el pedido no se guarda por validación o error, o hay un duplicado sin confirmar, no se abre ninguna ventana nueva y los datos cargados siguen en el formulario.
 
 ## 9. Preguntas abiertas
 

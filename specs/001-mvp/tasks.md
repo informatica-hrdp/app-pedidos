@@ -1,6 +1,6 @@
 # Tareas 001 — MVP: Pedidos de insumos por servicio
 
-Spec: `specs/001-mvp/spec.md` (44 RF, 12 RNF) · Plan: `specs/001-mvp/plan.md`
+Spec: `specs/001-mvp/spec.md` (46 RF, 12 RNF) · Plan: `specs/001-mvp/plan.md`
 Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 
 ## Fase 1 — Base del proyecto
@@ -153,6 +153,12 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Tras guardar, redirigir al PDF del pedido y servirlo para verlo o imprimirlo en el navegador.
   - Hecho cuando: guardar un pedido responde con una redirección a su PDF, el PDF se sirve para visualización y un doble envío muestra el mismo PDF sin crear otro pedido.
 
+- [x] **T29. PDF en ventana nueva y formulario limpio.** RF-45, RF-46
+  - Enviar el pedido con JavaScript: la respuesta trae la URL del PDF, se abre en una ventana nueva y la pestaña original queda con el formulario vacío y el aviso "Pedido guardado".
+  - Si hay validación, error o duplicado sin confirmar, no abrir la ventana nueva y conservar los datos del formulario.
+  - Mantener el respaldo sin JavaScript: redirección al PDF como hasta ahora.
+  - Hecho cuando: guardar abre el PDF en una ventana nueva, la pestaña original queda limpia con el aviso, y un error o un duplicado sin confirmar no abre ventana ni pierde datos.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -181,7 +187,8 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RF-42 | T4, T6 |
 | RF-43 | T13 |
 | RF-44 | T16, T17, T19 |
-| RF-45 | T28 |
+| RF-45 | T28, T29 |
+| RF-46 | T29 |
 | RNF-01 | T6 |
 | RNF-02 | T5 |
 | RNF-03 | T23 |

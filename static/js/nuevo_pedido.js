@@ -44,6 +44,10 @@
     const ayudaObservacion = document.getElementById("modal-observacion-ayuda");
     const modalCancelar = document.getElementById("modal-cancelar");
     const modalAgregar = document.getElementById("modal-agregar");
+    const avisoDuplicado = document.getElementById("aviso-duplicado");
+    const avisoDuplicadoTexto = document.getElementById("aviso-duplicado-texto");
+    const confirmado = document.getElementById("confirmado");
+    const botonGuardar = document.getElementById("guardar-pedido");
 
     if (
       !form ||
@@ -70,6 +74,7 @@
     let itemSeleccionado = null;
     let temporizador = null;
     let controlador = null;
+    let enviando = false;
 
     function normalizarItem(item) {
       return {
@@ -131,6 +136,7 @@
 
     function quitar(indice) {
       detalles.splice(indice, 1);
+      reiniciarConfirmacion();
       render();
       anunciar("Insumo quitado del pedido.", "ok");
       buscar.focus();
@@ -391,6 +397,7 @@
       render();
       cerrarModal();
       limpiarBusqueda();
+      reiniciarConfirmacion();
       anunciar("Insumo agregado al pedido.", "ok");
       buscar.focus();
     }
@@ -426,7 +433,10 @@
     }
 
     function mostrarErrores(errores) {
-      if (resumen) resumen.classList.remove("hidden");
+      if (resumen) {
+        resumen.textContent = "Revisá los datos marcados en el formulario.";
+        resumen.classList.remove("hidden");
+      }
       errores.forEach(({ campo, error, texto }) => {
         if (campo) campo.setAttribute("aria-invalid", "true");
         if (error) {
@@ -436,6 +446,89 @@
       });
       const primero = errores.find((error) => error.campo);
       if (primero) primero.campo.focus();
+    }
+
+    function reiniciarConfirmacion() {
+      if (confirmado) confirmado.value = "";
+      if (avisoDuplicado) avisoDuplicado.classList.add("hidden");
+      if (botonGuardar) botonGuardar.textContent = "Guardar pedido";
+    }
+
+    function mostrarAvisoDuplicado(datos) {
+      if (avisoDuplicadoTexto) {
+        avisoDuplicadoTexto.textContent =
+          datos.mensaje || "Ya existe un pedido duplicado de este servicio.";
+      }
+      if (avisoDuplicado) {
+        avisoDuplicado.classList.remove("hidden");
+        avisoDuplicado.focus();
+      }
+      if (confirmado) confirmado.value = "1";
+      if (botonGuardar) botonGuardar.textContent = "Confirmar y guardar";
+    }
+
+    function mostrarErroresDelServidor(mensajes) {
+      const lista =
+        Array.isArray(mensajes) && mensajes.length
+          ? mensajes
+          : ["No se pudo guardar el pedido. Intentá de nuevo."];
+      if (!resumen) return;
+      resumen.textContent = lista.join(" ");
+      resumen.classList.remove("hidden");
+      resumen.focus();
+    }
+
+    async function enviarPedido() {
+      if (enviando) return;
+      enviando = true;
+      if (botonGuardar) botonGuardar.disabled = true;
+
+      let ventana = null;
+      try {
+        ventana = window.open("", "pdf-pedido");
+        if (ventana) ventana.opener = null;
+      } catch (error) {
+        ventana = null;
+      }
+
+      try {
+        const respuesta = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+          credentials: "same-origin",
+        });
+        const datos = await respuesta.json().catch(() => ({}));
+
+        if (respuesta.ok && datos.pdf_url) {
+          const destino =
+            datos.formulario_url || `${window.location.pathname}?guardado=1`;
+          if (ventana) {
+            ventana.location.href = datos.pdf_url;
+            window.location.assign(destino);
+          } else {
+            window.location.assign(datos.pdf_url);
+          }
+          return;
+        }
+
+        if (ventana) ventana.close();
+
+        if (respuesta.status === 409 && datos.mensaje) {
+          mostrarAvisoDuplicado(datos);
+          return;
+        }
+
+        mostrarErroresDelServidor(datos.errores);
+      } catch (error) {
+        if (ventana) ventana.close();
+        mostrarErroresDelServidor([
+          "No se pudo guardar el pedido. Revisá la conexión e intentá de nuevo.",
+        ]);
+      } finally {
+        enviando = false;
+        if (botonGuardar) botonGuardar.disabled = false;
+      }
     }
 
     function validarFormulario() {
@@ -613,16 +706,20 @@
           error.classList.add("hidden");
         }
         if (resumen) resumen.classList.add("hidden");
+        reiniciarConfirmacion();
       });
     });
 
     form.addEventListener("submit", (evento) => {
+      evento.preventDefault();
       actualizarItems();
       const errores = validarFormulario();
       ocultarErrores();
-      if (!errores.length) return;
-      evento.preventDefault();
-      mostrarErrores(errores);
+      if (errores.length) {
+        mostrarErrores(errores);
+        return;
+      }
+      enviarPedido();
     });
 
     detalles = leerItemsIniciales();
