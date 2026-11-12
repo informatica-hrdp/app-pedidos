@@ -12,6 +12,7 @@ Actualizado: 2026-11-12.
 - Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
 - Implementación: T1 a T29 cerradas; último commit de implementación `d0b92a4` (2026-11-10).
 - Imagen Docker: construida y verificada en local el 2026-11-12 (migraciones, `/login`, estáticos y respaldo manual).
+- Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; quedan decisiones pendientes sobre TLS, intentos de ingreso, IP auditada, duración de sesión y copia de respaldos en `docs/despliegue-servidor-interno.md`.
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
 - Próximo paso: iniciar una spec nueva con `/sdd-new` o un cambio con `/sdd-change`.
 

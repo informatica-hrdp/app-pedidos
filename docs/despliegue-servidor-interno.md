@@ -211,7 +211,36 @@ Antes de actualizar, hacer un respaldo manual.
 | Estáticos sin estilos | `collectstatic` falló en la imagen | Reconstruir la imagen y revisar el build |
 | Respaldo con permisos denegados | Volumen con dueño incorrecto | Revisar el montaje y reiniciar el contenedor |
 
-## 12. Criterio de cierre
+## 12. Seguridad: estado y decisiones pendientes
+
+Revisión del 2026-11-12. Sin fallas de código que impidan desplegar.
+
+Controles verificados:
+
+- permisos y roles en todas las vistas, con autorización por objeto en detalle y exportaciones;
+- CSRF en todos los formularios POST, sin excepciones;
+- sin SQL crudo, sin `|safe` y sin archivos subidos servidos públicamente;
+- importación de catálogo limitada a Compras, con extensión y tamaño validados;
+- auditoría de accesos e importaciones, y logs sin query string ni trazas;
+- `check --deploy` sin avisos con clave larga y `PEDIDOS_HTTPS=1`.
+
+Decisiones pendientes antes de producción:
+
+- [ ] **TLS**: habilitarlo en Dokploy con `PEDIDOS_HTTPS=1` y `PEDIDOS_CSRF_TRUSTED_ORIGINS` (recomendado), o aceptar HTTP interno restringido a VPN y segmento de red, con aprobación registrada.
+- [ ] **Intentos de ingreso**: limitar en el proxy de Dokploy o con fail2ban (recomendado), o aceptar el riesgo de fuerza bruta.
+- [ ] **IP auditada**: definir si se confía en `X-Forwarded-For` del proxy o se documenta que se registra la IP del proxy.
+- [ ] **Duración de sesión**: definir una duración menor a la predeterminada (dos semanas), por ejemplo 8 a 12 horas.
+- [ ] **Respaldos**: definir copia fuera del servidor y quién verifica el respaldo diario.
+
+Riesgos aceptados:
+
+| Riesgo | Decisión | Fecha | Responsable |
+|--------|----------|-------|-------------|
+| HTTP sin TLS en red interna | Pendiente | | |
+| Sin límite de intentos de ingreso | Pendiente | | |
+| IP de auditoría detrás del proxy | Pendiente | | |
+
+## 13. Criterio de cierre
 
 - [ ] Healthcheck saludable y acceso desde la red interna/VPN.
 - [ ] Verificación funcional completa.
