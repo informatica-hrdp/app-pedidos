@@ -16,6 +16,6 @@ Mínimo exigido por el arranque: una skill de seguridad y una de testing.
 
 ## Observaciones
 
-- Las skills de `biblioteca/skills/` (`django-migrations`, `django-security-review`) cubren parcialmente las áreas 1 y 3, pero no están instaladas ni revisadas; hay que evaluarlas en la Etapa 4.
-- La skill de testing no existe todavía y es requisito mínimo para avanzar.
+- Etapa 4 cerrada el 2026-11-12: las skills de `biblioteca/skills/` (`django-migrations`, `django-security-review`) están instaladas y revisadas por el Responsable técnico y cubren las áreas 1 y 3.
+- La skill de testing (`django-testing`) fue escrita para este proyecto, instalada y revisada; cubre el área 2.
 - La skill de despliegue debe contemplar la restricción de **un solo contenedor** y el respaldo diario a una carpeta del servidor.

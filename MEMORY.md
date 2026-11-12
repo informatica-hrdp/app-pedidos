@@ -7,11 +7,20 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 ## Etapas
 0 Base · 1 Requisitos · 2 Clarificación · 3 Entrevista técnica · 4 Búsqueda de skills · 5 Arnés completo · 6 Listo
 
+## Estado
+Actualizado: 2026-11-12.
+- Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
+- Implementación: T1 a T29 cerradas; último commit `d0b92a4` (2026-11-10), árbol de trabajo limpio.
+- Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
+- Próximo paso: iniciar una spec nueva con `/sdd-new` o un cambio con `/sdd-change`.
+
 ## Aprobaciones
 2026-11-03 · Etapa 1 (requisitos) · aprobada por el Solicitante del proyecto en conversación
 2026-11-03 · Etapa 2 (clarificación) · aprobada por el Solicitante del proyecto en conversación
 2026-11-03 · Etapa 3 (entrevista técnica) · aprobada por el Responsable técnico en conversación
+2026-11-12 · Etapa 4 (búsqueda de skills) · aprobada por el Responsable técnico en conversación
 2026-11-03 · Etapa 5 (arnés completo) · aprobada por el Responsable técnico en conversación
+2026-11-12 · Etapa 6 (listo) · aprobada por el Responsable técnico en conversación
 
 ## Decisiones
 - El pedido pertenece al **servicio**, no a la persona; la gente rota de servicio y el historial se conserva.
@@ -42,12 +51,12 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 - Alta de pedidos: al guardar, el PDF FG-68 se abre en una ventana nueva y la pestaña de carga queda vacía con el aviso "Pedido guardado", lista para otro pedido; si hay validación, error o duplicado sin confirmar, no se abre la ventana y se conservan los datos. Aprobado 2026-11-10 (T29).
 
 ## Skills instaladas
-- sdd · arnés inicial · 2026-10-09 · revisor pendiente
-- sdd-init · arnés inicial · 2026-10-09 · revisor pendiente
-- spec-lint · arnés inicial · 2026-10-09 · revisor pendiente
-- datos-sensibles · arnés inicial · 2026-10-09 · revisor pendiente
-- grill-me · arnés inicial · 2026-10-09 · revisor pendiente
-- systematic-debugging · arnés inicial · 2026-10-09 · revisor pendiente
+- sdd · arnés inicial · 2026-10-09 · Responsable técnico
+- sdd-init · arnés inicial · 2026-10-09 · Responsable técnico
+- spec-lint · arnés inicial · 2026-10-09 · Responsable técnico
+- datos-sensibles · arnés inicial · 2026-10-09 · Responsable técnico
+- grill-me · arnés inicial · 2026-10-09 · Responsable técnico
+- systematic-debugging · arnés inicial · 2026-10-09 · Responsable técnico
 - django-security-review · biblioteca del proyecto · 2026-11-03 · Responsable técnico
 - django-migrations · biblioteca del proyecto · 2026-11-03 · Responsable técnico
 - django-testing · escrita para este proyecto · 2026-11-03 · Responsable técnico
