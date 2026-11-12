@@ -198,4 +198,4 @@ Reglas de identidad:
 | Q5 | **Resuelta 2026-11-03, actualizada 2026-11-06:** cada usuario tiene un servicio asignado en su registro y el sistema lo toma de ahí; un usuario pertenece a un solo servicio. Los cambios de servicio los realiza el rol Administrador desde el panel de administración. | Responsable técnico | - |
 | Q6 | **Resuelta 2026-11-03:** si "Solicita" está vacío, el campo sale en blanco en el Excel y en el PDF; si tiene valor, se muestra. | Solicitante | — |
 | Q7 | **Resuelta 2026-11-03:** el sistema debe estar disponible las 24 horas, todos los días. | Solicitante | — |
-| Q8 | **Restricción declarada (2026-11-03):** el sistema debe ejecutarse en un contenedor Docker local. Se define en la Etapa 3 (imagen base, datos persistentes, respaldos y red interna). | Responsable técnico | — |
+| Q8 | **Restricción declarada (2026-11-03), actualizada 2026-11-12:** el sistema se ejecuta con Docker en un servidor interno. La base MariaDB va en un contenedor separado del servicio web, con volumen persistente y respaldo diario con retención de 7 días. El servicio de identidad compartido se define en la Etapa 2. | Responsable técnico | — |

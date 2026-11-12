@@ -31,5 +31,8 @@ docs/formatos/
 staticfiles/
 db.sqlite3
 
+# Respaldos locales de la base (pueden contener datos)
+respaldos/
+
 # Herramientas de compilación del CSS
 node_modules/

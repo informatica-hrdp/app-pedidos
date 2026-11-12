@@ -14,6 +14,9 @@ __pycache__
 db.sqlite3
 staticfiles
 
+# Respaldos locales (pueden contener datos)
+respaldos
+
 # Secretos: nunca copiar el .env heredado ni variantes locales.
 .env
 .env.*

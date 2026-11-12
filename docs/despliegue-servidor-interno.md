@@ -2,11 +2,15 @@
 
 Guía para pasar la aplicación de la máquina del Responsable técnico a un servidor interno. Supone servidor accesible por red interna o VPN, Docker y Dokploy ya instalados, y un repositorio Git privado accesible desde el servidor.
 
+La aplicación se despliega con **Docker Compose** y dos servicios: `web` (Django + Gunicorn) y `db` (MariaDB oficial). La base no se publica a la red.
+
 El agente no ejecuta el despliegue, no hace push y no toca el servidor. Los pasos marcados **[humano]** los ejecuta una persona.
+
+Esta etapa **no incluye SSO**: el ingreso sigue siendo autenticación de Django con los grupos actuales.
 
 ## 0. Antes de empezar
 
-- La máquina de desarrollo solo tiene datos de prueba: usuario `admin_local`, contraseñas ficticias y catálogo de ejemplo. No se migran al servidor.
+- La máquina de desarrollo solo tiene datos de prueba. No se migran al servidor.
 - El catálogo real se reimporta desde SIDICO y los usuarios y servicios se crean en el servidor.
 - Si en el futuro hay que llevar datos, se hace con volcado y restauración de la base, no copiando archivos.
 
@@ -34,7 +38,7 @@ Resultado esperado: tests en verde, sin cambios de migraciones y `check --deploy
 Crear el tag de la versión:
 
 ```sh
-git tag -a v1.3.0 -m "Versión 1.3.0"
+git tag -a v1.4.0 -m "Versión 1.4.0"
 ```
 
 ## 2. Publicar el repositorio **[humano]**
@@ -64,27 +68,25 @@ Si el clonado falla, no seguir: es el problema más frecuente (credencial, firew
 | Campo | Valor |
 |-------|-------|
 | Proveedor | Git |
+| Tipo | **Docker Compose** |
 | Repositorio y rama | El repositorio privado, rama `master` |
-| Build | Dockerfile |
-| Ruta del Dockerfile | `./Dockerfile` |
-| Contexto | `.` |
-| Puerto interno | `8000` |
+| Archivo Compose | `./docker-compose.yml` |
+| Puerto interno | `8000` (servicio `web`) |
 | Healthcheck | `/login` en el puerto `8000` |
-| Réplicas | `1` (la imagen incluye MariaDB; no escalar) |
-| Política de reinicio | Siempre |
+| Réplicas de `web` | `1` por ahora |
+| Política de reinicio | `unless-stopped` (definida en Compose) |
 
 ### Volúmenes
 
-| Ruta en el contenedor | Uso |
-|-----------------------|-----|
-| `/var/lib/mysql` | Base MariaDB persistente |
-| `/respaldos` | Respaldos diarios comprimidos |
-
-Preferir rutas del host (bind mount) si Dokploy lo permite, por ejemplo `<RUTA_EN_SERVIDOR>/datos` y `<RUTA_EN_SERVIDOR>/respaldos`. Así los respaldos se copian y verifican desde el servidor sin entrar al contenedor.
+| Recurso | Uso |
+|---------|-----|
+| Volumen `pedidos_datos_mariadb` → `/var/lib/mysql` | Base MariaDB persistente; lo administra Compose |
+| Carpeta `respaldos/` del host | Respaldos diarios comprimidos |
 
 - No montar nada sobre `/app`.
-- No borrar ni recrear los volúmenes durante una actualización.
-- El arranque ajusta permisos de `/var/lib/mysql` y `/respaldos`, por eso el contenedor necesita iniciar como root y luego baja privilegios para la aplicación.
+- No borrar ni recrear el volumen durante una actualización.
+- No ejecutar `docker compose down -v` con datos reales.
+- El servicio `db` no publica el puerto 3306; solo es accesible desde la red interna de Compose.
 
 ### Red
 
@@ -97,16 +99,18 @@ Preferir rutas del host (bind mount) si Dokploy lo permite, por ejemplo `<RUTA_E
 | Variable | Valor |
 |----------|-------|
 | `DJANGO_SECRET_KEY` | Clave larga y aleatoria, guardada como secreto |
-| `PEDIDOS_DB_PASSWORD` | Clave nueva; solo `A-Za-z0-9._~!@#%^&*()+=:-` |
+| `PEDIDOS_DB_PASSWORD` | Clave nueva del usuario de la base; solo `A-Za-z0-9._~!@#%^&*()+=:-` |
+| `PEDIDOS_DB_ROOT_PASSWORD` | Clave nueva de root de MariaDB; solo para inicializar y restaurar |
 | `DJANGO_ALLOWED_HOSTS` | `pedidos.interno,<IP_DEL_SERVIDOR>,localhost,127.0.0.1` |
 | `DJANGO_DEBUG` | `0` |
 | `PEDIDOS_HTTPS` | `0` sin TLS; `1` con TLS |
 | `PEDIDOS_CSRF_TRUSTED_ORIGINS` | Vacío sin TLS; `https://pedidos.interno` con TLS |
-| `PEDIDOS_DB_ENGINE` | `mysql` (ya definido en la imagen) |
+| `PEDIDOS_DB_ENGINE` | `mysql` (el servicio `web` ya lo define) |
 | `PEDIDOS_DB_NAME` | `pedidos` |
 | `PEDIDOS_DB_USER` | `pedidos` |
-| `PEDIDOS_DB_HOST` | `127.0.0.1` |
+| `PEDIDOS_DB_HOST` | `db` (el servicio `web` ya lo define) |
 | `PEDIDOS_DB_PORT` | `3306` |
+| `PEDIDOS_PUERTO` | `8000` |
 
 Generar cada clave por separado:
 
@@ -120,12 +124,11 @@ No reutilizar las claves de desarrollo ni guardarlas en el repositorio. Si una c
 
 1. Desplegar y seguir los logs. El primer arranque tarda por la inicialización de MariaDB.
 2. Confirmar en los logs:
-   - MariaDB inicializada y respondiendo;
-   - base y usuario creados;
+   - `db` inicializada y healthy;
+   - `web` esperando la base;
    - migraciones aplicadas;
-   - `cron` programado a las 03:00;
    - Gunicorn escuchando en `0.0.0.0:8000`.
-3. Verificar el healthcheck en estado saludable.
+3. Verificar los healthchecks de `db` y `web`.
 4. Probar desde otra máquina de la red o VPN:
 
    ```sh
@@ -136,11 +139,11 @@ No reutilizar las claves de desarrollo ni guardarlas en el repositorio. Si una c
 
 ## 6. Administración inicial **[humano]**
 
-Desde la terminal de Dokploy:
+Desde la terminal de Dokploy o desde el host:
 
 ```sh
-docker exec -u pedidos -it <CONTENEDOR> python manage.py createsuperuser
-docker exec -u pedidos -it <CONTENEDOR> python manage.py shell -c "from django.contrib.auth.models import Group; from cuentas.models import Usuario; u = Usuario.objects.get(username='<USUARIO>'); u.groups.add(Group.objects.get(name='Administrador'))"
+docker compose exec -u pedidos web python manage.py createsuperuser
+docker compose exec -u pedidos web python manage.py shell -c "from django.contrib.auth.models import Group; from cuentas.models import Usuario; u = Usuario.objects.get(username='USUARIO'); u.groups.add(Group.objects.get(name='Administrador'))"
 ```
 
 Después, desde `/admin/`:
@@ -161,40 +164,48 @@ Completar el checklist de [`puesta-en-marcha.md`](puesta-en-marcha.md), sección
 - [ ] Un usuario de Servicio no puede ver pedidos de otro servicio.
 - [ ] Un usuario de Compras consulta todos los servicios e importa el catálogo.
 - [ ] Un administrador cambia el servicio de un usuario desde `/admin/`.
+- [ ] Reiniciar `web` no pierde datos.
 
 ## 8. Respaldo y restauración
 
-El respaldo corre a las 03:00 dentro del contenedor y conserva 7 días. Verificar:
+El respaldo corre en el **host** a las 03:00 y conserva 7 días. No depende del `cron` del contenedor.
 
 ```sh
-docker exec <CONTENEDOR> /app/scripts/respaldo.sh
-docker exec <CONTENEDOR> ls -lh /respaldos
-docker exec <CONTENEDOR> sh -c 'gzip -t /respaldos/pedidos-$(date +%F).sql.gz && echo "respaldo válido"'
-docker exec <CONTENEDOR> tail -n 20 /var/log/pedidos-respaldo.log
+bash scripts/respaldo-host.sh
+ls -lh respaldos
+gzip -t respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz && echo "respaldo válido"
 ```
 
+Programar el cron del host:
+
+```cron
+0 3 * * * cd /ruta/a/pedidos && /usr/bin/bash scripts/respaldo-host.sh >> /var/log/pedidos-respaldo.log 2>&1
+```
+
+Si `docker compose` no lee el `.env` del proyecto, definir `PEDIDOS_COMPOSE_ENV_FILE` con la ruta del archivo de entorno.
+
 - [ ] Respaldo manual válido.
-- [ ] Tarea de `cron` programada y respaldo del día siguiente presente.
+- [ ] Tarea de cron del host programada y respaldo del día siguiente presente.
 - [ ] Copia de resguardo fuera del servidor (los respaldos quedan en el mismo servidor).
 - [ ] Restauración probada en un entorno controlado, nunca sobre producción.
 
-El procedimiento de restauración está en el [`README.md`](../README.md), sección Restauración.
+El procedimiento de restauración está en [`respaldo-restauracion.md`](respaldo-restauracion.md).
 
 ## 9. Actualizaciones
 
 1. Ejecutar los checks locales y crear el tag nuevo.
 2. Subir el tag y la rama (`git push --tags`).
-3. En Dokploy, redesplegar la aplicación.
-4. El arranque aplica las migraciones pendientes.
-5. Verificar healthcheck, `/login` y un flujo de alta de pedido.
-6. No borrar los volúmenes.
+3. En Dokploy, redesplegar el servicio Compose.
+4. El arranque de `web` aplica las migraciones pendientes.
+5. Verificar healthchecks, `/login` y un flujo de alta de pedido.
+6. No borrar el volumen `pedidos_datos_mariadb`.
 
 Antes de actualizar, hacer un respaldo manual.
 
 ## 10. Rollback
 
 1. Conservar la imagen y el tag anterior.
-2. Si falla una migración o hay datos inconsistentes, detener el servicio, restaurar el último respaldo válido y volver al tag anterior.
+2. Si falla una migración o hay datos inconsistentes, detener `web`, restaurar el último respaldo válido y volver al tag anterior.
 3. Verificar `/login`, consulta de pedidos y catálogo.
 4. Registrar qué se hizo, cuándo y quién lo autorizó.
 
@@ -203,13 +214,15 @@ Antes de actualizar, hacer un respaldo manual.
 | Síntoma | Causa probable | Solución |
 |---------|----------------|----------|
 | Dokploy no clona | Credencial, URL o firewall | Probar el clonado desde el servidor |
+| `db` no queda healthy | Volumen con permisos incorrectos o inicialización lenta | Revisar logs de `db` y esperar el período de gracia |
+| `web` reinicia en bucle | `db` no está healthy o falta una variable obligatoria | Revisar `docker compose logs web` y las variables |
 | `DisallowedHost` | Falta el host o la IP en `DJANGO_ALLOWED_HOSTS` | Agregar el nombre interno y la IP |
 | `CSRF verification failed` con TLS | Falta origen confiable | `PEDIDOS_HTTPS=1` y `PEDIDOS_CSRF_TRUSTED_ORIGINS=https://...` |
-| Healthcheck no pasa al inicio | MariaDB todavía inicializando | Revisar logs y esperar el período de gracia de 90 s |
 | Error de acceso a la base | Caracteres inválidos en `PEDIDOS_DB_PASSWORD` | Usar solo los caracteres permitidos |
-| 502 desde el proxy | Gunicorn no escucha o puerto mal configurado | Verificar puerto `8000` y logs |
-| Estáticos sin estilos | `collectstatic` falló en la imagen | Reconstruir la imagen y revisar el build |
-| Respaldo con permisos denegados | Volumen con dueño incorrecto | Revisar el montaje y reiniciar el contenedor |
+| 502 desde el proxy | Gunicorn no escucha o puerto mal configurado | Verificar puerto `8000` y logs de `web` |
+| Estáticos sin estilos | `collectstatic` falló en el build | Reconstruir la imagen y revisar el build |
+| Respaldo con permisos denegados | Carpeta `respaldos/` con dueño o permisos incorrectos | Revisar permisos del host y ejecutar el script con el usuario previsto |
+| `docker compose` pide variables | Falta `.env` o `PEDIDOS_COMPOSE_ENV_FILE` | Cargar las variables de la sección 4 |
 
 ## 12. Seguridad: estado y decisiones pendientes
 
@@ -222,6 +235,7 @@ Controles verificados:
 - sin SQL crudo, sin `|safe` y sin archivos subidos servidos públicamente;
 - importación de catálogo limitada a Compras, con extensión y tamaño validados;
 - auditoría de accesos e importaciones, y logs sin query string ni trazas;
+- base MariaDB sin puerto publicado y solo en la red interna de Compose;
 - `check --deploy` sin avisos con clave larga y `PEDIDOS_HTTPS=1`.
 
 Decisiones pendientes antes de producción:
@@ -242,10 +256,10 @@ Riesgos aceptados:
 
 ## 13. Criterio de cierre
 
-- [ ] Healthcheck saludable y acceso desde la red interna/VPN.
+- [ ] `db` y `web` saludables y acceso desde la red interna/VPN.
 - [ ] Verificación funcional completa.
 - [ ] Usuarios, servicios y catálogo real cargados.
-- [ ] Respaldo manual válido, tarea diaria y copia fuera del servidor.
+- [ ] Respaldo manual válido, tarea diaria en el host y copia fuera del servidor.
 - [ ] Restauración probada en un entorno controlado.
 - [ ] Aceptación del Solicitante.
 - [ ] Tag de la versión desplegada y rollback documentado.

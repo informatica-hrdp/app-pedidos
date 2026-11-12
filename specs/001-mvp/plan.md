@@ -1,7 +1,7 @@
 # Plan 001 — MVP: Pedidos de insumos por servicio
 
 Spec: `specs/001-mvp/spec.md` (42 RF, 12 RNF)
-Stack: Python + Django + MariaDB, contenedor único, Dokploy
+Stack: Python + Django + MariaDB, Docker Compose con `web` y `db` separados, Dokploy
 Estado: borrador para revisión crítica
 
 ## 1. Componentes y archivos
@@ -16,7 +16,7 @@ Estado: borrador para revisión crítica
 | Reportes | `reportes/excel.py`, `reportes/pdf.py`, `reportes/tests/` | Exportaciones Excel (cotización) y PDF (FG-68) |
 | Común | `comun/permisos.py`, `comun/templatetags/`, `comun/tests/` | Mixins de rol, filtros de plantilla, utilidades |
 | Interfaz | `templates/`, `static/` (CSS compilado, logo) | Pantallas adaptables |
-| Operación | `Dockerfile`, `entrypoint.sh`, `scripts/respaldo.sh`, `requirements.txt`, `.env.example`, `ruff.toml` | Imagen única, arranque, respaldo diario, dependencias y lint |
+| Operación | `docker-compose.yml`, `Dockerfile`, `entrypoint.sh`, `scripts/respaldo-host.sh`, `requirements.txt`, `.env.example`, `ruff.toml` | Servicios `web` y `db`, arranque del servicio web, respaldo diario desde el host, dependencias y lint |
 
 ## 2. Modelo de datos y cambios de esquema
 
@@ -108,7 +108,7 @@ POST /catalogo/importar (archivo)   [solo Compras]
 ### Respaldo diario
 
 ```
-cron (contenedor, 03:00): mysqldump -> /respaldos/pedidos-AAAA-MM-DD.sql.gz
+cron del host (03:00): docker compose exec -T db mariadb-dump -> respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz
 borrar respaldos con más de 7 días
 ```
 
@@ -161,9 +161,11 @@ Revisión con `django-security-review` aplicada al diseño:
 | Tailwind compilado y versionado | CDN | La red interna puede no tener salida a internet |
 | `openpyxl` y `reportlab` directos | `pandas` para Excel | Menos peso y control total del formato |
 | PyMySQL como driver | `mysqlclient` | Evita compilar en Windows; ya está instalado. Riesgo aceptado y anotado |
-| Gunicorn + Whitenoise | Servir estáticos con Django o nginx aparte | Un solo contenedor, sin servicios extra |
+| Gunicorn + Whitenoise | Servir estáticos con nginx aparte | El servicio web no necesita un servidor de estáticos adicional; la base va en su propio servicio |
 | Sesiones en base | Sesiones en cookie firmada | Permite revocar sesiones y auditar |
-| Respaldo con `mysqldump` + cron en el contenedor | Respaldo desde el host | El contenedor es el único que conoce la base |
+| Base de datos en un servicio separado | MariaDB dentro de la imagen web | Aísla la base, permite actualizar la aplicación sin tocar los datos y respaldar desde el host |
+| Imagen oficial de MariaDB con healthcheck | Instalar MariaDB en la imagen web | Menos mantenimiento, arranque estándar y `depends_on` confiable |
+| Respaldo desde el host con `mariadb-dump` contra `db` | `cron` y respaldo dentro del contenedor web | El respaldo no depende de que la aplicación esté sana y no mezcla credenciales con el servicio web |
 | Zona `America/Argentina/Buenos_Aires`, `USE_TZ=True` | UTC en pantalla | Coincide con RNF-11 |
 | Al guardar se abre el PDF en una ventana nueva y la ventana de carga queda vacía con aviso | Redirigir la misma pestaña al PDF o mostrar una pantalla intermedia con enlaces | Permite imprimir o descargar sin perder el formulario y cargar otro pedido enseguida (RF-45) |
 | Envío con `fetch` y pestaña reservada antes de guardar | `target="_blank"` en el formulario o `window.open` al recibir la respuesta | La pestaña se abre dentro del gesto del usuario (no la bloquea el navegador) y solo se navega al PDF si el guardado fue exitoso (RF-46) |
@@ -210,12 +212,12 @@ Revisión con `django-security-review` aplicada al diseño:
 | RF-45, RF-46 | `pedidos/views.py` (respuesta JSON o redirección tras guardar), `pedidos/static` (ventana nueva y formulario limpio) y `reportes/views.py` (PDF en el navegador) |
 | RNF-01, RNF-02 | `comun/permisos.py`, `config/settings.py` |
 | RNF-03, RNF-09 | `config/settings.py` (logs), `cuentas/signals.py` |
-| RNF-04 | `Dockerfile`, `config/settings.py` (`ALLOWED_HOSTS`) |
+| RNF-04 | `docker-compose.yml`, `Dockerfile`, `config/settings.py` (`ALLOWED_HOSTS`) |
 | RNF-05 | `templates/`, `static/` |
 | RNF-06 | `catalogo` (índices y límite de resultados) |
 | RNF-07 | `pedidos/views.py` (transacción) |
 | RNF-08 | `reportes` |
-| RNF-10 | `Dockerfile`, `entrypoint.sh`, `scripts/respaldo.sh` |
+| RNF-10 | `docker-compose.yml`, `entrypoint.sh`, `scripts/respaldo-host.sh` |
 | RNF-11 | `config/settings.py` (`TIME_ZONE`), `comun/templatetags/` |
 | RNF-12 | `cuentas/admin.py` (`LogEntry`), `catalogo` (registro de importación) |
 
@@ -224,7 +226,7 @@ Revisión con `django-security-review` aplicada al diseño:
 1. **Dependencias:** `gunicorn` y `whitenoise` aprobadas el 2026-11-03. Cualquier otra requiere aprobación.
 2. **PyMySQL** frente a `mysqlclient`: se acepta PyMySQL por Windows; si aparece un problema de compatibilidad, se cambia a `mysqlclient` con aprobación.
 3. **Respaldo sin verificación automática:** se revisa la carpeta a mano y no hay aviso si falla. Riesgo aceptado por el Solicitante; el procedimiento de restauración queda documentado y se prueba una vez antes de la puesta en marcha.
-4. **Contenedor único con MariaDB:** el volumen debe montarse fuera del contenedor; una actualización de imagen sin volumen pierde los datos.
+4. **Base separada con volumen:** el volumen de `db` debe sobrevivir a `docker compose down`; nunca se usa `down -v` sobre datos reales y una actualización de imagen se prueba antes de tocar el servidor.
 5. **Tailwind compilado:** requiere un paso de compilación en desarrollo; se versiona el CSS resultante.
 6. **Listado de usuarios inicial:** no está disponible; se cargan a mano por el admin.
 7. **Observación por insumo concatenada:** la descripción guardada queda como copia del momento de la carga; no se actualiza si cambia el catálogo.

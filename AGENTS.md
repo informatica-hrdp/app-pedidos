@@ -13,10 +13,10 @@
 
 ## Proyecto (lo completa /init-sdd en la Etapa 5)
 - Nombre y propósito: Pedidos de insumos por servicio. Los servicios cargan pedidos de insumos y Compras los recibe, consulta y exporta. Reemplaza una aplicación heredada en Visual FoxPro 6.
-- Stack (detalle en docs/decisiones-tecnicas.md): Python + Django + MariaDB, en un contenedor Docker único con volumen persistente; despliegue en un servidor con Dokploy; respaldo diario con retención de 7 días.
+- Stack (detalle en docs/decisiones-tecnicas.md): Python + Django + MariaDB, con Docker Compose y servicios `web` y `db` separados, volumen persistente; despliegue en un servidor con Dokploy; respaldo diario desde el host con retención de 7 días.
 - Comandos de arranque, tests, lint y checks de cierre:
   - Arranque local: `python manage.py runserver 0.0.0.0:8000`
-  - Contenedor: `docker build -t pedidos .` y `docker run -p 8000:8000 -v pedidos_datos:/datos pedidos`
+  - Contenedor: `docker compose up -d --build`, `docker compose ps` y `docker compose down` (sin `-v`)
   - Tests: `python manage.py test`
   - Lint: `ruff check .`
   - Cierre de tarea: `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check` y `check --deploy` con el perfil de producción (`DJANGO_DEBUG=0`, `PEDIDOS_HTTPS=1` y `DJANGO_SECRET_KEY` definida).

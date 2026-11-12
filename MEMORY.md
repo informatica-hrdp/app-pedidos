@@ -10,11 +10,13 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 ## Estado
 Actualizado: 2026-11-12.
 - Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
-- Implementación: T1 a T29 cerradas; último commit de implementación `d0b92a4` (2026-11-10).
-- Imagen Docker: construida y verificada en local el 2026-11-12 (migraciones, `/login`, estáticos y respaldo manual).
+- Implementación: T1 a T33 cerradas; T34 pendiente (verificación integral de la Etapa 1). La Etapa 1 (T30–T33) se commitea el 2026-11-12.
+- Imagen Docker: `pedidos-web` construida el 2026-11-12 sin MariaDB ni `cron`; Compose levanta `db` (MariaDB 11.8) y `web`, aplica migraciones y responde `/login` en local. Reinicio en frío y reinicio de `web` verificados; el volumen `pedidos_datos_mariadb` conserva los datos.
+- Respaldo: `scripts/respaldo-host.sh` genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`, comprime, verifica y aplica retención de 7 días. Restauración probada en una base descartable con un servicio ficticio el 2026-11-12 (T32).
+- Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.4` para Compose (T33). Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
 - Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; quedan decisiones pendientes sobre TLS, intentos de ingreso, IP auditada, duración de sesión y copia de respaldos en `docs/despliegue-servidor-interno.md`.
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
-- Próximo paso: iniciar una spec nueva con `/sdd-new` o un cambio con `/sdd-change`.
+- Próximo paso: T34, verificación integral con Compose y cierre de la Etapa 1.
 
 ## Aprobaciones
 2026-11-03 · Etapa 1 (requisitos) · aprobada por el Solicitante del proyecto en conversación
@@ -23,6 +25,8 @@ Actualizado: 2026-11-12.
 2026-11-12 · Etapa 4 (búsqueda de skills) · aprobada por el Responsable técnico en conversación
 2026-11-03 · Etapa 5 (arnés completo) · aprobada por el Responsable técnico en conversación
 2026-11-12 · Etapa 6 (listo) · aprobada por el Responsable técnico en conversación
+2026-11-12 · Cambio de arquitectura de 001-mvp (Etapa 1: base separada con Compose) · spec, decisiones técnicas, plan y tareas aprobados por el Responsable técnico en conversación
+2026-11-12 · Actualización de `docs/constitution.md` y `AGENTS.md` para Compose (servicios `web` y `db`, respaldo desde el host) · aprobada por el Responsable técnico en conversación
 
 ## Decisiones
 - El pedido pertenece al **servicio**, no a la persona; la gente rota de servicio y el historial se conserva.
@@ -40,12 +44,13 @@ Actualizado: 2026-11-12.
 - Auditoría: se registran accesos e importaciones; el pedido se identifica por servicio, fecha y hora.
 - Servicio del usuario: uno solo, tomado de su registro; los cambios se hacen desde el panel de administración (rol Administrador).
 - Disponibilidad: 24 horas, todos los días.
-- Restricción declarada y resuelta en la Etapa 3: el sistema corre en un contenedor Docker local.
-- Stack aprobado: Python + Django + MariaDB; un contenedor Docker único con volumen persistente, desplegado con Dokploy; respaldo diario con retención de 7 días; pruebas con `manage.py test` y lint con Ruff; zona America/Argentina/Buenos_Aires. Detalle en `docs/decisiones-tecnicas.md`.
+- Restricción declarada y resuelta en la Etapa 3, actualizada el 2026-11-12: el sistema corre con Docker en un servidor interno; la base MariaDB va en un contenedor separado del servicio web.
+- Stack aprobado: Python + Django + MariaDB; Docker Compose con `web` y `db` separados, volumen persistente, despliegue con Dokploy; respaldo diario desde el host con retención de 7 días; pruebas con `manage.py test` y lint con Ruff; zona America/Argentina/Buenos_Aires. Detalle en `docs/decisiones-tecnicas.md`.
 - Interfaz: Tailwind CSS 3.4.19 compilado con npm y versionado en `static/css/app.css`; sin CDN. Node solo se usa en desarrollo. Aprobado 2026-11-05.
 - Alta de pedidos: buscador con debounce de 300 ms, modal de cantidad con Escape/Enter, tabla en escritorio y tarjetas en móvil; validaciones junto al campo y aviso de duplicado con confirmación.
 - Consulta y detalle: filtros con "Limpiar", tabla en escritorio y tarjetas en móvil/tablet, conteo de resultados, botones de exportación visibles y cantidades sin ceros. Aprobado 2026-11-06.
-- Contenedor y respaldo: MariaDB y Gunicorn en un único contenedor; datos en `/var/lib/mysql` y respaldos en `/respaldos`; respaldo diario a las 03:00 con retención de 7 días; solo se respalda la base. Aprobado 2026-11-06 (T22).
+- Contenedor y respaldo: MariaDB en el servicio `db` con imagen oficial y volumen; Gunicorn en el servicio `web`; respaldo diario desde el host a las 03:00 con retención de 7 días; solo se respalda la base. Aprobado 2026-11-06 (T22), actualizado 2026-11-12 (Etapa 1).
+- SSO compartido (Etapa 2): proveedor estándar con federación contra Active Directory; Pedidos mantiene roles y servicio en su base; sin MFA por ahora; solo entran personas autorizadas previamente en Pedidos. Aprobado 2026-11-12; proveedor y spec pendientes.
 - Logs y errores: salida a consola con filtro que quita la query string y las trazas; plantilla `500.html` genérica; auditoría de accesos e importaciones en base. Aprobado 2026-11-06 (T23).
 - Cierre de la spec: README operativo con arranque local, Docker, variables, respaldo y restauración; verificación final con `manage.py test`, `ruff check .`, `makemigrations --check` y `check --deploy` en perfil de producción. Aprobado 2026-11-06 (T24).
 - Limpieza final: se eliminó `legacy/` (aplicación Flask heredada); no se usa en Django ni se incluye en la imagen. Aprobado 2026-11-06.
@@ -71,6 +76,7 @@ Actualizado: 2026-11-12.
 En esas áreas rige solo la constitución.
 
 ## Cambios de requisitos
+2026-11-12 · 001-mvp · Q8 actualizada: la base MariaDB pasa a un contenedor separado del servicio web con Compose, volumen persistente y respaldo desde el host; el SSO compartido queda para la Etapa 2 (T30–T34).
 2026-11-10 · 001-mvp · RF-45 reescrito y RF-46 agregado: al guardar, el PDF se abre en una ventana nueva y el formulario queda vacío con aviso; si falla o hay duplicado sin confirmar no se abre ventana y se conservan los datos (T29).
 2026-11-10 · 001-mvp · se agregó RF-45: al guardar un pedido se muestra su PDF FG-68 en el navegador para descargarlo o imprimirlo (T28).
 2026-11-06 · 001-mvp · ajustes de alta y PDF: textos del buscador, búsqueda por código, sin nombre de institución y leyenda de Compras debajo del logo (T26).

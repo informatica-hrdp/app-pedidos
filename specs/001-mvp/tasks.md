@@ -159,6 +159,31 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Mantener el respaldo sin JavaScript: redirección al PDF como hasta ahora.
   - Hecho cuando: guardar abre el PDF en una ventana nueva, la pestaña original queda limpia con el aviso, y un error o un duplicado sin confirmar no abre ventana ni pierde datos.
 
+## Fase 6 — Base separada con Compose (Etapa 1)
+
+- [x] **T30. Compose con servicios `web` y `db`.** RNF-04
+  - Crear `docker-compose.yml` con `db` (imagen oficial de MariaDB, volumen persistente, healthcheck y variables) y `web` (build local, `depends_on` con `service_healthy`, puerto 8000 y mismas variables de entorno).
+  - Quitar MariaDB del `Dockerfile` y del `entrypoint.sh`: el arranque espera la base, aplica migraciones y ejecuta Gunicorn como `pedidos`; sin `cron`, sin arranque de MariaDB y sin credenciales de respaldo.
+  - Hecho cuando: `docker compose config` es válido, `db` queda healthy, `web` responde `/login` y la imagen web no contiene `mariadbd`.
+
+- [x] **T31. Validar arranque en frío y reinicio del servicio web.** RNF-04, RNF-10
+  - Probar el arranque desde cero, el reinicio de `web` y la aplicación de migraciones; revisar que el proceso no corra como root.
+  - Hecho cuando: el arranque y el reinicio funcionan sin intervención, las migraciones quedan aplicadas, el proceso no corre como root y `manage.py test` + `ruff check .` pasan.
+
+- [x] **T32. Respaldo diario desde el host.** RNF-10
+  - Agregar `scripts/respaldo-host.sh`: `docker compose exec -T db mariadb-dump`, compresión, escritura atómica y retención de 7 días.
+  - Documentar el `cron` del host y probar la restauración en una base descartable.
+  - Hecho cuando: genera un `.sql.gz` restaurable, elimina respaldos de más de 7 días y no requiere datos reales.
+
+- [x] **T33. Entorno y documentación de Compose.** RNF-04
+  - Actualizar `.env.example`, `README.md`, `docs/puesta-en-marcha.md`, `docs/despliegue-servidor-interno.md`, `CHANGELOG.md` y `VERSION`.
+  - Explicar `docker compose up -d --build`, variables, respaldo/restauración, actualización y despliegue en Dokploy.
+  - Hecho cuando: los documentos usan Compose, no queda ningún comando de `docker run` con MariaDB embebida y `check --deploy` sigue limpio con el perfil de producción.
+
+- [ ] **T34. Verificación integral con Compose.** RNF-04, RNF-10
+  - Probar login, alta de pedido, PDF, Excel, permisos, reinicio de `web`, `docker compose down` sin `-v` y restauración del respaldo.
+  - Hecho cuando: la suite y el lint pasan, el volumen conserva los datos y el checklist se ejecuta solo con datos ficticios.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -192,12 +217,12 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RNF-01 | T6 |
 | RNF-02 | T5 |
 | RNF-03 | T23 |
-| RNF-04 | T2, T22, T27 |
+| RNF-04 | T2, T22, T27, T30, T31, T33, T34 |
 | RNF-05 | T18, T19, T20 |
 | RNF-06 | T7, T10 |
 | RNF-07 | T13 |
 | RNF-08 | T16, T17 |
 | RNF-09 | T5, T9, T23 |
-| RNF-10 | T22, T27 |
+| RNF-10 | T22, T27, T32, T34 |
 | RNF-11 | T2 |
 | RNF-12 | T4, T9, T23 |

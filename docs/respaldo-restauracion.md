@@ -3,87 +3,103 @@
 ## Respaldo diario
 
 - Se ejecuta todos los días a las **03:00** de `America/Argentina/Buenos_Aires`.
-- Lo programa `cron` dentro del contenedor (`/etc/cron.d/pedidos-respaldo`).
-- Genera `/respaldos/pedidos-AAAA-MM-DD.sql.gz`.
-- Conserva el respaldo del día y los **6 anteriores** (retención de 7 días).
-- El registro queda en `/var/log/pedidos-respaldo.log`.
+- Lo programa el **cron del host**, no el contenedor: `bash scripts/respaldo-host.sh`.
+- El script usa `docker compose exec -T db mariadb-dump`; las credenciales viven en el servicio `db` y no se escriben en el script.
+- Genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz` por defecto. La carpeta se puede cambiar con `PEDIDOS_RESPALDOS_DIR`.
+- Conserva el respaldo del día y los **6 anteriores** (retención de 7 días). Se puede ajustar con `PEDIDOS_RETENCION_DIAS`.
+- Si `docker compose` necesita un archivo de entorno distinto de `.env`, se indica con `PEDIDOS_COMPOSE_ENV_FILE`.
+- El volcado se escribe primero en un archivo temporal, se comprime y recién entonces reemplaza al definitivo. Si falla la base o el volcado, no se guarda un archivo incompleto.
 - Solo se respalda la base de datos. La aplicación no guarda archivos subidos: el Excel del SIDICO se procesa en memoria.
+- Los respaldos contienen datos institucionales y de usuarios. La carpeta se crea con permisos `700` y los archivos con `600`; no se copian a ubicaciones públicas ni se incluyen en la imagen Docker.
+
+Ejemplo de cron en el servidor:
+
+```cron
+0 3 * * * cd /ruta/a/pedidos && /usr/bin/bash scripts/respaldo-host.sh >> /var/log/pedidos-respaldo.log 2>&1
+```
 
 Verificación manual:
 
 ```sh
-docker exec pedidos ls -lh /respaldos
-docker exec pedidos tail -n 20 /var/log/pedidos-respaldo.log
-docker exec pedidos sh -c 'gzip -t /respaldos/pedidos-$(date +%F).sql.gz && echo "respaldo válido"'
+ls -lh respaldos
+gzip -t respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz && echo "respaldo válido"
 ```
 
 Ejecutar un respaldo fuera del horario habitual:
 
 ```sh
-docker exec pedidos /app/scripts/respaldo.sh
+bash scripts/respaldo-host.sh
 ```
 
 ## Restauración
 
-> Los respaldos contienen datos institucionales y de usuarios. Guardarlos en un
-> volumen con acceso restringido y no copiarlos a ubicaciones públicas.
+> **La restauración sobre la base real es destructiva.** Hacer primero una copia
+> del estado actual si la base responde, avisar a las personas usuarias y probar
+> el respaldo en una base descartable antes de tocar `pedidos`.
 
-1. Avisar a las personas usuarias y detener el contenedor:
+1. Detener el servicio web para que no haya escrituras:
 
    ```sh
-   docker stop pedidos
+   docker compose stop web
    ```
 
-2. Elegir el respaldo. Los nombres tienen el formato `pedidos-AAAA-MM-DD.sql.gz`.
+2. Elegir el respaldo. Los nombres tienen el formato `pedidos-AAAA-MM-DD_HHMMSS.sql.gz`.
 
-3. Abrir un contenedor temporal con los mismos volúmenes, sin el arranque normal:
+3. Probar la restauración en una base descartable:
 
    ```sh
-   docker run --rm -it --name pedidos-restauracion \
-     -v pedidos_datos:/var/lib/mysql \
-     -v pedidos_respaldos:/respaldos \
-     --entrypoint sh pedidos:latest
+   docker compose exec -T db sh -c \
+     'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb --user=root \
+       -e "DROP DATABASE IF EXISTS pedidos_restauracion; \
+           CREATE DATABASE pedidos_restauracion CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"'
+
+   gunzip -c respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz | \
+     docker compose exec -T db sh -c \
+       'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb --user=root pedidos_restauracion'
+
+   docker compose exec -T db sh -c \
+     'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb --user=root \
+       -e "SELECT COUNT(*) FROM pedidos_restauracion.pedidos_pedido;"'
    ```
 
-   Reemplazar `pedidos_datos` y `pedidos_respaldos` por los nombres reales de los
-   volúmenes configurados en Dokploy.
-
-4. Dentro del contenedor temporal, iniciar MariaDB y restaurar:
+4. Si la prueba es correcta, restaurar sobre la base real:
 
    ```sh
-   mysqld_safe --user=mysql --datadir=/var/lib/mysql --bind-address=127.0.0.1 &
-   until mysqladmin ping --silent; do sleep 1; done
-   gunzip -c /respaldos/pedidos-AAAA-MM-DD.sql.gz | mysql -uroot pedidos
-   mysqladmin -uroot shutdown
-   exit
+   docker compose exec -T db sh -c \
+     'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb --user=root \
+       -e "DROP DATABASE pedidos; \
+           CREATE DATABASE pedidos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"'
+
+   gunzip -c respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz | \
+     docker compose exec -T db sh -c \
+       'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb --user=root pedidos'
    ```
 
-   Si la base no existiera en el volumen:
+5. Iniciar el servicio web y verificar:
 
    ```sh
-   mysql -uroot -e "CREATE DATABASE pedidos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-   ```
-
-5. Iniciar el contenedor normal y verificar:
-
-   ```sh
-   docker start pedidos
-   docker exec pedidos python manage.py showmigrations --plan | tail
+   docker compose start web
+   docker compose logs --tail=30 web
+   docker compose exec -T web python manage.py migrate --check
    ```
 
    Ingresar al sistema, consultar los pedidos recientes y comprobar que el
    catálogo y los usuarios estén disponibles.
 
+6. Borrar la base descartable:
+
+   ```sh
+   docker compose exec -T db sh -c \
+     'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb --user=root \
+       -e "DROP DATABASE IF EXISTS pedidos_restauracion;"'
+   ```
+
 ## Prueba de restauración realizada
 
-- Fecha: 2026-11-06 (T22), con Docker local; no se desplegó.
-- Se generó un respaldo con un insumo ficticio de prueba.
-- Se eliminó el insumo y se restauró el respaldo.
-- El insumo volvió a estar disponible y el contenedor conservó los datos tras
-  reiniciarse y tras detenerse y volverse a iniciar.
-- Se comprobó la ejecución automática de `cron` con una programación temporal
-  cada minuto, que se retiró al terminar.
-- Se comprobó la retención: un archivo con fecha de 8 días se eliminó y el
-  respaldo del día se conservó.
-- Se comprobó que un volcado con la base inaccesible termina con error y no
-  reemplaza el respaldo válido.
+- Fecha: 2026-11-12 (T32), con Compose local; no se desplegó.
+- Se creó un servicio ficticio `Servicio Respaldo Ficticio T32` en la base de prueba.
+- Se generó un respaldo con `scripts/respaldo-host.sh`.
+- Se restauró en la base descartable `pedidos_restauracion_t32` y se comprobó que el servicio ficticio volvió a estar disponible (16 tablas restauradas).
+- Se comprobó que un archivo con fecha de 8 días se elimina y los respaldos del día se conservan.
+- Se borraron la base descartable y el servicio ficticio al terminar. No se usaron datos reales.
+- La copia fuera del servidor sigue pendiente y está anotada en la revisión de seguridad.

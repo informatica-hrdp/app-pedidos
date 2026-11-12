@@ -14,4 +14,4 @@
 3. Los pedidos guardados son inmutables: no se editan ni se eliminan.
 4. El catálogo se reemplaza en forma atómica: una importación fallida nunca deja el catálogo vacío ni incompleto.
 5. En pruebas, fixtures y capturas solo hay datos ficticios. El sistema no trata datos de salud ni datos de personas más allá del usuario, su nombre y su servicio.
-6. Simplicidad operativa: un solo contenedor, respaldo diario y ninguna dependencia nueva sin aprobación.
+6. Simplicidad operativa: servicios `web` y `db` separados con Docker Compose, respaldo diario desde el host y ninguna dependencia nueva sin aprobación.

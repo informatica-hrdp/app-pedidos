@@ -1,0 +1,54 @@
+name: pedidos
+
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${PEDIDOS_DB_NAME:-pedidos}
+      MARIADB_USER: ${PEDIDOS_DB_USER:-pedidos}
+      MARIADB_PASSWORD: ${PEDIDOS_DB_PASSWORD:?Definí PEDIDOS_DB_PASSWORD.}
+      MARIADB_ROOT_PASSWORD: ${PEDIDOS_DB_ROOT_PASSWORD:?Definí PEDIDOS_DB_ROOT_PASSWORD.}
+      TZ: America/Argentina/Buenos_Aires
+    volumes:
+      - datos_mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    networks:
+      - interna
+
+  web:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Definí DJANGO_SECRET_KEY.}
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      PEDIDOS_HTTPS: ${PEDIDOS_HTTPS:-0}
+      PEDIDOS_CSRF_TRUSTED_ORIGINS: ${PEDIDOS_CSRF_TRUSTED_ORIGINS:-}
+      PEDIDOS_DB_ENGINE: mysql
+      PEDIDOS_DB_NAME: ${PEDIDOS_DB_NAME:-pedidos}
+      PEDIDOS_DB_USER: ${PEDIDOS_DB_USER:-pedidos}
+      PEDIDOS_DB_PASSWORD: ${PEDIDOS_DB_PASSWORD:?Definí PEDIDOS_DB_PASSWORD.}
+      PEDIDOS_DB_HOST: db
+      PEDIDOS_DB_PORT: "3306"
+      TZ: America/Argentina/Buenos_Aires
+    ports:
+      - "${PEDIDOS_PUERTO:-8000}:8000"
+    networks:
+      - interna
+
+volumes:
+  datos_mariadb:
+
+networks:
+  interna:
+    driver: bridge
