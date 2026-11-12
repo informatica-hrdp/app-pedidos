@@ -10,14 +10,14 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 ## Estado
 Actualizado: 2026-11-12.
 - Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
-- Implementación: T1 a T34 cerradas; Etapa 1 (base separada con Compose) completa. La Etapa 1 (T30–T33) se commitea el 2026-11-12; T34 agrega solo el registro de la verificación.
+- Implementación: T1 a T34 cerradas; Etapa 1 (base separada con Compose) completa. La Etapa 1 (T30–T33) se commitea el 2026-11-12; T34 agrega solo el registro de la verificación. El SSO y Active Directory quedaron descartados el 2026-11-12.
 - Imagen Docker: `pedidos-web` construida el 2026-11-12 sin MariaDB ni `cron`; Compose levanta `db` (MariaDB 11.8) y `web`, aplica migraciones y responde `/login` en local. Reinicio en frío y reinicio de `web` verificados; el volumen `pedidos_datos_mariadb` conserva los datos.
 - Respaldo: `scripts/respaldo-host.sh` genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`, comprime, verifica y aplica retención de 7 días. Restauración probada en una base descartable con datos ficticios (T32 y T34).
 - Verificación integral T34: login real, búsqueda de insumos, alta de pedidos, PDF, Excel, duplicado 409, permisos por servicio, admin, auditoría, reinicio de `web`, `down`/`up` sin `-v` y restauración de 2 pedidos ficticios. Sin datos reales.
 - Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.4` para Compose (T33). Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
 - Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; quedan decisiones pendientes sobre TLS, intentos de ingreso, IP auditada, duración de sesión y copia de respaldos en `docs/despliegue-servidor-interno.md`.
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
-- Próximo paso: Etapa 2 (SSO compartido con Active Directory) o crear el tag `v1.4.0` de la Etapa 1.
+- Próximo paso: despliegue en el servidor interno con Dokploy. El SSO y la integración con Active Directory quedaron descartados el 2026-11-12; se mantiene el login local.
 
 ## Aprobaciones
 2026-11-03 · Etapa 1 (requisitos) · aprobada por el Solicitante del proyecto en conversación
@@ -28,6 +28,7 @@ Actualizado: 2026-11-12.
 2026-11-12 · Etapa 6 (listo) · aprobada por el Responsable técnico en conversación
 2026-11-12 · Cambio de arquitectura de 001-mvp (Etapa 1: base separada con Compose) · spec, decisiones técnicas, plan y tareas aprobados por el Responsable técnico en conversación
 2026-11-12 · Actualización de `docs/constitution.md` y `AGENTS.md` para Compose (servicios `web` y `db`, respaldo desde el host) · aprobada por el Responsable técnico en conversación
+2026-11-12 · Cancelación del SSO y de la integración con Active Directory (segunda etapa de arquitectura) · aprobada por el Responsable técnico en conversación
 
 ## Decisiones
 - El pedido pertenece al **servicio**, no a la persona; la gente rota de servicio y el historial se conserva.
@@ -51,7 +52,7 @@ Actualizado: 2026-11-12.
 - Alta de pedidos: buscador con debounce de 300 ms, modal de cantidad con Escape/Enter, tabla en escritorio y tarjetas en móvil; validaciones junto al campo y aviso de duplicado con confirmación.
 - Consulta y detalle: filtros con "Limpiar", tabla en escritorio y tarjetas en móvil/tablet, conteo de resultados, botones de exportación visibles y cantidades sin ceros. Aprobado 2026-11-06.
 - Contenedor y respaldo: MariaDB en el servicio `db` con imagen oficial y volumen; Gunicorn en el servicio `web`; respaldo diario desde el host a las 03:00 con retención de 7 días; solo se respalda la base. Aprobado 2026-11-06 (T22), actualizado 2026-11-12 (Etapa 1).
-- SSO compartido (Etapa 2): proveedor estándar con federación contra Active Directory; Pedidos mantiene roles y servicio en su base; sin MFA por ahora; solo entran personas autorizadas previamente en Pedidos. Aprobado 2026-11-12; proveedor y spec pendientes.
+- SSO y Active Directory (segunda etapa de arquitectura): descartados el 2026-11-12. Se mantiene la autenticación local de Django; Pedidos conserva roles y servicio en su base y solo entran personas autorizadas previamente. Sin MFA.
 - Logs y errores: salida a consola con filtro que quita la query string y las trazas; plantilla `500.html` genérica; auditoría de accesos e importaciones en base. Aprobado 2026-11-06 (T23).
 - Cierre de la spec: README operativo con arranque local, Docker, variables, respaldo y restauración; verificación final con `manage.py test`, `ruff check .`, `makemigrations --check` y `check --deploy` en perfil de producción. Aprobado 2026-11-06 (T24).
 - Limpieza final: se eliminó `legacy/` (aplicación Flask heredada); no se usa en Django ni se incluye en la imagen. Aprobado 2026-11-06.
@@ -77,7 +78,7 @@ Actualizado: 2026-11-12.
 En esas áreas rige solo la constitución.
 
 ## Cambios de requisitos
-2026-11-12 · 001-mvp · Q8 actualizada: la base MariaDB pasa a un contenedor separado del servicio web con Compose, volumen persistente y respaldo desde el host; el SSO compartido queda para la Etapa 2 (T30–T34).
+2026-11-12 · 001-mvp · Q8 actualizada: la base MariaDB pasa a un contenedor separado del servicio web con Compose, volumen persistente y respaldo desde el host (T30–T34). El 2026-11-12 se descartó el SSO/AD y se mantiene el login local de Django.
 2026-11-10 · 001-mvp · RF-45 reescrito y RF-46 agregado: al guardar, el PDF se abre en una ventana nueva y el formulario queda vacío con aviso; si falla o hay duplicado sin confirmar no se abre ventana y se conservan los datos (T29).
 2026-11-10 · 001-mvp · se agregó RF-45: al guardar un pedido se muestra su PDF FG-68 en el navegador para descargarlo o imprimirlo (T28).
 2026-11-06 · 001-mvp · ajustes de alta y PDF: textos del buscador, búsqueda por código, sin nombre de institución y leyenda de Compras debajo del logo (T26).

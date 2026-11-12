@@ -6,7 +6,7 @@ La aplicación se despliega con **Docker Compose** y dos servicios: `web` (Djang
 
 El agente no ejecuta el despliegue, no hace push y no toca el servidor. Los pasos marcados **[humano]** los ejecuta una persona.
 
-Esta etapa **no incluye SSO**: el ingreso sigue siendo autenticación de Django con los grupos actuales.
+El ingreso es local de Django con los grupos actuales: no se usa SSO ni integración con Active Directory.
 
 ## 0. Antes de empezar
 

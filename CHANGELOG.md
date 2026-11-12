@@ -1,12 +1,16 @@
 # Changelog
 
+## No publicado
+
+- Se descartó el SSO y la integración con Active Directory; se mantiene la autenticación local de Django con los roles actuales.
+
 ## 1.4 (2026-11-12)
 
 - La base MariaDB pasa a un servicio `db` separado del servicio `web` con Docker Compose; el `Dockerfile` ya no incluye MariaDB ni `cron`.
 - El arranque de `web` espera a que `db` esté saludable, aplica migraciones y ejecuta Gunicorn como el usuario `pedidos`.
 - Respaldo diario desde el host con `scripts/respaldo-host.sh`, compresión, verificación, retención de 7 días y restauración probada en una base descartable.
 - Documentación actualizada para Compose: README, puesta en marcha, despliegue en servidor interno, respaldo/restauración y variables de entorno.
-- Sin cambios funcionales en login, roles, pedidos, catálogo ni exportaciones. El SSO compartido queda para la Etapa 2.
+- Sin cambios funcionales en login, roles, pedidos, catálogo ni exportaciones.
 
 ## 1.3 (2026-11-10)
 

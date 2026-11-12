@@ -54,6 +54,7 @@ Reglas de identidad:
 - Aplicación nativa para celular (se usa el navegador).
 - Manejo de stock y de órdenes de compra. El sistema no registra ni calcula precios ni datos de proveedores: el Excel de cotización los incluye vacíos para que Compras los complete fuera del sistema.
 - Registro de qué persona cargó cada pedido.
+- Inicio de sesión único (SSO) o integración con Active Directory.
 
 ## 5. Requisitos funcionales (RF)
 
@@ -198,4 +199,4 @@ Reglas de identidad:
 | Q5 | **Resuelta 2026-11-03, actualizada 2026-11-06:** cada usuario tiene un servicio asignado en su registro y el sistema lo toma de ahí; un usuario pertenece a un solo servicio. Los cambios de servicio los realiza el rol Administrador desde el panel de administración. | Responsable técnico | - |
 | Q6 | **Resuelta 2026-11-03:** si "Solicita" está vacío, el campo sale en blanco en el Excel y en el PDF; si tiene valor, se muestra. | Solicitante | — |
 | Q7 | **Resuelta 2026-11-03:** el sistema debe estar disponible las 24 horas, todos los días. | Solicitante | — |
-| Q8 | **Restricción declarada (2026-11-03), actualizada 2026-11-12:** el sistema se ejecuta con Docker en un servidor interno. La base MariaDB va en un contenedor separado del servicio web, con volumen persistente y respaldo diario con retención de 7 días. El servicio de identidad compartido se define en la Etapa 2. | Responsable técnico | — |
+| Q8 | **Restricción declarada (2026-11-03), actualizada 2026-11-12:** el sistema se ejecuta con Docker en un servidor interno. La base MariaDB va en un contenedor separado del servicio web, con volumen persistente y respaldo diario con retención de 7 días. El ingreso se mantiene con usuario y clave definidos en el sistema; se descartó el SSO y la integración con Active Directory. | Responsable técnico | — |
