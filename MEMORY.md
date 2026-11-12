@@ -10,13 +10,14 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 ## Estado
 Actualizado: 2026-11-12.
 - Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
-- Implementación: T1 a T33 cerradas; T34 pendiente (verificación integral de la Etapa 1). La Etapa 1 (T30–T33) se commitea el 2026-11-12.
+- Implementación: T1 a T34 cerradas; Etapa 1 (base separada con Compose) completa. La Etapa 1 (T30–T33) se commitea el 2026-11-12; T34 agrega solo el registro de la verificación.
 - Imagen Docker: `pedidos-web` construida el 2026-11-12 sin MariaDB ni `cron`; Compose levanta `db` (MariaDB 11.8) y `web`, aplica migraciones y responde `/login` en local. Reinicio en frío y reinicio de `web` verificados; el volumen `pedidos_datos_mariadb` conserva los datos.
-- Respaldo: `scripts/respaldo-host.sh` genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`, comprime, verifica y aplica retención de 7 días. Restauración probada en una base descartable con un servicio ficticio el 2026-11-12 (T32).
+- Respaldo: `scripts/respaldo-host.sh` genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`, comprime, verifica y aplica retención de 7 días. Restauración probada en una base descartable con datos ficticios (T32 y T34).
+- Verificación integral T34: login real, búsqueda de insumos, alta de pedidos, PDF, Excel, duplicado 409, permisos por servicio, admin, auditoría, reinicio de `web`, `down`/`up` sin `-v` y restauración de 2 pedidos ficticios. Sin datos reales.
 - Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.4` para Compose (T33). Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
 - Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; quedan decisiones pendientes sobre TLS, intentos de ingreso, IP auditada, duración de sesión y copia de respaldos en `docs/despliegue-servidor-interno.md`.
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
-- Próximo paso: T34, verificación integral con Compose y cierre de la Etapa 1.
+- Próximo paso: Etapa 2 (SSO compartido con Active Directory) o crear el tag `v1.4.0` de la Etapa 1.
 
 ## Aprobaciones
 2026-11-03 · Etapa 1 (requisitos) · aprobada por el Solicitante del proyecto en conversación

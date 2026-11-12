@@ -180,7 +180,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Explicar `docker compose up -d --build`, variables, respaldo/restauración, actualización y despliegue en Dokploy.
   - Hecho cuando: los documentos usan Compose, no queda ningún comando de `docker run` con MariaDB embebida y `check --deploy` sigue limpio con el perfil de producción.
 
-- [ ] **T34. Verificación integral con Compose.** RNF-04, RNF-10
+- [x] **T34. Verificación integral con Compose.** RNF-04, RNF-10
   - Probar login, alta de pedido, PDF, Excel, permisos, reinicio de `web`, `docker compose down` sin `-v` y restauración del respaldo.
   - Hecho cuando: la suite y el lint pasan, el volumen conserva los datos y el checklist se ejecuta solo con datos ficticios.
 
