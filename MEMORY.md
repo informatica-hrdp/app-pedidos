@@ -15,7 +15,7 @@ Actualizado: 2026-11-12.
 - Respaldo: `scripts/respaldo-host.sh` genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`, comprime, verifica y aplica retención de 7 días. Restauración probada en una base descartable con datos ficticios (T32 y T34).
 - Verificación integral T34: login real, búsqueda de insumos, alta de pedidos, PDF, Excel, duplicado 409, permisos por servicio, admin, auditoría, reinicio de `web`, `down`/`up` sin `-v` y restauración de 2 pedidos ficticios. Sin datos reales.
 - Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.4` para Compose (T33). Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
-- Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; quedan decisiones pendientes sobre TLS, intentos de ingreso, IP auditada, duración de sesión y copia de respaldos en `docs/despliegue-servidor-interno.md`.
+- Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; TLS decidido sin habilitar (HTTP solo en red interna/VPN, riesgo aceptado); quedan decisiones pendientes sobre intentos de ingreso, IP auditada, duración de sesión y copia de respaldos en `docs/despliegue-servidor-interno.md`.
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
 - Próximo paso: despliegue en el servidor interno con Dokploy. El SSO y la integración con Active Directory quedaron descartados el 2026-11-12; se mantiene el login local.
 
@@ -29,6 +29,7 @@ Actualizado: 2026-11-12.
 2026-11-12 · Cambio de arquitectura de 001-mvp (Etapa 1: base separada con Compose) · spec, decisiones técnicas, plan y tareas aprobados por el Responsable técnico en conversación
 2026-11-12 · Actualización de `docs/constitution.md` y `AGENTS.md` para Compose (servicios `web` y `db`, respaldo desde el host) · aprobada por el Responsable técnico en conversación
 2026-11-12 · Cancelación del SSO y de la integración con Active Directory (segunda etapa de arquitectura) · aprobada por el Responsable técnico en conversación
+2026-11-12 · Despliegue sin TLS en red interna/VPN, sin exposición a Internet · aprobada por el Responsable técnico en conversación
 
 ## Decisiones
 - El pedido pertenece al **servicio**, no a la persona; la gente rota de servicio y el historial se conserva.
@@ -58,7 +59,7 @@ Actualizado: 2026-11-12.
 - Limpieza final: se eliminó `legacy/` (aplicación Flask heredada); no se usa en Django ni se incluye en la imagen. Aprobado 2026-11-06.
 - Alta de pedidos: al guardar se muestra el PDF FG-68 del pedido en el navegador para descargarlo o imprimirlo; el PDF se sirve `inline` y un reenvío con el mismo token muestra el mismo PDF. Aprobado 2026-11-10 (T28).
 - Alta de pedidos: al guardar, el PDF FG-68 se abre en una ventana nueva y la pestaña de carga queda vacía con el aviso "Pedido guardado", lista para otro pedido; si hay validación, error o duplicado sin confirmar, no se abre la ventana y se conservan los datos. Aprobado 2026-11-10 (T29).
-- Despliegue definido el 2026-11-12: servidor interno accesible por red/VPN, Dokploy ya instalado y repositorio Git privado; sin TLS en la red interna salvo que se habilite. Paso a paso en `docs/despliegue-servidor-interno.md`.
+- Despliegue definido el 2026-11-12: servidor interno accesible por red/VPN, Dokploy ya instalado y repositorio Git privado; sin TLS por decisión del Responsable técnico (HTTP solo en red interna/VPN, sin exposición a Internet; riesgo aceptado). Paso a paso en `docs/despliegue-servidor-interno.md`.
 
 ## Skills instaladas
 - sdd · arnés inicial · 2026-10-09 · Responsable técnico

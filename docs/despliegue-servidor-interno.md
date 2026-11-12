@@ -35,6 +35,8 @@ python manage.py check --deploy
 
 Resultado esperado: tests en verde, sin cambios de migraciones y `check --deploy` sin advertencias.
 
+Este check usa el perfil con TLS. El despliegue interno definido el 2026-11-12 usa `PEDIDOS_HTTPS=0` y, por lo tanto, `check --deploy` informa las advertencias W004, W008, W012 y W016; son consecuencia aceptada de no cifrar el transporte.
+
 Crear el tag de la versión:
 
 ```sh
@@ -92,7 +94,7 @@ Si el clonado falla, no seguir: es el problema más frecuente (credencial, firew
 
 - Publicar **solo** en la red interna o VPN. No exponer el puerto a Internet.
 - Si Dokploy exige un dominio, usar un nombre interno (`pedidos.interno`) resuelto por DNS interno.
-- Sin TLS, las credenciales viajan en claro dentro de la red. Si la red no es de confianza, habilitar TLS en Dokploy y usar `PEDIDOS_HTTPS=1`.
+- Decisión del 2026-11-12: se despliega **sin TLS**, solo en red interna/VPN y sin exposición a Internet. Las credenciales y las cookies viajan sin cifrar; el riesgo queda aceptado y registrado en la sección 12. Si cambia la exposición, habilitar TLS en Dokploy y usar `PEDIDOS_HTTPS=1`.
 
 ## 4. Variables de entorno **[humano]**
 
@@ -240,7 +242,7 @@ Controles verificados:
 
 Decisiones pendientes antes de producción:
 
-- [ ] **TLS**: habilitarlo en Dokploy con `PEDIDOS_HTTPS=1` y `PEDIDOS_CSRF_TRUSTED_ORIGINS` (recomendado), o aceptar HTTP interno restringido a VPN y segmento de red, con aprobación registrada.
+- [x] **TLS:** no se habilita. Decisión del 2026-11-12: HTTP solo en red interna/VPN, sin exposición a Internet. El perfil `PEDIDOS_HTTPS=1` queda documentado por si cambia la exposición.
 - [ ] **Intentos de ingreso**: limitar en el proxy de Dokploy o con fail2ban (recomendado), o aceptar el riesgo de fuerza bruta.
 - [ ] **IP auditada**: definir si se confía en `X-Forwarded-For` del proxy o se documenta que se registra la IP del proxy.
 - [ ] **Duración de sesión**: definir una duración menor a la predeterminada (dos semanas), por ejemplo 8 a 12 horas.
@@ -250,7 +252,7 @@ Riesgos aceptados:
 
 | Riesgo | Decisión | Fecha | Responsable |
 |--------|----------|-------|-------------|
-| HTTP sin TLS en red interna | Pendiente | | |
+| HTTP sin TLS en red interna | Aceptado: red interna/VPN, sin exposición a Internet; `PEDIDOS_HTTPS=0` | 2026-11-12 | Responsable técnico |
 | Sin límite de intentos de ingreso | Pendiente | | |
 | IP de auditoría detrás del proxy | Pendiente | | |
 

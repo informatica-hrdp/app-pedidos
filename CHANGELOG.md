@@ -3,6 +3,7 @@
 ## No publicado
 
 - Se descartó el SSO y la integración con Active Directory; se mantiene la autenticación local de Django con los roles actuales.
+- El despliegue interno se definió sin TLS, solo en red interna/VPN y sin exposición a Internet; el riesgo de transporte sin cifrar queda documentado y aceptado.
 
 ## 1.4 (2026-11-12)
 

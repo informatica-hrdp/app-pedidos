@@ -8,7 +8,7 @@ Para el caso concreto de un servidor interno con repositorio Git privado, ver [`
 
 - Dokploy con soporte para desplegar **Docker Compose**.
 - Repositorio Git privado accesible desde el servidor.
-- Definir el nombre interno del servicio y si tendrá TLS.
+- Definir el nombre interno del servicio. El despliegue definido el 2026-11-12 no usa TLS: solo red interna/VPN, sin exposición a Internet.
 - Confirmar el volumen persistente de MariaDB y la carpeta del host para respaldos.
 - No usar el `.env` heredado de la aplicación anterior ni copiar secretos al repositorio.
 
