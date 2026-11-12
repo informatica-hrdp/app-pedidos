@@ -2,6 +2,8 @@
 
 Guía operativa para el Responsable técnico. El agente no ejecuta el despliegue ni toca producción.
 
+Para el caso concreto de un servidor interno con repositorio Git privado, ver [`despliegue-servidor-interno.md`](despliegue-servidor-interno.md).
+
 ## 1. Prerrequisitos
 
 - Confirmar cómo va a obtener Dokploy la imagen:

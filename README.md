@@ -113,7 +113,7 @@ Reemplazar los valores de ejemplo. Con TLS, usar `PEDIDOS_HTTPS=1` y definir `PE
 - `docker logs -f pedidos` muestra el registro de la aplicación.
 - El contenedor tiene un healthcheck contra `/login`.
 
-En Dokploy, crear un servicio con este `Dockerfile`, montar ambos volúmenes y definir las variables y secretos. No exponer el servicio fuera de la red interna. El checklist completo está en [`docs/puesta-en-marcha.md`](docs/puesta-en-marcha.md).
+En Dokploy, crear un servicio con este `Dockerfile`, montar ambos volúmenes y definir las variables y secretos. No exponer el servicio fuera de la red interna. El checklist completo está en [`docs/puesta-en-marcha.md`](docs/puesta-en-marcha.md) y el paso a paso para un servidor interno en [`docs/despliegue-servidor-interno.md`](docs/despliegue-servidor-interno.md).
 
 ### Primer administrador en el contenedor
 

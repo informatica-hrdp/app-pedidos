@@ -10,7 +10,8 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 ## Estado
 Actualizado: 2026-11-12.
 - Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
-- Implementación: T1 a T29 cerradas; último commit `d0b92a4` (2026-11-10), árbol de trabajo limpio.
+- Implementación: T1 a T29 cerradas; último commit de implementación `d0b92a4` (2026-11-10).
+- Imagen Docker: construida y verificada en local el 2026-11-12 (migraciones, `/login`, estáticos y respaldo manual).
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
 - Próximo paso: iniciar una spec nueva con `/sdd-new` o un cambio con `/sdd-change`.
 
@@ -49,6 +50,7 @@ Actualizado: 2026-11-12.
 - Limpieza final: se eliminó `legacy/` (aplicación Flask heredada); no se usa en Django ni se incluye en la imagen. Aprobado 2026-11-06.
 - Alta de pedidos: al guardar se muestra el PDF FG-68 del pedido en el navegador para descargarlo o imprimirlo; el PDF se sirve `inline` y un reenvío con el mismo token muestra el mismo PDF. Aprobado 2026-11-10 (T28).
 - Alta de pedidos: al guardar, el PDF FG-68 se abre en una ventana nueva y la pestaña de carga queda vacía con el aviso "Pedido guardado", lista para otro pedido; si hay validación, error o duplicado sin confirmar, no se abre la ventana y se conservan los datos. Aprobado 2026-11-10 (T29).
+- Despliegue definido el 2026-11-12: servidor interno accesible por red/VPN, Dokploy ya instalado y repositorio Git privado; sin TLS en la red interna salvo que se habilite. Paso a paso en `docs/despliegue-servidor-interno.md`.
 
 ## Skills instaladas
 - sdd · arnés inicial · 2026-10-09 · Responsable técnico

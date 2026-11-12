@@ -5,6 +5,7 @@
 - Al guardar un pedido, su PDF FG-68 se abre en una ventana nueva para descargarlo o imprimirlo; la pestaña de carga queda vacía con el aviso "Pedido guardado", lista para cargar otro pedido.
 - Si el pedido no se guarda por validación, error o duplicado sin confirmar, no se abre la ventana nueva y los datos cargados se conservan.
 - Checklist de puesta en marcha con variables, volúmenes, primer administrador, datos iniciales, verificación funcional, respaldo/restauración y rollback.
+- Guía de despliegue en servidor interno con Dokploy y repositorio Git privado.
 
 ## 1.2 (2026-11-06)
 
