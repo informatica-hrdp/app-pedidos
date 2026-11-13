@@ -174,6 +174,7 @@ Usar una clave de prueba, no la de producción. El perfil de producción exige `
 - Lo programa el **cron del host**, no el contenedor: `bash scripts/respaldo-host.sh`.
 - Genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`.
 - Conserva el respaldo del día y los 6 anteriores (retención de 7 días).
+- La copia fuera del servidor la administra Dokploy a partir de los archivos `.sql.gz` ya verificados; el respaldo local del host se mantiene.
 - Solo se respalda la base: la aplicación no guarda archivos subidos; el Excel del SIDICO se procesa en memoria.
 - El volcado se comprime y verifica antes de reemplazar al archivo definitivo. Si la base no responde, no se guarda un respaldo incompleto.
 

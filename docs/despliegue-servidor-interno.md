@@ -174,7 +174,7 @@ Completar el checklist de [`puesta-en-marcha.md`](puesta-en-marcha.md), sección
 
 ## 8. Respaldo y restauración
 
-El respaldo corre en el **host** a las 03:00 y conserva 7 días. No depende del `cron` del contenedor.
+El respaldo local corre en el **host** a las 03:00 y conserva 7 días. No depende del `cron` del contenedor. La **copia fuera del servidor la administra Dokploy** a partir de los archivos `.sql.gz` ya verificados; el host sigue siendo el origen del respaldo local.
 
 ```sh
 bash scripts/respaldo-host.sh
@@ -190,10 +190,12 @@ Programar el cron del host:
 
 Si `docker compose` no lee el `.env` del proyecto, definir `PEDIDOS_COMPOSE_ENV_FILE` con la ruta del archivo de entorno.
 
+La copia externa de Dokploy debe tomar los `.sql.gz` locales ya verificados, no el volumen de MariaDB en caliente. Definir en Dokploy la frecuencia, la retención y el acceso a la carpeta `respaldos/` o al almacenamiento intermedio que se configure.
+
 - [ ] Respaldo manual válido.
 - [ ] Tarea de cron del host programada y respaldo del día siguiente presente.
-- [ ] Copia de resguardo fuera del servidor (los respaldos quedan en el mismo servidor).
-- [ ] Restauración probada en un entorno controlado, nunca sobre producción.
+- [ ] Copia externa configurada en Dokploy desde los `.sql.gz` verificados, con retención definida.
+- [ ] Restauración probada desde la copia externa en un entorno controlado, nunca sobre producción.
 
 El procedimiento de restauración está en [`respaldo-restauracion.md`](respaldo-restauracion.md).
 
@@ -251,7 +253,7 @@ Estado de las decisiones de seguridad antes de producción:
 - [x] **Intentos de ingreso:** 10 fallos por IP en 15 minutos bloquean esa IP 15 minutos; implementado en Pedidos sobre la auditoría (T37).
 - [x] **IP auditada:** se registra la IP de origen desde el proxy interno con `PEDIDOS_CONFIAR_PROXY=1`; no se confía en el encabezado si el proxy no está declarado (T35).
 - [x] **Duración de sesión:** 8 horas absolutas desde el inicio, con cierre aunque la cookie siga vigente (T36).
-- [ ] **Respaldos**: definir copia fuera del servidor y quién verifica el respaldo diario.
+- [x] **Respaldos:** el host genera, comprime y verifica el respaldo local diario con retención de 7 días; Dokploy administra la copia fuera del servidor a partir de esos `.sql.gz`. Queda por configurar y verificar la copia externa en Dokploy.
 
 Riesgos y mitigaciones:
 
@@ -260,14 +262,15 @@ Riesgos y mitigaciones:
 | HTTP sin TLS en red interna | Aceptado: red interna/VPN, sin exposición a Internet; `PEDIDOS_HTTPS=0` | 2026-11-12 | Responsable técnico |
 | Sin límite de intentos de ingreso | Mitigado: 10 fallos por IP en 15 minutos, bloqueo de 15 minutos | 2026-11-13 | Responsable técnico |
 | IP de auditoría detrás del proxy | Mitigado: IP de origen con `PEDIDOS_CONFIAR_PROXY=1` | 2026-11-13 | Responsable técnico |
+| Pérdida del servidor | Mitigado: copia externa administrada por Dokploy desde los respaldos locales verificados | 2026-11-13 | Responsable técnico |
 
 ## 13. Criterio de cierre
 
 - [ ] `db` y `web` saludables y acceso desde la red interna/VPN.
 - [ ] Verificación funcional completa.
 - [ ] Usuarios, servicios y catálogo real cargados.
-- [ ] Respaldo manual válido, tarea diaria en el host y copia fuera del servidor.
-- [ ] Restauración probada en un entorno controlado.
+- [ ] Respaldo manual válido, tarea diaria en el host y copia externa administrada por Dokploy.
+- [ ] Restauración probada desde la copia externa en un entorno controlado.
 - [ ] Aceptación del Solicitante.
 - [ ] Tag de la versión desplegada y rollback documentado.
 - [ ] Puesta en marcha registrada en `MEMORY.md`.

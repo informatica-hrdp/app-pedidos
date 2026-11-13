@@ -11,6 +11,7 @@
 - El volcado se escribe primero en un archivo temporal, se comprime y recién entonces reemplaza al definitivo. Si falla la base o el volcado, no se guarda un archivo incompleto.
 - Solo se respalda la base de datos. La aplicación no guarda archivos subidos: el Excel del SIDICO se procesa en memoria.
 - Los respaldos contienen datos institucionales y de usuarios. La carpeta se crea con permisos `700` y los archivos con `600`; no se copian a ubicaciones públicas ni se incluyen en la imagen Docker.
+- La copia fuera del servidor la administra **Dokploy** a partir de los `.sql.gz` ya verificados. No se copia el volumen de MariaDB en caliente.
 
 Ejemplo de cron en el servidor:
 
@@ -30,6 +31,14 @@ Ejecutar un respaldo fuera del horario habitual:
 ```sh
 bash scripts/respaldo-host.sh
 ```
+
+## Copia externa
+
+- El host sigue generando y verificando el respaldo local; Dokploy no reemplaza ese paso.
+- Dokploy administra la copia fuera del servidor de los `.sql.gz` ya verificados, con acceso a `respaldos/` o al almacenamiento intermedio que se configure.
+- Definir frecuencia y retención de la copia externa antes de considerarla operativa.
+- Probar una restauración desde la copia externa, no solo desde el archivo local.
+- No copiar el volumen de MariaDB en caliente: la fuente debe ser el volcado verificado.
 
 ## Restauración
 
@@ -102,4 +111,4 @@ bash scripts/respaldo-host.sh
 - Se restauró en la base descartable `pedidos_restauracion_t32` y se comprobó que el servicio ficticio volvió a estar disponible (16 tablas restauradas).
 - Se comprobó que un archivo con fecha de 8 días se elimina y los respaldos del día se conservan.
 - Se borraron la base descartable y el servicio ficticio al terminar. No se usaron datos reales.
-- La copia fuera del servidor sigue pendiente y está anotada en la revisión de seguridad.
+- La copia externa la administra Dokploy; falta configurarla y verificarla en el servidor antes del cierre del despliegue.

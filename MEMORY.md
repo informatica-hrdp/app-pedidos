@@ -12,12 +12,12 @@ Actualizado: 2026-11-13.
 - Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
 - Implementación: T1 a T38 cerradas; Etapa 1 (base separada con Compose) completa; T35 agrega la IP de origen detrás del proxy interno, T36 la sesión absoluta de 8 horas, T37 el bloqueo de 10 fallos por IP y T38 la documentación y verificación. La Etapa 1 (T30–T33) se commitea el 2026-11-12; T34 agrega solo el registro de la verificación. El SSO y Active Directory quedaron descartados el 2026-11-12.
 - Imagen Docker: `pedidos-web` construida el 2026-11-12 sin MariaDB ni `cron`; Compose levanta `db` (MariaDB 11.8) y `web`, aplica migraciones y responde `/login` en local. Reinicio en frío y reinicio de `web` verificados; el volumen `pedidos_datos_mariadb` conserva los datos.
-- Respaldo: `scripts/respaldo-host.sh` genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`, comprime, verifica y aplica retención de 7 días. Restauración probada en una base descartable con datos ficticios (T32 y T34).
+- Respaldo: `scripts/respaldo-host.sh` genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`, comprime, verifica y aplica retención de 7 días. Dokploy administra la copia externa de esos archivos verificados. Restauración probada en una base descartable con datos ficticios (T32 y T34); falta probar la restauración desde la copia externa en el servidor.
 - Verificación integral T34: login real, búsqueda de insumos, alta de pedidos, PDF, Excel, duplicado 409, permisos por servicio, admin, auditoría, reinicio de `web`, `down`/`up` sin `-v` y restauración de 2 pedidos ficticios. Sin datos reales.
-- Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.5` para el endurecimiento del acceso (T38). Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
-- Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; TLS decidido sin habilitar (HTTP solo en red interna/VPN, riesgo aceptado); sesión de 8 horas, IP de origen detrás del proxy interno y bloqueo de 10 fallos por IP implementados y documentados (RNF-13 a RNF-15); queda pendiente la copia de respaldos fuera del servidor en `docs/despliegue-servidor-interno.md`.
+- Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.5` para el endurecimiento del acceso (T38) y la copia externa de respaldos. Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
+- Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; TLS decidido sin habilitar (HTTP solo en red interna/VPN, riesgo aceptado); sesión de 8 horas, IP de origen detrás del proxy interno y bloqueo de 10 fallos por IP implementados y documentados (RNF-13 a RNF-15). La copia externa de respaldos la administra Dokploy y debe configurarse y verificarse en el servidor.
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
-- Próximo paso: despliegue en el servidor interno con Dokploy. Queda pendiente definir si la copia de respaldos fuera del servidor la administra Dokploy o el host. El SSO y la integración con Active Directory quedaron descartados el 2026-11-12; se mantiene el login local.
+- Próximo paso: despliegue en el servidor interno con Dokploy. La copia externa de respaldos la administra Dokploy; falta configurarla y probar la restauración desde esa copia. El SSO y la integración con Active Directory quedaron descartados el 2026-11-12; se mantiene el login local.
 
 ## Aprobaciones
 2026-11-03 · Etapa 1 (requisitos) · aprobada por el Solicitante del proyecto en conversación
@@ -31,6 +31,7 @@ Actualizado: 2026-11-13.
 2026-11-12 · Cancelación del SSO y de la integración con Active Directory (segunda etapa de arquitectura) · aprobada por el Responsable técnico en conversación
 2026-11-12 · Despliegue sin TLS en red interna/VPN, sin exposición a Internet · aprobada por el Responsable técnico en conversación
 2026-11-13 · Endurecimiento del acceso (RNF-13 a RNF-15): sesión de 8 h, IP de origen detrás del proxy interno y bloqueo de 10 fallos por IP · spec, plan y tareas aprobados por el Responsable técnico en conversación
+2026-11-13 · Respaldo: el host mantiene el respaldo local diario y Dokploy administra la copia externa de los `.sql.gz` verificados · aprobada por el Responsable técnico en conversación
 
 ## Decisiones
 - El pedido pertenece al **servicio**, no a la persona; la gente rota de servicio y el historial se conserva.
@@ -53,7 +54,7 @@ Actualizado: 2026-11-13.
 - Interfaz: Tailwind CSS 3.4.19 compilado con npm y versionado en `static/css/app.css`; sin CDN. Node solo se usa en desarrollo. Aprobado 2026-11-05.
 - Alta de pedidos: buscador con debounce de 300 ms, modal de cantidad con Escape/Enter, tabla en escritorio y tarjetas en móvil; validaciones junto al campo y aviso de duplicado con confirmación.
 - Consulta y detalle: filtros con "Limpiar", tabla en escritorio y tarjetas en móvil/tablet, conteo de resultados, botones de exportación visibles y cantidades sin ceros. Aprobado 2026-11-06.
-- Contenedor y respaldo: MariaDB en el servicio `db` con imagen oficial y volumen; Gunicorn en el servicio `web`; respaldo diario desde el host a las 03:00 con retención de 7 días; solo se respalda la base. Aprobado 2026-11-06 (T22), actualizado 2026-11-12 (Etapa 1).
+- Contenedor y respaldo: MariaDB en el servicio `db` con imagen oficial y volumen; Gunicorn en el servicio `web`; respaldo diario desde el host a las 03:00 con retención de 7 días; solo se respalda la base. Dokploy administra la copia externa de los `.sql.gz` verificados, no el volumen en caliente. Aprobado 2026-11-06 (T22), actualizado 2026-11-12 (Etapa 1) y 2026-11-13 (copia externa).
 - SSO y Active Directory (segunda etapa de arquitectura): descartados el 2026-11-12. Se mantiene la autenticación local de Django; Pedidos conserva roles y servicio en su base y solo entran personas autorizadas previamente. Sin MFA.
 - Logs y errores: salida a consola con filtro que quita la query string y las trazas; plantilla `500.html` genérica; auditoría de accesos e importaciones en base. Aprobado 2026-11-06 (T23).
 - Cierre de la spec: README operativo con arranque local, Docker, variables, respaldo y restauración; verificación final con `manage.py test`, `ruff check .`, `makemigrations --check` y `check --deploy` en perfil de producción. Aprobado 2026-11-06 (T24).

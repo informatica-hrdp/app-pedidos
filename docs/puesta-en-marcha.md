@@ -111,7 +111,7 @@ Después, desde `/admin/`:
 
 ## 8. Respaldo y restauración
 
-El respaldo diario corre en el **host** a las 03:00, no dentro del contenedor:
+El respaldo local corre en el **host** a las 03:00, no dentro del contenedor. La copia fuera del servidor la administra Dokploy a partir de los `.sql.gz` verificados:
 
 ```sh
 bash scripts/respaldo-host.sh
@@ -129,8 +129,8 @@ Si `docker compose` no lee el `.env` del proyecto, definir `PEDIDOS_COMPOSE_ENV_
 
 - [ ] Respaldo manual válido.
 - [ ] Tarea de cron del host programada y respaldo del día siguiente presente.
-- [ ] Copia de resguardo fuera del servidor.
-- [ ] Restauración probada en un entorno controlado, nunca sobre producción.
+- [ ] Copia externa configurada en Dokploy desde los `.sql.gz` verificados.
+- [ ] Restauración probada desde la copia externa en un entorno controlado, nunca sobre producción.
 
 La restauración se prueba en una ventana controlada y con aprobación humana. No restaurar sobre producción sin respaldo previo y sin avisar a las personas usuarias. El detalle está en [`respaldo-restauracion.md`](respaldo-restauracion.md).
 
@@ -138,8 +138,8 @@ La restauración se prueba en una ventana controlada y con aprobación humana. N
 
 - [ ] `db` y `web` saludables.
 - [ ] Prueba funcional completa.
-- [ ] Respaldo manual válido y tarea diaria verificada en el host.
-- [ ] Restauración probada en un entorno controlado.
+- [ ] Respaldo manual válido, tarea diaria en el host y copia externa administrada por Dokploy.
+- [ ] Restauración probada desde la copia externa en un entorno controlado.
 - [ ] Datos iniciales cargados.
 - [ ] Aceptación del Solicitante.
 - [ ] Versión etiquetada, por ejemplo `v1.5.0`.
