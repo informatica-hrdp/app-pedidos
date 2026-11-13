@@ -1,7 +1,7 @@
 # Decisiones técnicas — Etapa 3
 
 Fecha de inicio: 2026-11-03
-Estado: cerrado para la spec 001-mvp (2026-11-06)
+Estado: cerrado para la spec 001-mvp (2026-11-06); actualizado el 2026-11-13 por el endurecimiento del acceso.
 Regla: cada decisión se registra con su justificación y la alternativa descartada. Nada se decide sin confirmación del Responsable técnico.
 
 ## Contexto
@@ -43,6 +43,9 @@ Existe una aplicación en funcionamiento con estas características observadas e
 | Despliegue | Docker Compose con dos servicios: `web` (Django + Gunicorn) y `db` (imagen oficial de MariaDB con volumen persistente); se desarrolla en la máquina del Responsable técnico y se despliega en un servidor interno con Dokploy | Actualización 2026-11-12: separa la base para aislar recursos, actualizar la aplicación sin tocar los datos y respaldar desde el host | Contenedor único con MariaDB embebida (aprobado 2026-11-03, descartado por acoplamiento y respaldo dentro del contenedor) | Aprobado 2026-11-12 |
 | Respaldo | Volcado diario desde el host con `mariadb-dump` contra el servicio `db`, a una carpeta del servidor, retención de 7 días | Pedido del Solicitante; el respaldo no depende de que el contenedor web esté sano y usa la imagen oficial de la base | Respaldo con `cron` dentro del contenedor (descartado: mezcla credenciales y operación con la aplicación) o respaldo semanal | Aprobado 2026-11-12 |
 | Autenticación y roles | Autenticación local de Django y grupos Administrador, Compras y Servicio; altas y cambios por el panel de administración | Aprovecha lo que trae el stack, evita SQL manual y deja registro de cambios; el Solicitante descartó el SSO y la integración con Active Directory el 2026-11-12 | Carga directa por SQL, sin panel; SSO con proveedor externo (descartado por decisión del Solicitante) | Aprobado 2026-11-03, actualizado 2026-11-12 |
+| Duración de sesión | 8 horas absolutas desde el inicio, con middleware que cierra aunque la cookie siga vigente | Evita sesiones abiertas todo el día en equipos compartidos | Solo `SESSION_COOKIE_AGE` (la cookie puede renovarse al guardar la sesión) | Aprobado 2026-11-13 (T36) |
+| IP auditada | IP de origen desde `X-Forwarded-For` solo cuando `PEDIDOS_CONFIAR_PROXY=1`; si no, `REMOTE_ADDR` | Permite auditar a la persona detrás del proxy interno de Dokploy sin confiar en cabeceras de clientes directos | Confiar siempre en el encabezado (permite falsificar la IP) | Aprobado 2026-11-13 (T35) |
+| Límite de intentos | 10 fallos por IP en 15 minutos, bloqueo de 15 minutos en `IngresarView`; un ingreso exitoso reinicia el conteo | El proxy no distingue fallos de ingresos exitosos; la auditoría sí, y no agrega dependencias | Rate limit por solicitudes en el proxy (cuenta ingresos exitosos y no distingue fallos) | Aprobado 2026-11-13 (T37) |
 | Pruebas | `python manage.py test` | Es el runner incluido en Django; no agrega dependencias | pytest-django (dependencia adicional) | Aprobado 2026-11-03 |
 | Lint | Ruff | Una sola herramienta rápida y con configuración mínima | flake8 o ningún linter | Aprobado 2026-11-03 |
 | Zona horaria y formatos | America/Argentina/Buenos_Aires; fechas dd/mm/aaaa; horas de 24 h | Coincide con la spec (RNF-11) y con el uso real | UTC en pantalla | Aprobado 2026-11-03 |
@@ -64,3 +67,4 @@ Existe una aplicación en funcionamiento con estas características observadas e
 2. **Carga inicial del catálogo:** se hace importando el Excel del SIDICO, como en la operación normal.
 3. **Contenido del respaldo:** resuelto en T22: solo la base de datos, porque la aplicación no persiste archivos subidos.
 4. **SSO compartido:** resuelto el 2026-11-12. El Solicitante decidió no usar un proveedor de identidad ni integrarse con Active Directory; se mantiene la autenticación local de Django con los roles y el servicio en la base de Pedidos.
+5. **Copia de respaldos fuera del servidor:** pendiente de definir si la administra Dokploy o el host. El respaldo diario local y su retención de 7 días ya están resueltos; no se considera cerrado el criterio de cierre hasta definir la copia externa y quién la verifica.

@@ -202,7 +202,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar: 9 fallos no bloquean, el intento 11 se rechaza, a los 15 minutos se permite, un ingreso exitoso reinicia el conteo y el intento rechazado no extiende el bloqueo.
   - Hecho cuando: los tests pasan y un intento bloqueado no crea un `RegistroAcceso` nuevo.
 
-- [ ] **T38. Documentación y verificación del endurecimiento.** RNF-13, RNF-14, RNF-15
+- [x] **T38. Documentación y verificación del endurecimiento.** RNF-13, RNF-14, RNF-15
   - Actualizar `.env.example`, `docker-compose.yml`, README y `docs/despliegue-servidor-interno.md` con `PEDIDOS_CONFIAR_PROXY`, la sesión de 8 horas y el bloqueo de 10 fallos.
   - Ejecutar `python manage.py test`, `ruff check .`, `makemigrations --check` y `check --deploy` con el perfil de producción.
   - Hecho cuando: la suite y el lint pasan, no hay migraciones pendientes y la documentación coincide con el comportamiento.

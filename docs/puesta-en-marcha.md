@@ -22,6 +22,7 @@ Para el caso concreto de un servidor interno con repositorio Git privado, ver [`
 | `DJANGO_ALLOWED_HOSTS` | Sí | Host interno y `localhost,127.0.0.1` para el healthcheck |
 | `PEDIDOS_HTTPS` | No | `1` si Dokploy publica con TLS; `0` en red interna sin TLS |
 | `PEDIDOS_CSRF_TRUSTED_ORIGINS` | No | Origen `https://...` si hay proxy o TLS |
+| `PEDIDOS_CONFIAR_PROXY` | No | `1` detrás del proxy inverso interno de Dokploy; `0` si `web` se publica directo |
 | `PEDIDOS_DB_ENGINE` | No | `mysql` (el servicio `web` ya lo define) |
 | `PEDIDOS_DB_NAME` | No | `pedidos` |
 | `PEDIDOS_DB_USER` | No | `pedidos` |
@@ -104,6 +105,9 @@ Después, desde `/admin/`:
 - [ ] Un usuario de Servicio no puede importar catálogo ni ver pedidos de otro servicio.
 - [ ] Un administrador cambia el servicio de un usuario desde `/admin/`.
 - [ ] Reiniciar `web` no pierde datos y el volumen de `db` sigue montado.
+- [ ] La auditoría registra la IP de origen del cliente.
+- [ ] Diez fallos de ingreso desde una IP bloquean los intentos siguientes durante 15 minutos.
+- [ ] Una sesión de prueba se cierra a las 8 horas de su inicio.
 
 ## 8. Respaldo y restauración
 
@@ -138,7 +142,7 @@ La restauración se prueba en una ventana controlada y con aprobación humana. N
 - [ ] Restauración probada en un entorno controlado.
 - [ ] Datos iniciales cargados.
 - [ ] Aceptación del Solicitante.
-- [ ] Versión etiquetada, por ejemplo `v1.4.0`.
+- [ ] Versión etiquetada, por ejemplo `v1.5.0`.
 
 ## 10. Rollback
 

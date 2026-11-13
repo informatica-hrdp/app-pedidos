@@ -2,7 +2,7 @@
 
 Aplicación web para que los servicios de la institución carguen pedidos de insumos y el área de Compras los reciba, consulte y exporte. Reemplaza la aplicación heredada en Visual FoxPro 6.
 
-- Versión: `1.4` (spec `001-mvp`).
+- Versión: `1.5` (spec `001-mvp`).
 - Stack: Python 3.14, Django 6.1, MariaDB en producción con Docker Compose y SQLite en desarrollo.
 - Servicios: `web` (Django + Gunicorn) y `db` (MariaDB) separados; Dokploy para el despliegue.
 - Interfaz: Tailwind CSS compilado y versionado; producción no necesita Node.
@@ -78,6 +78,7 @@ En producción no se versiona un archivo `.env`: las variables se cargan en el e
 | `DJANGO_ALLOWED_HOSTS` | No | `localhost,127.0.0.1` | Hosts permitidos; en producción incluir el host interno. |
 | `PEDIDOS_HTTPS` | No | `0` | `1` cuando Dokploy publica con TLS: activa redirección, cookies seguras y HSTS. |
 | `PEDIDOS_CSRF_TRUSTED_ORIGINS` | No | Vacío | Orígenes confiables para CSRF cuando hay proxy o TLS. |
+| `PEDIDOS_CONFIAR_PROXY` | No | `0` | `1` detrás del proxy inverso interno de Dokploy: audita la IP de origen y aplica el bloqueo por esa IP. No activar si `web` queda accesible directo. |
 | `PEDIDOS_DB_ENGINE` | No | `sqlite` local; `mysql` en Compose | Motor de base de datos. |
 | `PEDIDOS_DB_NAME` | No | `pedidos` | Nombre de la base. |
 | `PEDIDOS_DB_USER` | No | `pedidos` | Usuario de la base. |
@@ -127,6 +128,7 @@ El arranque de `web` espera a que `db` esté saludable, aplica las migraciones y
 - `docker compose down` detiene los servicios sin borrar el volumen. **No usar `down -v` con datos reales.**
 - Para cambiar el puerto local: `PEDIDOS_PUERTO=8001 docker compose up -d`.
 - En Dokploy, desplegar como **Compose** usando `docker-compose.yml`, no como un `Dockerfile` suelto.
+- Detrás del proxy inverso interno de Dokploy, cargar `PEDIDOS_CONFIAR_PROXY=1`; si el servicio `web` se publica directo, dejarlo en `0`.
 
 ### Primer administrador en Compose
 
@@ -136,6 +138,13 @@ docker compose exec -u pedidos web python manage.py shell -c "from django.contri
 ```
 
 Reemplazar `USUARIO`. Luego ingresar a `/admin/` para crear servicios y usuarios.
+
+### Acceso y sesión
+
+- La sesión dura **8 horas** desde el inicio; después se cierra aunque la persona siga usando el sistema.
+- **10 intentos fallidos desde una misma IP en 15 minutos** bloquean esa IP durante 15 minutos. El intento bloqueado responde 429 y no se registra como un fallo nuevo.
+- Un ingreso exitoso reinicia el conteo de fallos de esa IP.
+- Con el proxy inverso interno de Dokploy, definir `PEDIDOS_CONFIAR_PROXY=1` para auditar la IP real del cliente. No activarlo si el puerto de `web` está expuesto directamente.
 
 ## Verificación
 
@@ -157,7 +166,7 @@ En PowerShell:
 $env:DJANGO_DEBUG="0"; $env:PEDIDOS_HTTPS="1"; $env:DJANGO_SECRET_KEY="clave-de-prueba-larga"; python manage.py check --deploy
 ```
 
-Usar una clave de prueba, no la de producción. El perfil de producción exige `PEDIDOS_HTTPS=1` para que `check --deploy` quede sin observaciones.
+Usar una clave de prueba, no la de producción. El perfil de producción exige `PEDIDOS_HTTPS=1` para que `check --deploy` quede sin observaciones. El despliegue interno sin TLS usa `PEDIDOS_HTTPS=0` y acepta las advertencias W004, W008, W012 y W016.
 
 ## Respaldo
 

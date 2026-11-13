@@ -40,7 +40,7 @@ Este check usa el perfil con TLS. El despliegue interno definido el 2026-11-12 u
 Crear el tag de la versión:
 
 ```sh
-git tag -a v1.4.0 -m "Versión 1.4.0"
+git tag -a v1.5.0 -m "Versión 1.5.0"
 ```
 
 ## 2. Publicar el repositorio **[humano]**
@@ -107,6 +107,7 @@ Si el clonado falla, no seguir: es el problema más frecuente (credencial, firew
 | `DJANGO_DEBUG` | `0` |
 | `PEDIDOS_HTTPS` | `0` sin TLS; `1` con TLS |
 | `PEDIDOS_CSRF_TRUSTED_ORIGINS` | Vacío sin TLS; `https://pedidos.interno` con TLS |
+| `PEDIDOS_CONFIAR_PROXY` | `1` detrás del proxy inverso interno de Dokploy; `0` si `web` se publica directo |
 | `PEDIDOS_DB_ENGINE` | `mysql` (el servicio `web` ya lo define) |
 | `PEDIDOS_DB_NAME` | `pedidos` |
 | `PEDIDOS_DB_USER` | `pedidos` |
@@ -167,6 +168,9 @@ Completar el checklist de [`puesta-en-marcha.md`](puesta-en-marcha.md), sección
 - [ ] Un usuario de Compras consulta todos los servicios e importa el catálogo.
 - [ ] Un administrador cambia el servicio de un usuario desde `/admin/`.
 - [ ] Reiniciar `web` no pierde datos.
+- [ ] La auditoría registra la IP de origen del cliente y no la del proxy.
+- [ ] Diez fallos de ingreso desde una IP bloquean los intentos siguientes durante 15 minutos.
+- [ ] Una sesión de prueba se cierra a las 8 horas de su inicio.
 
 ## 8. Respaldo y restauración
 
@@ -221,12 +225,13 @@ Antes de actualizar, hacer un respaldo manual.
 | `DisallowedHost` | Falta el host o la IP en `DJANGO_ALLOWED_HOSTS` | Agregar el nombre interno y la IP |
 | `CSRF verification failed` con TLS | Falta origen confiable | `PEDIDOS_HTTPS=1` y `PEDIDOS_CSRF_TRUSTED_ORIGINS=https://...` |
 | Error de acceso a la base | Caracteres inválidos en `PEDIDOS_DB_PASSWORD` | Usar solo los caracteres permitidos |
+| La IP auditada es la del proxy | `PEDIDOS_CONFIAR_PROXY=0` detrás del proxy interno | Poner `PEDIDOS_CONFIAR_PROXY=1` solo si `web` no está expuesto directo |
 | 502 desde el proxy | Gunicorn no escucha o puerto mal configurado | Verificar puerto `8000` y logs de `web` |
 | Estáticos sin estilos | `collectstatic` falló en el build | Reconstruir la imagen y revisar el build |
 | Respaldo con permisos denegados | Carpeta `respaldos/` con dueño o permisos incorrectos | Revisar permisos del host y ejecutar el script con el usuario previsto |
 | `docker compose` pide variables | Falta `.env` o `PEDIDOS_COMPOSE_ENV_FILE` | Cargar las variables de la sección 4 |
 
-## 12. Seguridad: estado y decisiones pendientes
+## 12. Seguridad: estado y decisiones
 
 Revisión del 2026-11-12. Sin fallas de código que impidan desplegar.
 
@@ -240,21 +245,21 @@ Controles verificados:
 - base MariaDB sin puerto publicado y solo en la red interna de Compose;
 - `check --deploy` sin avisos con clave larga y `PEDIDOS_HTTPS=1`.
 
-Decisiones pendientes antes de producción:
+Estado de las decisiones de seguridad antes de producción:
 
 - [x] **TLS:** no se habilita. Decisión del 2026-11-12: HTTP solo en red interna/VPN, sin exposición a Internet. El perfil `PEDIDOS_HTTPS=1` queda documentado por si cambia la exposición.
-- [ ] **Intentos de ingreso**: limitar en el proxy de Dokploy o con fail2ban (recomendado), o aceptar el riesgo de fuerza bruta.
-- [ ] **IP auditada**: definir si se confía en `X-Forwarded-For` del proxy o se documenta que se registra la IP del proxy.
-- [ ] **Duración de sesión**: definir una duración menor a la predeterminada (dos semanas), por ejemplo 8 a 12 horas.
+- [x] **Intentos de ingreso:** 10 fallos por IP en 15 minutos bloquean esa IP 15 minutos; implementado en Pedidos sobre la auditoría (T37).
+- [x] **IP auditada:** se registra la IP de origen desde el proxy interno con `PEDIDOS_CONFIAR_PROXY=1`; no se confía en el encabezado si el proxy no está declarado (T35).
+- [x] **Duración de sesión:** 8 horas absolutas desde el inicio, con cierre aunque la cookie siga vigente (T36).
 - [ ] **Respaldos**: definir copia fuera del servidor y quién verifica el respaldo diario.
 
-Riesgos aceptados:
+Riesgos y mitigaciones:
 
 | Riesgo | Decisión | Fecha | Responsable |
 |--------|----------|-------|-------------|
 | HTTP sin TLS en red interna | Aceptado: red interna/VPN, sin exposición a Internet; `PEDIDOS_HTTPS=0` | 2026-11-12 | Responsable técnico |
-| Sin límite de intentos de ingreso | Pendiente | | |
-| IP de auditoría detrás del proxy | Pendiente | | |
+| Sin límite de intentos de ingreso | Mitigado: 10 fallos por IP en 15 minutos, bloqueo de 15 minutos | 2026-11-13 | Responsable técnico |
+| IP de auditoría detrás del proxy | Mitigado: IP de origen con `PEDIDOS_CONFIAR_PROXY=1` | 2026-11-13 | Responsable técnico |
 
 ## 13. Criterio de cierre
 

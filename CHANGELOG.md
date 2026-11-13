@@ -1,7 +1,10 @@
 # Changelog
 
-## No publicado
+## 1.5 (2026-11-13)
 
+- La sesión se cierra a las 8 horas de su inicio, aunque la cookie siga vigente.
+- Diez intentos fallidos desde una misma IP en 15 minutos bloquean esa IP durante 15 minutos; el intento bloqueado responde 429 y no se registra como un fallo nuevo.
+- La auditoría registra la IP de origen detrás del proxy inverso interno de Dokploy con `PEDIDOS_CONFIAR_PROXY=1`.
 - Se descartó el SSO y la integración con Active Directory; se mantiene la autenticación local de Django con los roles actuales.
 - El despliegue interno se definió sin TLS, solo en red interna/VPN y sin exposición a Internet; el riesgo de transporte sin cifrar queda documentado y aceptado.
 

@@ -10,14 +10,14 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 ## Estado
 Actualizado: 2026-11-13.
 - Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
-- Implementación: T1 a T37 cerradas; Etapa 1 (base separada con Compose) completa; T35 agrega la IP de origen detrás del proxy interno, T36 la sesión absoluta de 8 horas y T37 el bloqueo de 10 fallos por IP. La Etapa 1 (T30–T33) se commitea el 2026-11-12; T34 agrega solo el registro de la verificación. El SSO y Active Directory quedaron descartados el 2026-11-12.
+- Implementación: T1 a T38 cerradas; Etapa 1 (base separada con Compose) completa; T35 agrega la IP de origen detrás del proxy interno, T36 la sesión absoluta de 8 horas, T37 el bloqueo de 10 fallos por IP y T38 la documentación y verificación. La Etapa 1 (T30–T33) se commitea el 2026-11-12; T34 agrega solo el registro de la verificación. El SSO y Active Directory quedaron descartados el 2026-11-12.
 - Imagen Docker: `pedidos-web` construida el 2026-11-12 sin MariaDB ni `cron`; Compose levanta `db` (MariaDB 11.8) y `web`, aplica migraciones y responde `/login` en local. Reinicio en frío y reinicio de `web` verificados; el volumen `pedidos_datos_mariadb` conserva los datos.
 - Respaldo: `scripts/respaldo-host.sh` genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`, comprime, verifica y aplica retención de 7 días. Restauración probada en una base descartable con datos ficticios (T32 y T34).
 - Verificación integral T34: login real, búsqueda de insumos, alta de pedidos, PDF, Excel, duplicado 409, permisos por servicio, admin, auditoría, reinicio de `web`, `down`/`up` sin `-v` y restauración de 2 pedidos ficticios. Sin datos reales.
-- Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.4` para Compose (T33). Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
-- Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; TLS decidido sin habilitar (HTTP solo en red interna/VPN, riesgo aceptado); sesión de 8 horas, IP de origen detrás del proxy interno y bloqueo de 10 fallos por IP implementados (RNF-13 a RNF-15); queda pendiente la copia de respaldos fuera del servidor en `docs/despliegue-servidor-interno.md`.
+- Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.5` para el endurecimiento del acceso (T38). Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
+- Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; TLS decidido sin habilitar (HTTP solo en red interna/VPN, riesgo aceptado); sesión de 8 horas, IP de origen detrás del proxy interno y bloqueo de 10 fallos por IP implementados y documentados (RNF-13 a RNF-15); queda pendiente la copia de respaldos fuera del servidor en `docs/despliegue-servidor-interno.md`.
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
-- Próximo paso: T38, documentación y verificación del endurecimiento del acceso. El SSO y la integración con Active Directory quedaron descartados el 2026-11-12; se mantiene el login local.
+- Próximo paso: despliegue en el servidor interno con Dokploy. Queda pendiente definir si la copia de respaldos fuera del servidor la administra Dokploy o el host. El SSO y la integración con Active Directory quedaron descartados el 2026-11-12; se mantiene el login local.
 
 ## Aprobaciones
 2026-11-03 · Etapa 1 (requisitos) · aprobada por el Solicitante del proyecto en conversación
