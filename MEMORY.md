@@ -10,14 +10,14 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 ## Estado
 Actualizado: 2026-11-12.
 - Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
-- Implementación: T1 a T34 cerradas; Etapa 1 (base separada con Compose) completa. La Etapa 1 (T30–T33) se commitea el 2026-11-12; T34 agrega solo el registro de la verificación. El SSO y Active Directory quedaron descartados el 2026-11-12.
+- Implementación: T1 a T35 cerradas; Etapa 1 (base separada con Compose) completa; T35 agrega la IP de origen detrás del proxy interno. La Etapa 1 (T30–T33) se commitea el 2026-11-12; T34 agrega solo el registro de la verificación. El SSO y Active Directory quedaron descartados el 2026-11-12.
 - Imagen Docker: `pedidos-web` construida el 2026-11-12 sin MariaDB ni `cron`; Compose levanta `db` (MariaDB 11.8) y `web`, aplica migraciones y responde `/login` en local. Reinicio en frío y reinicio de `web` verificados; el volumen `pedidos_datos_mariadb` conserva los datos.
 - Respaldo: `scripts/respaldo-host.sh` genera `respaldos/pedidos-AAAA-MM-DD_HHMMSS.sql.gz`, comprime, verifica y aplica retención de 7 días. Restauración probada en una base descartable con datos ficticios (T32 y T34).
 - Verificación integral T34: login real, búsqueda de insumos, alta de pedidos, PDF, Excel, duplicado 409, permisos por servicio, admin, auditoría, reinicio de `web`, `down`/`up` sin `-v` y restauración de 2 pedidos ficticios. Sin datos reales.
 - Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.4` para Compose (T33). Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
-- Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; TLS decidido sin habilitar (HTTP solo en red interna/VPN, riesgo aceptado); quedan decisiones pendientes sobre intentos de ingreso, IP auditada, duración de sesión y copia de respaldos en `docs/despliegue-servidor-interno.md`.
+- Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; TLS decidido sin habilitar (HTTP solo en red interna/VPN, riesgo aceptado); sesión de 8 horas, IP de origen detrás del proxy interno y bloqueo de 10 fallos por IP decididos (RNF-13 a RNF-15); queda pendiente la copia de respaldos fuera del servidor en `docs/despliegue-servidor-interno.md`.
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
-- Próximo paso: despliegue en el servidor interno con Dokploy. El SSO y la integración con Active Directory quedaron descartados el 2026-11-12; se mantiene el login local.
+- Próximo paso: T36, sesión absoluta de 8 horas. Después, T37 (bloqueo de 10 fallos por IP) y T38 (documentación y verificación). El SSO y la integración con Active Directory quedaron descartados el 2026-11-12; se mantiene el login local.
 
 ## Aprobaciones
 2026-11-03 · Etapa 1 (requisitos) · aprobada por el Solicitante del proyecto en conversación
@@ -30,6 +30,7 @@ Actualizado: 2026-11-12.
 2026-11-12 · Actualización de `docs/constitution.md` y `AGENTS.md` para Compose (servicios `web` y `db`, respaldo desde el host) · aprobada por el Responsable técnico en conversación
 2026-11-12 · Cancelación del SSO y de la integración con Active Directory (segunda etapa de arquitectura) · aprobada por el Responsable técnico en conversación
 2026-11-12 · Despliegue sin TLS en red interna/VPN, sin exposición a Internet · aprobada por el Responsable técnico en conversación
+2026-11-13 · Endurecimiento del acceso (RNF-13 a RNF-15): sesión de 8 h, IP de origen detrás del proxy interno y bloqueo de 10 fallos por IP · spec, plan y tareas aprobados por el Responsable técnico en conversación
 
 ## Decisiones
 - El pedido pertenece al **servicio**, no a la persona; la gente rota de servicio y el historial se conserva.
@@ -59,7 +60,8 @@ Actualizado: 2026-11-12.
 - Limpieza final: se eliminó `legacy/` (aplicación Flask heredada); no se usa en Django ni se incluye en la imagen. Aprobado 2026-11-06.
 - Alta de pedidos: al guardar se muestra el PDF FG-68 del pedido en el navegador para descargarlo o imprimirlo; el PDF se sirve `inline` y un reenvío con el mismo token muestra el mismo PDF. Aprobado 2026-11-10 (T28).
 - Alta de pedidos: al guardar, el PDF FG-68 se abre en una ventana nueva y la pestaña de carga queda vacía con el aviso "Pedido guardado", lista para otro pedido; si hay validación, error o duplicado sin confirmar, no se abre la ventana y se conservan los datos. Aprobado 2026-11-10 (T29).
-- Despliegue definido el 2026-11-12: servidor interno accesible por red/VPN, Dokploy ya instalado y repositorio Git privado; sin TLS por decisión del Responsable técnico (HTTP solo en red interna/VPN, sin exposición a Internet; riesgo aceptado). Paso a paso en `docs/despliegue-servidor-interno.md`.
+- Despliegue definido el 2026-11-12: servidor interno accesible por red/VPN, Dokploy ya instalado y repositorio Git privado; sin TLS por decisión del Responsable técnico (HTTP solo en red interna/VPN, sin exposición a Internet; riesgo aceptado). El proxy al que se refiere la configuración es el proxy inverso interno de Dokploy, no un proxy de Internet. Paso a paso en `docs/despliegue-servidor-interno.md`.
+- Acceso definido el 2026-11-13: sesión de 8 horas desde el inicio; auditoría de la IP de origen detrás del proxy interno; bloqueo de 15 minutos al acumular 10 fallos por IP en 15 minutos. Descartado el límite por solicitudes en el proxy porque no distingue fallos de ingresos exitosos.
 
 ## Skills instaladas
 - sdd · arnés inicial · 2026-10-09 · Responsable técnico
@@ -79,6 +81,7 @@ Actualizado: 2026-11-12.
 En esas áreas rige solo la constitución.
 
 ## Cambios de requisitos
+2026-11-13 · 001-mvp · RNF-13, RNF-14 y RNF-15 agregados: sesión de 8 horas, IP de origen auditada detrás del proxy interno y bloqueo de 10 fallos por IP en 15 minutos (T35–T38).
 2026-11-12 · 001-mvp · Q8 actualizada: la base MariaDB pasa a un contenedor separado del servicio web con Compose, volumen persistente y respaldo desde el host (T30–T34). El 2026-11-12 se descartó el SSO/AD y se mantiene el login local de Django.
 2026-11-10 · 001-mvp · RF-45 reescrito y RF-46 agregado: al guardar, el PDF se abre en una ventana nueva y el formulario queda vacío con aviso; si falla o hay duplicado sin confirmar no se abre ventana y se conservan los datos (T29).
 2026-11-10 · 001-mvp · se agregó RF-45: al guardar un pedido se muestra su PDF FG-68 en el navegador para descargarlo o imprimirlo (T28).

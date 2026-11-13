@@ -1,6 +1,6 @@
 # Plan 001 — MVP: Pedidos de insumos por servicio
 
-Spec: `specs/001-mvp/spec.md` (42 RF, 12 RNF)
+Spec: `specs/001-mvp/spec.md` (42 RF, 15 RNF)
 Stack: Python + Django + MariaDB, Docker Compose con `web` y `db` separados, Dokploy
 Estado: borrador para revisión crítica
 
@@ -9,7 +9,7 @@ Estado: borrador para revisión crítica
 | Componente | Archivos | Responsabilidad |
 |-----------|----------|-----------------|
 | Configuración | `config/settings.py`, `config/urls.py`, `config/wsgi.py`, `manage.py` | Settings por variables de entorno, ruteo raíz, punto de entrada |
-| Cuentas | `cuentas/models.py`, `cuentas/views.py`, `cuentas/signals.py`, `cuentas/admin.py`, `cuentas/tests/` | Usuario con servicio, login/logout, registro de accesos, grupos y admin |
+| Cuentas | `cuentas/models.py`, `cuentas/views.py`, `cuentas/signals.py`, `cuentas/seguridad.py`, `cuentas/middleware.py`, `cuentas/admin.py`, `cuentas/tests/` | Usuario con servicio, login/logout, IP de origen, bloqueo por intentos, duración de sesión, registro de accesos, grupos y admin |
 | Servicios | `cuentas/models.py` (`Servicio`) | Catálogo de servicios y su estado |
 | Catálogo | `catalogo/models.py`, `catalogo/services.py` (puro), `catalogo/views.py`, `catalogo/forms.py`, `catalogo/tests/` | Insumos, importación SIDICO, búsqueda |
 | Pedidos | `pedidos/models.py`, `pedidos/services.py` (puro), `pedidos/views.py`, `pedidos/forms.py`, `pedidos/tests/` | Alta, validación, duplicados, consulta y detalle |
@@ -27,12 +27,13 @@ Estado: borrador para revisión crítica
 | `Insumo` | `insumo` (código), `subins`, `descripcion`, `presentacion`, `solicitado`, `precio_ref`, `estado` | Único por (`insumo`, `subins`) |
 | `Pedido` | `fecha`, `hora`, `servicio` (FK), `solicita` (blank), `necesidad`, `observacion` (blank), `firma` (char 64), `token` (uuid, único), `creado_en` | `fecha`/`hora` las pone el servidor; `numero` visible = `id` |
 | `PedidoDetalle` | `pedido` (FK, `CASCADE`), `codigo`, `subins`, `descripcion`, `unidad` (blank), `presentacion`, `cantidad` (Decimal 12,3) | `cantidad > 0` validado en modelo y en servicio; la descripción incluye la observación por insumo (RF-44) |
-| `RegistroAcceso` | `usuario` (nullable), `usuario_intentado`, `resultado`, `fecha_hora`, `ip` | Auditoría de login (RNF-09) |
+| `RegistroAcceso` | `usuario` (nullable), `usuario_intentado`, `resultado`, `fecha_hora`, `ip` | Auditoría de login (RNF-09, RNF-14); fuente del conteo de fallos por IP (RNF-15) |
 | `ImportacionCatalogo` | `usuario`, `fecha_hora`, `archivo`, `filas`, `resultado`, `detalle` | Auditoría de importaciones (RNF-09, RNF-12) |
 
 - `Necesidad` es `TextChoices` con los seis valores y prefijo numérico para mostrar ("1. Prioridad Baja"…).
 - `Pedido.firma` guarda el hash del contenido normalizado para detectar duplicados sin recorrer todos los pedidos.
 - Sin migración de datos: la base arranca vacía (decisión de Etapa 3).
+- Sin cambios de esquema para RNF-13, RNF-14 y RNF-15: se usan la sesión y `RegistroAcceso`.
 - Índices: (`servicio`, `fecha`), (`servicio`, `firma`, `fecha`), `token` único.
 
 ## 3. Lógica de negocio en funciones puras
@@ -53,9 +54,28 @@ En `catalogo/services.py`:
 - `parsear_filas(filas) -> list[dict]`: normaliza y descarta filas vacías; devuelve errores por fila.
 - `resumen_importacion(total, importados, errores) -> dict`: mensaje para la pantalla.
 
+En `cuentas/seguridad.py`, sin acceso a base ni a request:
+
+- `ip_desde_encabezado(x_forwarded_for, remote_addr, confiar_proxy) -> str | None`: toma la primera IP válida del encabezado solo si el proxy es confiable; si no, usa `remote_addr`.
+- `sesion_vencida(inicio, ahora, horas=8) -> bool`: compara el inicio de sesión con el momento actual.
+- `calcular_bloqueo(fechas_fallos, ahora, limite=10, ventana_min=15) -> datetime | None`: devuelve hasta cuándo bloquea una IP, o `None` si no corresponde.
+
 Todas se prueban sin base de datos ni servidor.
 
 ## 4. Algoritmo principal (pseudocódigo)
+
+### Ingreso
+
+```
+POST /login (usuario, clave)
+1. ip = ip_desde_encabezado(X-Forwarded-For, REMOTE_ADDR, PEDIDOS_CONFIAR_PROXY)
+2. Si hay 10 fallos de esa IP en los últimos 15 min desde el último ingreso exitoso:
+     responder 429 con mensaje genérico; no autenticar ni registrar un fallo nuevo (RNF-15)
+3. Autenticar con usuario y clave
+4. Si falla → registrar RegistroAcceso(fallido, ip) y responder el error genérico
+5. Si es exitoso → registrar RegistroAcceso(exitoso, ip), guardar inicio_sesion en la sesión
+6. En cada solicitud autenticada, si pasaron 8 h desde inicio_sesion → cerrar la sesión (RNF-13)
+```
 
 ### Guardar pedido
 
@@ -143,9 +163,12 @@ Revisión con `django-security-review` aplicada al diseño:
 5. **Plantillas:** sin `|safe` ni `mark_safe` sobre datos de usuario; autoescape activo.
 6. **Archivos subidos:** extensión y tipo validados, tamaño máximo 20 MB, procesados en memoria, no se guardan ni se sirven.
 7. **Configuración:** `DEBUG=False`, `ALLOWED_HOSTS` desde entorno, `SECRET_KEY` desde entorno, cookies `HttpOnly` y `SameSite=Lax`, `SECURE_CONTENT_TYPE_NOSNIFF`, `X_FRAME_OPTIONS=DENY`, `check --deploy` sin avisos graves.
-8. **Auditoría:** `RegistroAcceso` en `user_logged_in` y `user_login_failed`; `ImportacionCatalogo` en cada importación; `LogEntry` del admin para altas y cambios de usuario.
+8. **Auditoría:** `RegistroAcceso` en `user_logged_in` y `user_login_failed`, con la IP de origen; `ImportacionCatalogo` en cada importación; `LogEntry` del admin para altas y cambios de usuario.
 9. **Logs y errores:** logger sin datos personales; plantilla `500.html` genérica; nunca se devuelve `str(e)` al usuario.
 10. **Dependencias:** solo las aprobadas en este plan.
+11. **IP de origen:** solo se confía en `X-Forwarded-For` cuando `PEDIDOS_CONFIAR_PROXY=1`; se toma la primera IP válida y, ante un valor inválido o ausente, se usa `REMOTE_ADDR`. El puerto del servicio `web` no debe quedar accesible directo si se confía en el proxy.
+12. **Bloqueo por intentos:** se cuentan los fallos de `RegistroAcceso` por IP desde el último ingreso exitoso; al llegar a 10 en 15 minutos, `IngresarView.post` responde 429 sin volver a autenticar ni registrar el intento rechazado. Un ingreso exitoso reinicia el conteo.
+13. **Duración de sesión:** `SESSION_COOKIE_AGE` de 8 horas y un middleware que cierra la sesión a las 8 horas desde `inicio_sesion`, aunque la cookie siga vigente.
 
 ## 7. Decisiones con alternativa descartada
 
@@ -169,6 +192,9 @@ Revisión con `django-security-review` aplicada al diseño:
 | Zona `America/Argentina/Buenos_Aires`, `USE_TZ=True` | UTC en pantalla | Coincide con RNF-11 |
 | Al guardar se abre el PDF en una ventana nueva y la ventana de carga queda vacía con aviso | Redirigir la misma pestaña al PDF o mostrar una pantalla intermedia con enlaces | Permite imprimir o descargar sin perder el formulario y cargar otro pedido enseguida (RF-45) |
 | Envío con `fetch` y pestaña reservada antes de guardar | `target="_blank"` en el formulario o `window.open` al recibir la respuesta | La pestaña se abre dentro del gesto del usuario (no la bloquea el navegador) y solo se navega al PDF si el guardado fue exitoso (RF-46) |
+| Sesión absoluta de 8 horas con `inicio_sesion` | Solo `SESSION_COOKIE_AGE` | La cookie se renueva al guardar la sesión; el middleware garantiza el corte a las 8 horas desde el ingreso (RNF-13) |
+| IP de origen desde `X-Forwarded-For` solo con proxy confiable | Confiar siempre en el encabezado | Evita que un cliente directo falsifique la IP auditada o evada el bloqueo (RNF-14) |
+| Bloqueo de 10 fallos por IP en la aplicación | Rate limit por solicitudes en el proxy | El proxy no distingue un login fallido de uno exitoso; la auditoría sí (RNF-15) |
 
 **Dependencias nuevas que requieren aprobación:** `Django`, `PyMySQL`, `openpyxl`, `reportlab`, `gunicorn`, `whitenoise`, `python-dotenv`, `ruff` (desarrollo). Aprobadas el 2026-11-03: `gunicorn` y `whitenoise`; el resto ya estaba en el stack.
 
@@ -186,6 +212,7 @@ Revisión con `django-security-review` aplicada al diseño:
 | Exportaciones | Excel con campos vacíos de proveedor y precios; PDF con formato y "Solicita" vacío | `reportes/tests/test_excel.py`, `reportes/tests/test_pdf.py` |
 | PDF al guardar | Envío con JavaScript devuelve JSON con la URL del PDF, se abre en ventana nueva y el formulario queda vacío con aviso; error o duplicado no abre ventana y conserva los datos | `pedidos/tests/test_alta.py`, `pedidos/tests/test_duplicados.py`, `reportes/tests/test_pdf.py` |
 | Auditoría | Login exitoso y fallido registrados; importación registrada | `cuentas/tests/test_auditoria.py` |
+| Seguridad de acceso | IP real detrás del proxy, bloqueo a los 10 fallos por IP en 15 min y cierre de sesión a las 8 h | `cuentas/tests/test_seguridad_login.py` |
 | Fechas y zona | Fecha y hora en zona de la institución | `pedidos/tests/test_fechas.py` |
 
 - Datos ficticios: `Persona Prueba 01`, `Servicio Prueba`, `Insumo Prueba`.
@@ -220,6 +247,9 @@ Revisión con `django-security-review` aplicada al diseño:
 | RNF-10 | `docker-compose.yml`, `entrypoint.sh`, `scripts/respaldo-host.sh` |
 | RNF-11 | `config/settings.py` (`TIME_ZONE`), `comun/templatetags/` |
 | RNF-12 | `cuentas/admin.py` (`LogEntry`), `catalogo` (registro de importación) |
+| RNF-13 | `config/settings.py`, `cuentas/middleware.py` |
+| RNF-14 | `cuentas/seguridad.py`, `cuentas/signals.py`, `config/settings.py` (`PEDIDOS_CONFIAR_PROXY`) |
+| RNF-15 | `cuentas/seguridad.py`, `cuentas/views.py`, `RegistroAcceso` |
 
 ## 10. Riesgos y puntos a resolver antes de las tareas
 
@@ -227,6 +257,7 @@ Revisión con `django-security-review` aplicada al diseño:
 2. **PyMySQL** frente a `mysqlclient`: se acepta PyMySQL por Windows; si aparece un problema de compatibilidad, se cambia a `mysqlclient` con aprobación.
 3. **Respaldo sin verificación automática:** se revisa la carpeta a mano y no hay aviso si falla. Riesgo aceptado por el Solicitante; el procedimiento de restauración queda documentado y se prueba una vez antes de la puesta en marcha.
 4. **Base separada con volumen:** el volumen de `db` debe sobrevivir a `docker compose down`; nunca se usa `down -v` sobre datos reales y una actualización de imagen se prueba antes de tocar el servidor.
+5. **Bloqueo por IP compartida:** varias personas detrás de un mismo NAT pueden compartir IP; con `PEDIDOS_CONFIAR_PROXY=1` se usa la IP de origen y el riesgo se reduce. Si el proxy no está configurado, 10 fallos pueden bloquear a todo el conjunto. Se documenta en el despliegue.
 5. **Tailwind compilado:** requiere un paso de compilación en desarrollo; se versiona el CSS resultante.
 6. **Listado de usuarios inicial:** no está disponible; se cargan a mano por el admin.
 7. **Observación por insumo concatenada:** la descripción guardada queda como copia del momento de la carga; no se actualiza si cambia el catálogo.

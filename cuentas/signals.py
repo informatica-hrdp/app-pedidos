@@ -5,6 +5,7 @@ from django.contrib.auth.signals import user_logged_in, user_login_failed
 
 from cuentas.models import RegistroAcceso
 from cuentas.roles import ADMINISTRADOR
+from cuentas.seguridad import ip_cliente
 
 
 def asignar_permisos_administrador(sender, **kwargs):
@@ -18,9 +19,7 @@ def asignar_permisos_administrador(sender, **kwargs):
 
 
 def _direccion_ip(request):
-    if request is None:
-        return None
-    return request.META.get("REMOTE_ADDR") or None
+    return ip_cliente(request)
 
 
 def registrar_acceso_exitoso(sender, request, user, **kwargs):

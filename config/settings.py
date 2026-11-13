@@ -121,6 +121,10 @@ X_FRAME_OPTIONS = "DENY"
 # La red interna puede funcionar por HTTP. Con PEDIDOS_HTTPS=1 se activan
 # redirección, cookies seguras y HSTS para cuando haya TLS (por ejemplo Dokploy).
 HTTPS = os.getenv("PEDIDOS_HTTPS", "0") == "1"
+# Detrás del proxy interno de Dokploy, confiar en X-Forwarded-For para auditar
+# la IP de origen. No activar si el servicio web queda accesible directo.
+CONFIAR_PROXY = os.getenv("PEDIDOS_CONFIAR_PROXY", "0") == "1"
+PEDIDOS_CONFIAR_PROXY = CONFIAR_PROXY
 SECURE_SSL_REDIRECT = HTTPS
 SESSION_COOKIE_SECURE = HTTPS
 CSRF_COOKIE_SECURE = HTTPS

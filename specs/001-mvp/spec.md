@@ -136,6 +136,9 @@ Reglas de identidad:
 - **RNF-10 (disponibilidad):** el sistema está disponible las 24 horas, todos los días; una caída del catálogo o de una exportación no impide consultar los pedidos existentes. Verificable con pruebas de falla controlada y con el registro de disponibilidad.
 - **RNF-11 (fechas):** las fechas se muestran en formato día/mes/año y las horas en formato de 24 horas, en la zona horaria de la institución. Verificable en pantalla y en las exportaciones.
 - **RNF-12 (auditoría de administración):** las altas, bajas, habilitaciones y cambios de servicio de usuarios quedan registrados con usuario, fecha y hora. Verificable consultando el registro de la administración.
+- **RNF-13 (duración de sesión):** el sistema cerrará la sesión a las 8 horas de su inicio, aunque la persona continúe usando el sistema. Verificable iniciando sesión y simulando el paso de 8 horas.
+- **RNF-14 (IP auditada):** el sistema registrará en cada intento de ingreso, exitoso o fallido, la dirección IP de origen de la persona y no la del servicio que publica la aplicación. Verificable comparando el registro con la IP de la máquina de origen.
+- **RNF-15 (límite de intentos):** SI una misma dirección IP acumula 10 intentos de ingreso fallidos en 15 minutos, ENTONCES el sistema rechazará nuevos intentos desde esa IP durante 15 minutos con un mensaje genérico. Un ingreso exitoso reinicia el conteo y los intentos rechazados durante el bloqueo no lo extienden. Verificable intentando ingresar antes, durante y después del bloqueo.
 
 ## 7. Casos límite
 
@@ -160,6 +163,10 @@ Reglas de identidad:
 | CL-17 | Doble clic en "Guardar" | Se guarda un solo pedido y se muestra su PDF | RF-20, RF-45 |
 | CL-18 | Se guarda el pedido y se cierra la ventana del PDF | La ventana de carga quedó vacía, con el aviso de pedido guardado, y permite cargar otro pedido | RF-45 |
 | CL-19 | El pedido no se guarda por validación o error, o hay un duplicado sin confirmar | No se abre ninguna ventana nueva y los datos del formulario se conservan | RF-46 |
+| CL-20 | Una IP acumula 10 fallos de ingreso en 15 minutos | Los intentos siguientes desde esa IP se rechazan durante 15 minutos; los rechazados no extienden el bloqueo | RNF-15 |
+| CL-21 | Hay un ingreso exitoso antes de llegar a 10 fallos | El conteo de fallos de esa IP se reinicia | RNF-15 |
+| CL-22 | La solicitud llega a través del servicio que publica la aplicación | La auditoría registra la IP de origen de la persona, no la del servicio | RNF-14 |
+| CL-23 | La sesión alcanza las 8 horas | La sesión se cierra y la persona vuelve al inicio de sesión | RNF-13 |
 
 ## 8. Criterios de aceptación
 
@@ -186,6 +193,9 @@ Reglas de identidad:
 - **CA-21:** Un administrador crea un usuario, le asigna un servicio y ese usuario puede cargar pedidos; un usuario común no accede a la administración.
 - **CA-22:** Un usuario de Compras carga un pedido para un servicio elegido y el pedido queda asociado a ese servicio.
 - **CA-23:** Al guardar un pedido, su PDF FG-68 se abre en una ventana nueva y desde ahí se puede descargar o imprimir; la ventana original queda con el formulario vacío y el aviso de pedido guardado, lista para cargar otro pedido.
+- **CA-24:** Una sesión se cierra automáticamente a las 8 horas de su inicio.
+- **CA-25:** Detrás del servicio que publica la aplicación, la auditoría registra la IP de origen de la persona.
+- **CA-26:** Al décimo fallo de ingreso desde una misma IP en 15 minutos, los intentos siguientes se rechazan durante 15 minutos; después se permite volver a intentar.
 - **CA-24:** Si el pedido no se guarda por validación o error, o hay un duplicado sin confirmar, no se abre ninguna ventana nueva y los datos cargados siguen en el formulario.
 
 ## 9. Preguntas abiertas

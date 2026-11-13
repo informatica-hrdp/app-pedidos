@@ -184,6 +184,29 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar login, alta de pedido, PDF, Excel, permisos, reinicio de `web`, `docker compose down` sin `-v` y restauración del respaldo.
   - Hecho cuando: la suite y el lint pasan, el volumen conserva los datos y el checklist se ejecuta solo con datos ficticios.
 
+## Fase 7 — Endurecimiento del acceso (2026-11-12)
+
+- [x] **T35. IP de origen detrás del proxy.** RNF-14
+  - Agregar `PEDIDOS_CONFIAR_PROXY` (por defecto `0`) y `cuentas/seguridad.py` con la lectura de la primera IP válida de `X-Forwarded-For`; si el proxy no es confiable o el valor es inválido, usar `REMOTE_ADDR`.
+  - Usar la misma función en `user_logged_in` y `user_login_failed` para registrar la IP auditada.
+  - Probar: encabezado ignorado por defecto, usado con el proxy confiable, primera IP de una cadena, valor inválido con caída a `REMOTE_ADDR`, y registro exitoso/fallido con la IP de origen.
+  - Hecho cuando: los tests pasan y no hay cambios de esquema.
+
+- [ ] **T36. Sesión absoluta de 8 horas.** RNF-13
+  - Configurar `SESSION_COOKIE_AGE` en 8 horas; guardar `inicio_sesion` al autenticar y agregar un middleware que cierre la sesión al cumplirse 8 horas.
+  - Probar: el login guarda el inicio, antes de 8 horas la sesión sigue activa, a las 8 horas se cierra y vuelve al login.
+  - Hecho cuando: los tests pasan y una sesión vencida no accede a ninguna función autenticada.
+
+- [ ] **T37. Bloqueo de 10 fallos por IP.** RNF-15
+  - Contar los fallos de `RegistroAcceso` por IP desde el último ingreso exitoso; si hay 10 en 15 minutos, `IngresarView.post` responde 429 con mensaje genérico sin autenticar ni registrar el intento rechazado.
+  - Probar: 9 fallos no bloquean, el intento 11 se rechaza, a los 15 minutos se permite, un ingreso exitoso reinicia el conteo y el intento rechazado no extiende el bloqueo.
+  - Hecho cuando: los tests pasan y un intento bloqueado no crea un `RegistroAcceso` nuevo.
+
+- [ ] **T38. Documentación y verificación del endurecimiento.** RNF-13, RNF-14, RNF-15
+  - Actualizar `.env.example`, `docker-compose.yml`, README y `docs/despliegue-servidor-interno.md` con `PEDIDOS_CONFIAR_PROXY`, la sesión de 8 horas y el bloqueo de 10 fallos.
+  - Ejecutar `python manage.py test`, `ruff check .`, `makemigrations --check` y `check --deploy` con el perfil de producción.
+  - Hecho cuando: la suite y el lint pasan, no hay migraciones pendientes y la documentación coincide con el comportamiento.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -226,3 +249,6 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RNF-10 | T22, T27, T32, T34 |
 | RNF-11 | T2 |
 | RNF-12 | T4, T9, T23 |
+| RNF-13 | T36, T38 |
+| RNF-14 | T35, T38 |
+| RNF-15 | T37, T38 |
