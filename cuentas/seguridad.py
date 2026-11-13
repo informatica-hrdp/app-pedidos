@@ -1,8 +1,12 @@
 """Seguridad del acceso: IP de origen y bloqueo por intentos."""
 
+from datetime import timedelta
 from ipaddress import ip_address
 
 from django.conf import settings
+from django.utils import timezone
+
+from cuentas.models import RegistroAcceso
 
 
 def _ip_valida(valor):
@@ -37,4 +41,49 @@ def ip_cliente(request):
         request.META.get("HTTP_X_FORWARDED_FOR"),
         request.META.get("REMOTE_ADDR"),
         settings.PEDIDOS_CONFIAR_PROXY,
+    )
+
+
+def calcular_bloqueo(fechas_fallos, ahora, limite=10, ventana_min=15):
+    """Devuelve hasta cuándo bloquea una IP, o None si no corresponde.
+
+    Busca diez fallos consecutivos dentro de la ventana y bloquea quince
+    minutos desde el último de esos diez.
+    """
+    fechas = sorted(fecha for fecha in fechas_fallos if fecha <= ahora)
+    if len(fechas) < limite:
+        return None
+
+    ventana = timedelta(minutes=ventana_min)
+    bloqueos = []
+    for inicio in range(len(fechas) - limite + 1):
+        grupo = fechas[inicio : inicio + limite]
+        if grupo[-1] - grupo[0] <= ventana:
+            hasta = grupo[-1] + ventana
+            if ahora < hasta:
+                bloqueos.append(hasta)
+    return max(bloqueos) if bloqueos else None
+
+
+def bloqueo_para_ip(ip, ahora=None):
+    """Bloqueo vigente para una IP, contando desde el último ingreso exitoso."""
+    if not ip:
+        return None
+    ahora = ahora or timezone.now()
+    ultimo_exito = (
+        RegistroAcceso.objects.filter(
+            ip=ip, resultado=RegistroAcceso.Resultado.EXITOSO
+        )
+        .order_by("-fecha_hora")
+        .values_list("fecha_hora", flat=True)
+        .first()
+    )
+    fallos = RegistroAcceso.objects.filter(
+        ip=ip, resultado=RegistroAcceso.Resultado.FALLIDO
+    )
+    if ultimo_exito is not None:
+        fallos = fallos.filter(fecha_hora__gt=ultimo_exito)
+    return calcular_bloqueo(
+        list(fallos.values_list("fecha_hora", flat=True)),
+        ahora,
     )

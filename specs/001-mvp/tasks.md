@@ -192,12 +192,12 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar: encabezado ignorado por defecto, usado con el proxy confiable, primera IP de una cadena, valor inválido con caída a `REMOTE_ADDR`, y registro exitoso/fallido con la IP de origen.
   - Hecho cuando: los tests pasan y no hay cambios de esquema.
 
-- [ ] **T36. Sesión absoluta de 8 horas.** RNF-13
+- [x] **T36. Sesión absoluta de 8 horas.** RNF-13
   - Configurar `SESSION_COOKIE_AGE` en 8 horas; guardar `inicio_sesion` al autenticar y agregar un middleware que cierre la sesión al cumplirse 8 horas.
   - Probar: el login guarda el inicio, antes de 8 horas la sesión sigue activa, a las 8 horas se cierra y vuelve al login.
   - Hecho cuando: los tests pasan y una sesión vencida no accede a ninguna función autenticada.
 
-- [ ] **T37. Bloqueo de 10 fallos por IP.** RNF-15
+- [x] **T37. Bloqueo de 10 fallos por IP.** RNF-15
   - Contar los fallos de `RegistroAcceso` por IP desde el último ingreso exitoso; si hay 10 en 15 minutos, `IngresarView.post` responde 429 con mensaje genérico sin autenticar ni registrar el intento rechazado.
   - Probar: 9 fallos no bloquean, el intento 11 se rechaza, a los 15 minutos se permite, un ingreso exitoso reinicia el conteo y el intento rechazado no extiende el bloqueo.
   - Hecho cuando: los tests pasan y un intento bloqueado no crea un `RegistroAcceso` nuevo.

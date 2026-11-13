@@ -46,7 +46,11 @@
           <h2 class="mt-2 text-2xl font-semibold tracking-tight">Ingresar</h2>
           <p class="mt-1 text-sm leading-relaxed text-slate-600">Usá el usuario que te asignó la administración del sistema.</p>
 
-          {% if form.non_field_errors %}
+          {% if bloqueo %}
+            <div role="alert" class="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+              Demasiados intentos de ingreso. Esperá 15 minutos e intentá de nuevo.
+            </div>
+          {% elif form.non_field_errors %}
             <div role="alert" class="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
               {{ form.non_field_errors.0 }}
             </div>
