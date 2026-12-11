@@ -25,14 +25,16 @@ Criterios de éxito declarados por el Solicitante:
 | Compras | Personal del área de Compras | Cargar pedidos eligiendo el servicio destinatario; consultar, ver y exportar los pedidos de todos los servicios; importar el catálogo de insumos |
 
 Reglas de identidad:
-- Cada persona que ingresa tiene un usuario y un servicio asignado.
+- Cada persona que ingresa tiene un usuario, un correo electrónico y un servicio asignado.
 - Las personas pueden cambiar de servicio con el tiempo.
 - **El pedido pertenece al servicio**, no a la persona.
 - El alta, la baja y el cambio de servicio se administran desde el panel de administración, restringido al rol Administrador.
+- El correo electrónico se usa para recuperar la clave; el sistema no envía otros avisos automáticos.
 
 ## 3. Alcance
 
 - Inicio de sesión con usuario y clave.
+- Recuperación de clave por correo electrónico mediante enlace de restablecimiento.
 - Carga de un pedido con: servicio automático (o elegido por Compras), "Solicita" opcional, necesidad obligatoria, observación opcional y fecha.
 - Búsqueda de insumos sobre el catálogo con selección y carga de cantidad.
 - Detección de pedido duplicado dentro de 48 horas, con aviso y confirmación de la persona.
@@ -49,7 +51,7 @@ Reglas de identidad:
 
 - Seguimiento de **estado** del pedido (aprobado, comprado, entregado, etc.). Queda como posible mejora futura.
 - Editar o eliminar pedidos ya guardados.
-- Notificaciones por correo o avisos automáticos a Compras.
+- Notificaciones por correo o avisos automáticos a Compras. La única comunicación por correo es el restablecimiento de clave solicitado por la propia persona usuaria.
 - Integración automática con otros sistemas: el intercambio es por Excel y PDF.
 - Aplicación nativa para celular (se usa el navegador).
 - Manejo de stock y de órdenes de compra. El sistema no registra ni calcula precios ni datos de proveedores: el Excel de cotización los incluye vacíos para que Compras los complete fuera del sistema.
@@ -60,10 +62,18 @@ Reglas de identidad:
 
 ### Acceso
 
-- **RF-01:** EL SISTEMA exigirá usuario y clave para acceder a cualquier función, salvo la pantalla de inicio de sesión.
+- **RF-01:** EL SISTEMA exigirá usuario y clave para acceder a cualquier función, salvo la pantalla de inicio de sesión y las pantallas de recuperación de clave.
 - **RF-02:** SI las credenciales son inválidas o el usuario está inhabilitado, ENTONCES EL SISTEMA negará el acceso y mostrará un mensaje que no distinga entre usuario inexistente y clave incorrecta.
 - **RF-03:** EL SISTEMA permitirá el acceso únicamente a usuarios habilitados para el módulo de pedidos.
 - **RF-04:** CUANDO la persona cierre sesión, EL SISTEMA cerrará la sesión y volverá a la pantalla de inicio de sesión.
+
+### Recuperación de clave
+
+- **RF-45:** CUANDO una persona solicite restablecer su clave e indique un correo electrónico, EL SISTEMA enviará a esa dirección un enlace de un solo uso para definir una clave nueva, si existe un usuario activo con ese correo.
+- **RF-46:** SI el correo indicado no corresponde a un usuario activo, ENTONCES EL SISTEMA mostrará el mismo mensaje genérico que en el caso exitoso, sin revelar si el correo está registrado.
+- **RF-47:** CUANDO la persona abra un enlace de restablecimiento válido y no vencido, EL SISTEMA le permitirá definir una clave nueva y luego iniciar sesión con ella.
+- **RF-48:** SI el enlace de restablecimiento es inválido, ya fue usado o está vencido, ENTONCES EL SISTEMA rechazará el cambio e indicará que solicite uno nuevo.
+- **RF-49:** SI se intenta crear o modificar un usuario sin correo electrónico, ENTONCES EL SISTEMA rechazará el cambio e indicará que el correo es obligatorio.
 - **RF-05:** SI una persona sin sesión intenta acceder a una función, ENTONCES EL SISTEMA la enviará al inicio de sesión o negará la operación, según se trate de una pantalla o de una operación de datos.
 
 ### Carga del pedido
@@ -114,7 +124,7 @@ Reglas de identidad:
 
 ### Administración
 
-- **RF-41:** DONDE la persona tenga el rol Administrador, EL SISTEMA permitirá crear, habilitar, deshabilitar usuarios y asignarles un servicio.
+- **RF-41:** DONDE la persona tenga el rol Administrador, EL SISTEMA permitirá crear, habilitar, deshabilitar usuarios, asignarles un servicio y registrar su correo electrónico.
 - **RF-42:** SI una persona sin rol Administrador intenta acceder a la administración, ENTONCES EL SISTEMA negará el acceso.
 
 ### Ajustes de la revisión del plan
@@ -139,6 +149,8 @@ Reglas de identidad:
 - **RNF-13 (duración de sesión):** el sistema cerrará la sesión a las 8 horas de su inicio, aunque la persona continúe usando el sistema. Verificable iniciando sesión y simulando el paso de 8 horas.
 - **RNF-14 (IP auditada):** el sistema registrará en cada intento de ingreso, exitoso o fallido, la dirección IP de origen de la persona y no la del servicio que publica la aplicación. Verificable comparando el registro con la IP de la máquina de origen.
 - **RNF-15 (límite de intentos):** SI una misma dirección IP acumula 10 intentos de ingreso fallidos en 15 minutos, ENTONCES el sistema rechazará nuevos intentos desde esa IP durante 15 minutos con un mensaje genérico. Un ingreso exitoso reinicia el conteo y los intentos rechazados durante el bloqueo no lo extienden. Verificable intentando ingresar antes, durante y después del bloqueo.
+- **RNF-16 (recuperación de clave):** el enlace de restablecimiento vence a 1 hora y es de un solo uso. Las claves y los enlaces no se registran en logs ni se muestran en claro. Verificable usando un enlace vencido/usado y revisando logs.
+- **RNF-17 (correo):** el envío de correo usa SMTP configurado por variables de entorno (host, puerto, cifrado, remitente, autenticación); las credenciales no se versionan. Remitente definido: `hospitaldhp@gmail.com` (SMTP Gmail `smtp.gmail.com:587`, STARTTLS, autenticación sí). La clave de correo se carga como secreto. Verificable con envío de prueba en entorno controlado.
 
 ## 7. Casos límite
 
@@ -167,6 +179,11 @@ Reglas de identidad:
 | CL-21 | Hay un ingreso exitoso antes de llegar a 10 fallos | El conteo de fallos de esa IP se reinicia | RNF-15 |
 | CL-22 | La solicitud llega a través del servicio que publica la aplicación | La auditoría registra la IP de origen de la persona, no la del servicio | RNF-14 |
 | CL-23 | La sesión alcanza las 8 horas | La sesión se cierra y la persona vuelve al inicio de sesión | RNF-13 |
+| CL-24 | Solicita recuperación con correo de un usuario activo | Recibe un enlace y puede definir una clave nueva e iniciar sesión | RF-45, RF-47, RNF-16 |
+| CL-25 | Solicita recuperación con correo no registrado | Ve el mismo mensaje genérico; no se revela si el correo existe | RF-46 |
+| CL-26 | Abre enlace vencido (>1 h) o ya usado | Se rechaza el cambio y se indica solicitar uno nuevo | RF-48, RNF-16 |
+| CL-27 | Usuario existente sin correo cargado | No puede recuperar por correo hasta que el Administrador le registre un correo; el login normal sigue funcionando | RF-45, RF-49 |
+| CL-28 | El Administrador intenta guardar un usuario sin correo | Se rechaza el cambio y se indica que el correo es obligatorio | RF-49 |
 
 ## 8. Criterios de aceptación
 
@@ -196,7 +213,11 @@ Reglas de identidad:
 - **CA-24:** Una sesión se cierra automáticamente a las 8 horas de su inicio.
 - **CA-25:** Detrás del servicio que publica la aplicación, la auditoría registra la IP de origen de la persona.
 - **CA-26:** Al décimo fallo de ingreso desde una misma IP en 15 minutos, los intentos siguientes se rechazan durante 15 minutos; después se permite volver a intentar.
-- **CA-24:** Si el pedido no se guarda por validación o error, o hay un duplicado sin confirmar, no se abre ninguna ventana nueva y los datos cargados siguen en el formulario.
+- **CA-27:** Si el pedido no se guarda por validación o error, o hay un duplicado sin confirmar, no se abre ninguna ventana nueva y los datos cargados siguen en el formulario.
+- **CA-28:** Un usuario activo con correo ficticio solicita recuperar su clave; recibe un enlace, define una clave nueva y puede iniciar sesión con la nueva clave.
+- **CA-29:** Al solicitar recuperación con un correo no registrado, el sistema muestra el mismo mensaje genérico que en el caso exitoso.
+- **CA-30:** Un enlace de recuperación vencido o ya usado no permite cambiar la clave e indica solicitar uno nuevo.
+- **CA-31:** El Administrador no puede guardar un usuario sin correo electrónico.
 
 ## 9. Preguntas abiertas
 

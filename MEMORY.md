@@ -8,7 +8,7 @@ Proyecto: Pedidos de insumos por servicio (reemplazo de aplicación heredada en 
 0 Base · 1 Requisitos · 2 Clarificación · 3 Entrevista técnica · 4 Búsqueda de skills · 5 Arnés completo · 6 Listo
 
 ## Estado
-Actualizado: 2026-11-18.
+Actualizado: 2026-12-11.
 - Spec vigente: `specs/001-mvp/` con `spec.md`, `plan.md` y `tasks.md` completos.
 - Implementación: T1 a T38 cerradas; Etapa 1 (base separada con Compose) completa; T35 agrega la IP de origen detrás del proxy interno, T36 la sesión absoluta de 8 horas, T37 el bloqueo de 10 fallos por IP y T38 la documentación y verificación. La Etapa 1 (T30–T33) se commitea el 2026-11-12; T34 agrega solo el registro de la verificación. El SSO y Active Directory quedaron descartados el 2026-11-12.
 - Imagen Docker: `pedidos-web` construida el 2026-11-12 sin MariaDB ni `cron`; Compose levanta `db` (MariaDB 11.8) y `web`, aplica migraciones y responde `/login` en local. Reinicio en frío y reinicio de `web` verificados; el volumen `pedidos_datos_mariadb` conserva los datos.
@@ -17,7 +17,8 @@ Actualizado: 2026-11-18.
 - Documentación y versión: README, `.env.example`, puesta en marcha, despliegue, respaldo, changelog y `VERSION` actualizados a `1.5` para el endurecimiento del acceso (T38) y la copia externa de respaldos. Constitución y `AGENTS.md` actualizados con aprobación del Responsable técnico.
 - Seguridad: revisión pre-despliegue del 2026-11-12 sin fallas de código; TLS decidido sin habilitar (HTTP solo en red interna/VPN, riesgo aceptado); sesión de 8 horas, IP de origen detrás del proxy interno y bloqueo de 10 fallos por IP implementados y documentados (RNF-13 a RNF-15). La copia externa de respaldos la administra Dokploy y debe configurarse y verificarse en el servidor.
 - Skills: 9 instaladas en `.agents/skills/` y revisadas en la Etapa 4.
-- Próximo paso: despliegue en el servidor interno con Dokploy. La copia externa de respaldos la administra Dokploy; falta configurarla y probar la restauración desde esa copia. El SSO y la integración con Active Directory quedaron descartados el 2026-11-12; se mantiene el login local.
+- Cambio en curso (aprobado en spec 2026-12-11): recuperación de clave por correo (enlace de restablecimiento), correo obligatorio en usuarios (RF-45 a RF-49, RNF-16, RNF-17, CL-24 a CL-28, CA-28 a CA-31). SMTP confirmado: Gmail `smtp.gmail.com:587` STARTTLS, remitente `hospitaldhp@gmail.com`, autenticación sí (clave como secreto). Falta plan/tareas e implementación.
+- Próximo paso: plan y tareas del cambio de recuperación de clave por correo (luego implementación TDD). En paralelo sigue pendiente el despliegue en Dokploy y la copia externa de respaldos.
 - Mudanza a la computadora nueva: el repositorio está en `D:\PYTHON\APP HOSPITAL\Pedidos`; Git y su integridad se verificaron. Python host es 3.15.2 (no se necesita para el flujo Compose); Docker Desktop 29.9.3 y Compose 5.5.1 responden. Al iniciar el proyecto Compose predeterminado se encontró un volumen existente, cuyas credenciales no coinciden con las nuevas del `.env`; se detuvieron esos contenedores sin borrar el volumen. La aplicación está corriendo y saludable en el proyecto aislado `pedidos-mudanza`, con un volumen nuevo `pedidos-mudanza_datos_mariadb`; usar `docker compose -p pedidos-mudanza ...` para administrarlo. `/login` respondió HTTP 200; Ruff pasó; las 316 pruebas pasaron usando SQLite aislada; `makemigrations --check` no detectó cambios. Tras regenerar la persona usuaria `DJANGO_SECRET_KEY` localmente y recrear solo `web`, `check --deploy` pasó sin advertencias. No se leyó ni modificó `.env`, no se restauró ni importó ninguna base, y el contenido de los volúmenes preexistentes sigue sin inspeccionar.
 - Verificación funcional en la compu nueva (2026-11-18): Docker Desktop se reinició y los contenedores `pedidos-mudanza` volvieron a estar healthy. `/login` respondió 200 y el recorrido completo con datos ficticios, dentro de una transacción revertida, pasó 17/17: alta de pedido con insumo, PDF FG-68 `inline`, Excel de pedido y de consulta, permisos por servicio y de Compras, y acceso del rol Administrador al panel. La única comprobación que se ajustó fue la de "mismo PDF": la spec exige la misma URL del pedido, no bytes idénticos, porque el FG-68 lleva una línea "Impreso" con hora actual. Se generó y validó `respaldos/pedidos-2026-11-18_115606.sql.gz` con `scripts/respaldo-host.sh` apuntando al proyecto aislado. Checks de cierre en contenedor: 316 pruebas OK, Ruff sin hallazgos, `makemigrations --check` sin cambios y `check --deploy` sin advertencias. No se importaron ni borraron datos y los conteos de la base aislada quedaron iguales.
 
@@ -37,6 +38,7 @@ Actualizado: 2026-11-18.
 2026-11-17 · Mudanza de la computadora de desarrollo: continuar con Docker Compose/MariaDB; aplazar la decisión sobre datos iniciales · aprobada por el Solicitante en conversación
 2026-11-17 · Mudanza de la computadora de desarrollo: conservar el volumen MariaDB existente y usar proyecto Compose aislado para validar la aplicación; no importar datos · aprobada por el Solicitante al continuar la mudanza
 2026-11-17 · Mudanza de la computadora de desarrollo: regeneración local de `DJANGO_SECRET_KEY`; `check --deploy` validado · confirmada por el Solicitante en conversación
+2026-12-11 · Enmienda 001-mvp (recuperación de clave por correo, email obligatorio en usuarios) · spec aprobada por el Solicitante en conversación
 
 ## Decisiones
 - El pedido pertenece al **servicio**, no a la persona; la gente rota de servicio y el historial se conserva.
@@ -87,6 +89,7 @@ Actualizado: 2026-11-18.
 En esas áreas rige solo la constitución.
 
 ## Cambios de requisitos
+2026-12-11 · 001-mvp · Enmienda aprobada: recuperación de clave por correo con enlace de un solo uso (1 h), email obligatorio en usuarios, y configuración SMTP por variables de entorno (Gmail `smtp.gmail.com:587`, STARTTLS, remitente `hospitaldhp@gmail.com`, clave como secreto). Agregados RF-45 a RF-49, RNF-16, RNF-17, CL-24 a CL-28, CA-28 a CA-31; ajustados RF-01, RF-41 y secciones 2/3/4.
 2026-11-13 · 001-mvp · RNF-13, RNF-14 y RNF-15 agregados: sesión de 8 horas, IP de origen auditada detrás del proxy interno y bloqueo de 10 fallos por IP en 15 minutos (T35–T38).
 2026-11-12 · 001-mvp · Q8 actualizada: la base MariaDB pasa a un contenedor separado del servicio web con Compose, volumen persistente y respaldo desde el host (T30–T34). El 2026-11-12 se descartó el SSO/AD y se mantiene el login local de Django.
 2026-11-10 · 001-mvp · RF-45 reescrito y RF-46 agregado: al guardar, el PDF se abre en una ventana nueva y el formulario queda vacío con aviso; si falla o hay duplicado sin confirmar no se abre ventana y se conservan los datos (T29).
