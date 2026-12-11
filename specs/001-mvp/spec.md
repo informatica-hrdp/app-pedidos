@@ -66,15 +66,15 @@ Reglas de identidad:
 - **RF-02:** SI las credenciales son inválidas o el usuario está inhabilitado, ENTONCES EL SISTEMA negará el acceso y mostrará un mensaje que no distinga entre usuario inexistente y clave incorrecta.
 - **RF-03:** EL SISTEMA permitirá el acceso únicamente a usuarios habilitados para el módulo de pedidos.
 - **RF-04:** CUANDO la persona cierre sesión, EL SISTEMA cerrará la sesión y volverá a la pantalla de inicio de sesión.
+- **RF-05:** SI una persona sin sesión intenta acceder a una función, ENTONCES EL SISTEMA la enviará al inicio de sesión o negará la operación, según se trate de una pantalla o de una operación de datos.
 
 ### Recuperación de clave
 
-- **RF-45:** CUANDO una persona solicite restablecer su clave e indique un correo electrónico, EL SISTEMA enviará a esa dirección un enlace de un solo uso para definir una clave nueva, si existe un usuario activo con ese correo.
-- **RF-46:** SI el correo indicado no corresponde a un usuario activo, ENTONCES EL SISTEMA mostrará el mismo mensaje genérico que en el caso exitoso, sin revelar si el correo está registrado.
-- **RF-47:** CUANDO la persona abra un enlace de restablecimiento válido y no vencido, EL SISTEMA le permitirá definir una clave nueva y luego iniciar sesión con ella.
-- **RF-48:** SI el enlace de restablecimiento es inválido, ya fue usado o está vencido, ENTONCES EL SISTEMA rechazará el cambio e indicará que solicite uno nuevo.
-- **RF-49:** SI se intenta crear o modificar un usuario sin correo electrónico, ENTONCES EL SISTEMA rechazará el cambio e indicará que el correo es obligatorio.
-- **RF-05:** SI una persona sin sesión intenta acceder a una función, ENTONCES EL SISTEMA la enviará al inicio de sesión o negará la operación, según se trate de una pantalla o de una operación de datos.
+- **RF-47:** CUANDO una persona solicite restablecer su clave e indique un correo electrónico, EL SISTEMA enviará a esa dirección un enlace de un solo uso para definir una clave nueva, si existe un usuario activo con ese correo.
+- **RF-48:** SI el correo indicado no corresponde a un usuario activo, ENTONCES EL SISTEMA mostrará el mismo mensaje genérico que en el caso exitoso, sin revelar si el correo está registrado.
+- **RF-49:** CUANDO la persona abra un enlace de restablecimiento válido y no vencido, EL SISTEMA le permitirá definir una clave nueva y luego iniciar sesión con ella.
+- **RF-50:** SI el enlace de restablecimiento es inválido, ya fue usado o está vencido, ENTONCES EL SISTEMA rechazará el cambio e indicará que solicite uno nuevo.
+- **RF-51:** SI se intenta crear o modificar un usuario sin correo electrónico, ENTONCES EL SISTEMA rechazará el cambio e indicará que el correo es obligatorio.
 
 ### Carga del pedido
 
@@ -179,11 +179,11 @@ Reglas de identidad:
 | CL-21 | Hay un ingreso exitoso antes de llegar a 10 fallos | El conteo de fallos de esa IP se reinicia | RNF-15 |
 | CL-22 | La solicitud llega a través del servicio que publica la aplicación | La auditoría registra la IP de origen de la persona, no la del servicio | RNF-14 |
 | CL-23 | La sesión alcanza las 8 horas | La sesión se cierra y la persona vuelve al inicio de sesión | RNF-13 |
-| CL-24 | Solicita recuperación con correo de un usuario activo | Recibe un enlace y puede definir una clave nueva e iniciar sesión | RF-45, RF-47, RNF-16 |
-| CL-25 | Solicita recuperación con correo no registrado | Ve el mismo mensaje genérico; no se revela si el correo existe | RF-46 |
-| CL-26 | Abre enlace vencido (>1 h) o ya usado | Se rechaza el cambio y se indica solicitar uno nuevo | RF-48, RNF-16 |
-| CL-27 | Usuario existente sin correo cargado | No puede recuperar por correo hasta que el Administrador le registre un correo; el login normal sigue funcionando | RF-45, RF-49 |
-| CL-28 | El Administrador intenta guardar un usuario sin correo | Se rechaza el cambio y se indica que el correo es obligatorio | RF-49 |
+| CL-24 | Solicita recuperación con correo de un usuario activo | Recibe un enlace y puede definir una clave nueva e iniciar sesión | RF-47, RF-49, RNF-16 |
+| CL-25 | Solicita recuperación con correo no registrado | Ve el mismo mensaje genérico; no se revela si el correo existe | RF-48 |
+| CL-26 | Abre enlace vencido (>1 h) o ya usado | Se rechaza el cambio y se indica solicitar uno nuevo | RF-50, RNF-16 |
+| CL-27 | Usuario existente sin correo cargado | No puede recuperar por correo hasta que el Administrador le registre un correo; el login normal sigue funcionando | RF-47, RF-51 |
+| CL-28 | El Administrador intenta guardar un usuario sin correo | Se rechaza el cambio y se indica que el correo es obligatorio | RF-51 |
 
 ## 8. Criterios de aceptación
 

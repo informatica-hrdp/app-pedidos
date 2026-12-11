@@ -1,8 +1,8 @@
 # Plan 001 — MVP: Pedidos de insumos por servicio
 
-Spec: `specs/001-mvp/spec.md` (42 RF, 15 RNF)
+Spec: `specs/001-mvp/spec.md` (51 RF, 17 RNF; enmienda recuperación de clave aprobada 2026-12-11)
 Stack: Python + Django + MariaDB, Docker Compose con `web` y `db` separados, Dokploy
-Estado: borrador para revisión crítica
+Estado: vigente (enmienda de recuperación de clave en planificación)
 
 ## 1. Componentes y archivos
 
@@ -250,6 +250,10 @@ Revisión con `django-security-review` aplicada al diseño:
 | RNF-13 | `config/settings.py`, `cuentas/middleware.py` |
 | RNF-14 | `cuentas/seguridad.py`, `cuentas/signals.py`, `config/settings.py` (`PEDIDOS_CONFIAR_PROXY`) |
 | RNF-15 | `cuentas/seguridad.py`, `cuentas/views.py`, `RegistroAcceso` |
+| RF-47 a RF-50 | `config/urls.py`, `templates/registration/*`, `config/settings.py` (email/reset timeout) |
+| RF-51, RF-41 | `cuentas/admin.py`, `cuentas/forms.py` (o validación en admin) |
+| RNF-16 | `config/settings.py` (`PASSWORD_RESET_TIMEOUT`), vistas built-in de Django |
+| RNF-17 | `config/settings.py`, `.env.example`, `docker-compose.yml`, docs de despliegue |
 
 ## 10. Riesgos y puntos a resolver antes de las tareas
 
@@ -261,3 +265,83 @@ Revisión con `django-security-review` aplicada al diseño:
 5. **Tailwind compilado:** requiere un paso de compilación en desarrollo; se versiona el CSS resultante.
 6. **Listado de usuarios inicial:** no está disponible; se cargan a mano por el admin.
 7. **Observación por insumo concatenada:** la descripción guardada queda como copia del momento de la carga; no se actualiza si cambia el catálogo.
+
+## 11. Enmienda 2026-12-11: recuperación de clave por correo
+
+### 1. Componentes y archivos
+
+| Componente | Archivos | Responsabilidad |
+|-----------|----------|-----------------|
+| Configuración de correo | `config/settings.py`, `.env.example`, `docker-compose.yml` | SMTP por variables de entorno; timeout de reset 1 h; backend de consola en desarrollo |
+| URLs de recuperación | `config/urls.py` | Rutas `password_reset/*` usando vistas built-in de Django |
+| Plantillas | `templates/registration/password_reset_form.html`, `password_reset_done.html`, `password_reset_confirm.html`, `password_reset_complete.html`, `password_reset_email.html`, `password_reset_subject.txt` | Flujo en español, coherente con la UI existente |
+| Login | `templates/registration/login.html` (o plantilla actual de login) | Enlace “Olvidé mi clave” |
+| Administración de usuarios | `cuentas/admin.py` (y `cuentas/forms.py` si hace falta) | Email obligatorio al crear/editar usuarios |
+| Pruebas | `cuentas/tests/` | Solicitud de reset, mensaje genérico, enlace válido/vencido/usado, email obligatorio |
+| Docs | `README.md`, `docs/despliegue-servidor-interno.md`, `docs/puesta-en-marcha.md` | Variables SMTP y nota operativa |
+
+### 2. Modelo de datos
+
+- Sin cambio de esquema. `Usuario` ya hereda `email` de `AbstractUser`.
+- Se mantiene `email` en DB como permite AbstractUser (compatibilidad con usuarios existentes); la obligatoriedad se enforce en admin/form (RF-49). No se fuerza unicidad en esta enmienda (Django no la exige por defecto; la recuperación usa el correo indicado y el mensaje es genérico).
+- Usuarios existentes sin correo: siguen pudiendo iniciar sesión; no podrán recuperar clave hasta que el Administrador cargue su correo (CL-27).
+
+### 3. Lógica de negocio
+
+- Se usa la lógica built-in de Django (`PasswordResetForm`, tokens de `PasswordResetTokenGenerator`, vistas de auth). No se implementa lógica propia de tokens.
+- `PASSWORD_RESET_TIMEOUT = 3600` (1 hora, RNF-16).
+- `PasswordResetForm` de Django envía solo a usuarios activos con contraseña usable y la vista muestra siempre la misma página de “hecho”, lo que cumple RF-45/RF-46 (sin enumeración).
+
+### 4. Flujo / interfaz
+
+1. Login muestra enlace “¿Olvidaste tu clave?”.
+2. Formulario pide correo y muestra mensaje genérico al enviar.
+3. Si existe usuario activo con ese correo, Django envía mail con enlace de un solo uso.
+4. El enlace abre formulario de nueva clave; al confirmar, redirige a “clave cambiada” y permite iniciar sesión.
+5. Enlace inválido/vencido/usado: pantalla de error con opción de solicitar uno nuevo.
+
+### 5. Seguridad, permisos y auditoría
+
+- Recuperación accesible sin sesión (solo esas rutas públicas); el resto sigue protegido.
+- No se revela si el correo existe (RF-46).
+- Token de un solo uso y vencimiento 1 h (RNF-16, built-in Django).
+- No registrar correos, claves ni enlaces en logs (RNF-03, RNF-16).
+- SMTP con TLS (STARTTLS) y credenciales por variables de entorno/secretos; nunca en repo.
+- CSRF en formularios POST (built-in templates).
+- Admin sigue restringido a rol Administrador; email obligatorio al guardar usuario (RF-49).
+- Datos personales: correos reales solo en producción; en tests usar `@example.com`.
+
+### 6. Decisiones
+
+- **Django auth views built-in** (elegido) vs. flujo propio. Alternativa descartada: implementar tokens/envío manual (más código y riesgo). Justificación: simplicidad y seguridad probada.
+- **Email obligatorio en form/admin, no constraint DB nueva** (elegido) vs. `email` NOT NULL/unique con migración. Alternativa descartada: migración forzada que rompe usuarios existentes sin correo. Justificación: compatibilidad con CL-27 y decisión aprobada.
+- **Backend SMTP configurable por env; consola en desarrollo** (elegido) vs. SMTP fijo. Justificación: evita envíos reales en dev/tests y permite Gmail/otro SMTP.
+- **Gmail SMTP** confirmado por el Solicitante: `smtp.gmail.com:587`, STARTTLS, remitente `hospitaldhp@gmail.com`, auth sí; clave como secreto. Requiere salida a Internet desde el servidor.
+
+### 7. Configuración (variables nuevas)
+
+- `EMAIL_BACKEND` (default `django.core.mail.backends.console.EmailBackend` en dev; SMTP en prod)
+- `EMAIL_HOST` (default `smtp.gmail.com`)
+- `EMAIL_PORT` (default `587`)
+- `EMAIL_HOST_USER` (default `hospitaldhp@gmail.com`)
+- `EMAIL_HOST_PASSWORD` (secreto, vacío por defecto)
+- `EMAIL_USE_TLS` (default `1`)
+- `EMAIL_USE_SSL` (default `0`)
+- `DEFAULT_FROM_EMAIL` (default `hospitaldhp@gmail.com`)
+- `PASSWORD_RESET_TIMEOUT` fijo en settings a `3600` (no secreto).
+
+### 8. Estrategia de tests
+
+- `cuentas/tests/`: solicitud de reset para usuario activo con email ficticio genera mail (mail.outbox / backend locmem); correo inexistente responde igual y no envía mail; enlace válido permite cambiar clave e iniciar sesión; enlace inválido/vencido/usado es rechazado; usuario sin email no recibe mail.
+- `cuentas/tests/`: admin/form rechaza usuario sin email (RF-49).
+- Pruebas con emails ficticios (`usuario@example.com`), sin credenciales reales.
+- Regresión: login/logout existente sigue pasando.
+
+### 9. Trazabilidad
+
+| Requisito | Tarea |
+|-----------|-------|
+| RF-47, RF-48, RF-49, RF-50, RNF-16 | T39, T41 |
+| RF-51, RF-41 | T40 |
+| RNF-17 | T39, T42 |
+| CL-24..CL-28, CA-28..CA-31 | T40, T41 |

@@ -207,6 +207,29 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Ejecutar `python manage.py test`, `ruff check .`, `makemigrations --check` y `check --deploy` con el perfil de producción.
   - Hecho cuando: la suite y el lint pasan, no hay migraciones pendientes y la documentación coincide con el comportamiento.
 
+## Enmienda 2026-12-11: recuperación de clave por correo (spec aprobada)
+
+- [ ] **T39. Configuración de correo y rutas de recuperación.** RNF-17, RF-47
+  - Agregar settings SMTP por variables de entorno (`EMAIL_*`, `DEFAULT_FROM_EMAIL`) con backend de consola por defecto en desarrollo y SMTP en producción; fijar `PASSWORD_RESET_TIMEOUT=3600`.
+  - Agregar rutas `password_reset/` (solicitud, hecho, confirmar `<uidb64>/<token>`, completo) en `config/urls.py` usando vistas built-in de Django.
+  - Actualizar `.env.example` y `docker-compose.yml` con las variables nuevas (sin secretos).
+  - Hecho cuando: las rutas responden y la configuración se lee por entorno; tests de configuración/rutas pasan.
+
+- [ ] **T40. Email obligatorio en administración de usuarios.** RF-41, RF-51
+  - Hacer obligatorio el email en el alta/edición de usuarios en admin (formulario), con mensaje claro.
+  - Probar: crear/editar usuario sin email falla; con email ficticio guarda; usuario existente sin email puede seguir iniciando sesión (sin migración destructiva).
+  - Hecho cuando: los tests pasan y el admin no permite guardar usuarios sin correo.
+
+- [ ] **T41. Plantillas y flujo de restablecimiento de clave.** RF-47, RF-48, RF-49, RF-50, RNF-16
+  - Agregar plantillas en español para solicitar correo, mensaje genérico enviado, ingresar nueva clave, enlace inválido/vencido y clave cambiada; agregar enlace “Olvidé mi clave” en el login.
+  - Probar con `mail.outbox`: usuario activo con correo ficticio recibe enlace; correo no registrado muestra el mismo mensaje y no envía mail; enlace válido permite cambiar clave e iniciar sesión; enlace inválido/vencido/usado se rechaza.
+  - Hecho cuando: los tests pasan y el flujo completo funciona sin revelar existencia de usuarios.
+
+- [ ] **T42. Documentación y verificación del cambio.** RNF-17
+  - Actualizar README, `docs/despliegue-servidor-interno.md` y `docs/puesta-en-marcha.md` con variables SMTP, remitente y nota de contraseña de aplicación (secreto).
+  - Ejecutar `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check`.
+  - Hecho cuando: tests/lint/check pasan y la documentación coincide con la configuración.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -252,3 +275,10 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RNF-13 | T36, T38 |
 | RNF-14 | T35, T38 |
 | RNF-15 | T37, T38 |
+| RF-47 | T39, T41 |
+| RF-48 | T41 |
+| RF-49 | T41 |
+| RF-50 | T41 |
+| RF-51 | T40 |
+| RNF-16 | T41 |
+| RNF-17 | T39, T42 |
