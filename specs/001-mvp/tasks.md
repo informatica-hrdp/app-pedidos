@@ -215,7 +215,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Actualizar `.env.example` y `docker-compose.yml` con las variables nuevas (sin secretos).
   - Hecho cuando: las rutas responden y la configuración se lee por entorno; tests de configuración/rutas pasan.
 
-- [ ] **T40. Email obligatorio en administración de usuarios.** RF-41, RF-51
+- [x] **T40. Email obligatorio en administración de usuarios.** RF-41, RF-51
   - Hacer obligatorio el email en el alta/edición de usuarios en admin (formulario), con mensaje claro.
   - Probar: crear/editar usuario sin email falla; con email ficticio guarda; usuario existente sin email puede seguir iniciando sesión (sin migración destructiva).
   - Hecho cuando: los tests pasan y el admin no permite guardar usuarios sin correo.

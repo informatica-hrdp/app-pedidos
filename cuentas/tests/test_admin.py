@@ -72,6 +72,7 @@ class AltaUsuarioTests(AdminBase):
         self.entrar()
         datos = {
             "username": "persona.nueva",
+            "email": "persona.nueva@example.com",
             "password1": "clave-ficticia-02",
             "password2": "clave-ficticia-02",
             "servicio": self.servicio.pk,
@@ -80,6 +81,7 @@ class AltaUsuarioTests(AdminBase):
         self.assertEqual(respuesta.status_code, 302)
         nuevo = Usuario.objects.get(username="persona.nueva")
         self.assertEqual(nuevo.servicio, self.servicio)
+        self.assertEqual(nuevo.email, "persona.nueva@example.com")
         registro = LogEntry.objects.get(object_id=str(nuevo.pk), action_flag=ADDITION)
         self.assertEqual(registro.user, self.persona)
 
