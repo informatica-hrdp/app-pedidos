@@ -209,7 +209,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 
 ## Enmienda 2026-12-11: recuperación de clave por correo (spec aprobada)
 
-- [ ] **T39. Configuración de correo y rutas de recuperación.** RNF-17, RF-47
+- [x] **T39. Configuración de correo y rutas de recuperación.** RNF-17, RF-47
   - Agregar settings SMTP por variables de entorno (`EMAIL_*`, `DEFAULT_FROM_EMAIL`) con backend de consola por defecto en desarrollo y SMTP en producción; fijar `PASSWORD_RESET_TIMEOUT=3600`.
   - Agregar rutas `password_reset/` (solicitud, hecho, confirmar `<uidb64>/<token>`, completo) en `config/urls.py` usando vistas built-in de Django.
   - Actualizar `.env.example` y `docker-compose.yml` con las variables nuevas (sin secretos).
