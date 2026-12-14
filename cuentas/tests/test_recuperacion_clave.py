@@ -1,8 +1,13 @@
-﻿"""Pruebas de configuración y rutas de recuperación de clave (T39)."""
+﻿"""Pruebas de recuperación de clave (T39/T41)."""
+
+import re
 
 from django.conf import settings
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
+
+from cuentas.models import Servicio, Usuario
 
 
 class ConfiguracionCorreoTests(TestCase):
@@ -41,3 +46,84 @@ class RutasRecuperacionClaveTests(TestCase):
     def test_pantalla_de_restablecimiento_completo_es_publica(self):
         respuesta = self.client.get(reverse("password_reset_complete"))
         self.assertEqual(respuesta.status_code, 200)
+
+
+class FlujoRecuperacionClaveTests(TestCase):
+    def setUp(self):
+        self.servicio = Servicio.objects.create(nombre="Servicio Prueba")
+        self.persona = Usuario.objects.create_user(
+            username="persona.prueba",
+            email="persona.prueba@example.com",
+            password="clave-ficticia-01",
+            servicio=self.servicio,
+        )
+
+    def test_solicitud_con_correo_activo_envia_enlace_y_redirige(self):
+        respuesta = self.client.post(
+            reverse("password_reset"), {"email": "persona.prueba@example.com"}
+        )
+        self.assertRedirects(respuesta, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        mensaje = mail.outbox[0]
+        self.assertIn("persona.prueba@example.com", mensaje.to)
+        self.assertIn("/reset/", mensaje.body)
+
+    def test_solicitud_con_correo_inexistente_muestra_mismo_mensaje_y_no_envia(self):
+        respuesta = self.client.post(
+            reverse("password_reset"), {"email": "nadie@example.com"}
+        )
+        self.assertRedirects(respuesta, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_solicitud_con_usuario_inactivo_no_envia_correo(self):
+        Usuario.objects.create_user(
+            username="persona.inactiva",
+            email="inactiva@example.com",
+            password="clave-ficticia-01",
+            is_active=False,
+        )
+        respuesta = self.client.post(
+            reverse("password_reset"), {"email": "inactiva@example.com"}
+        )
+        self.assertRedirects(respuesta, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def _obtener_url_restablecimiento(self):
+        self.client.post(reverse("password_reset"), {"email": "persona.prueba@example.com"})
+        cuerpo = mail.outbox[0].body
+        coincidencia = re.search(r"http://testserver(/reset/[^\s]+)", cuerpo)
+        self.assertIsNotNone(coincidencia)
+        return coincidencia.group(1)
+
+    def test_enlace_valido_permite_definir_clave_nueva_e_iniciar_sesion(self):
+        url = self._obtener_url_restablecimiento()
+        respuesta = self.client.get(url)
+        # Django redirige al formulario con token en sesión
+        self.assertEqual(respuesta.status_code, 302)
+        url_confirmacion = respuesta["Location"]
+        respuesta = self.client.post(
+            url_confirmacion,
+            {
+                "new_password1": "clave-nueva-ficticia-02",
+                "new_password2": "clave-nueva-ficticia-02",
+            },
+        )
+        self.assertRedirects(respuesta, reverse("password_reset_complete"))
+        self.client.logout()
+        ingreso = self.client.post(
+            reverse("login"),
+            {"username": "persona.prueba", "password": "clave-nueva-ficticia-02"},
+        )
+        self.assertEqual(ingreso.status_code, 302)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_enlace_invalido_muestra_mensaje_y_no_permite_cambiar_clave(self):
+        respuesta = self.client.get("/reset/Mg/token-invalido/")
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "no es válido")
+        self.assertContains(respuesta, reverse("password_reset"))
+
+    def test_login_muestra_enlace_para_olvidar_clave(self):
+        respuesta = self.client.get(reverse("login"))
+        self.assertContains(respuesta, reverse("password_reset"))
+        self.assertContains(respuesta, "Olvidé mi clave")

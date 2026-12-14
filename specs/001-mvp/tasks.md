@@ -220,7 +220,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar: crear/editar usuario sin email falla; con email ficticio guarda; usuario existente sin email puede seguir iniciando sesión (sin migración destructiva).
   - Hecho cuando: los tests pasan y el admin no permite guardar usuarios sin correo.
 
-- [ ] **T41. Plantillas y flujo de restablecimiento de clave.** RF-47, RF-48, RF-49, RF-50, RNF-16
+- [x] **T41. Plantillas y flujo de restablecimiento de clave.** RF-47, RF-48, RF-49, RF-50, RNF-16
   - Agregar plantillas en español para solicitar correo, mensaje genérico enviado, ingresar nueva clave, enlace inválido/vencido y clave cambiada; agregar enlace “Olvidé mi clave” en el login.
   - Probar con `mail.outbox`: usuario activo con correo ficticio recibe enlace; correo no registrado muestra el mismo mensaje y no envía mail; enlace válido permite cambiar clave e iniciar sesión; enlace inválido/vencido/usado se rechaza.
   - Hecho cuando: los tests pasan y el flujo completo funciona sin revelar existencia de usuarios.
