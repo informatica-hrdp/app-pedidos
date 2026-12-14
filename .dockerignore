@@ -17,6 +17,10 @@ staticfiles
 # Respaldos locales (pueden contener datos)
 respaldos
 
+# Planillas del SIDICO: se cargan por la interfaz, no van en la imagen.
+*.xls
+*.xlsx
+
 # Secretos: nunca copiar el .env heredado ni variantes locales.
 .env
 .env.*
