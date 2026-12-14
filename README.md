@@ -18,6 +18,7 @@ Aplicación web para que los servicios de la institución carguen pedidos de ins
 - El catálogo SIDICO lo importa únicamente Compras desde un archivo `.xlsx` o `.xls` de hasta 20 MB; el reemplazo es total y atómico. Un archivo inválido conserva el catálogo anterior.
 - Exportaciones: Excel con el modelo de cotización y PDF con el formato institucional FG-68.
 - Al guardar un pedido, su PDF se abre en una ventana nueva para descargarlo o imprimirlo; la pestaña de carga queda vacía con el aviso "Pedido guardado", lista para cargar otro pedido.
+- Recuperación de clave por correo: el usuario solicita un enlace de restablecimiento (válido por 1 hora). El correo del usuario es obligatorio.
 
 ## Roles
 
@@ -27,7 +28,7 @@ Aplicación web para que los servicios de la institución carguen pedidos de ins
 | Compras | Importa el catálogo, carga pedidos eligiendo el servicio destinatario y consulta/exporta los pedidos de todos los servicios. |
 | Servicio | Carga pedidos y consulta/exporta únicamente los pedidos de su servicio. |
 
-Los usuarios se crean y modifican desde el panel de administración. Un administrador debe estar activo, ser `is_staff` y pertenecer al grupo `Administrador`. El grupo recibe todos los permisos en cada `migrate`.
+Los usuarios se crean y modifican desde el panel de administración. Cada usuario debe tener correo electrónico (obligatorio, se usa para recuperar la clave). Un administrador debe estar activo, ser `is_staff` y pertenecer al grupo `Administrador`. El grupo recibe todos los permisos en cada `migrate`.
 
 ## Arranque local
 
@@ -89,6 +90,14 @@ En producción no se versiona un archivo `.env`: las variables se cargan en el e
 | `PEDIDOS_PUERTO` | No | `8000` | Puerto del host que publica el servicio `web`. |
 | `PEDIDOS_RESPALDOS_DIR` | No | `respaldos/` | Carpeta del host donde se guardan los respaldos. |
 | `PEDIDOS_RETENCION_DIAS` | No | `7` | Días de respaldos que se conservan. |
+| `EMAIL_BACKEND` | No | Consola en desarrollo; SMTP en Compose | Backend de correo. En producción usar `django.core.mail.backends.smtp.EmailBackend`. |
+| `EMAIL_HOST` | No | `smtp.gmail.com` | Servidor SMTP para recuperación de clave. |
+| `EMAIL_PORT` | No | `587` | Puerto SMTP. |
+| `EMAIL_HOST_USER` | No | `hospitaldhp@gmail.com` | Usuario SMTP/remitente. |
+| `EMAIL_HOST_PASSWORD` | Sí (si se usa recuperación) | Vacío | Contraseña de aplicación SMTP. Cargar como secreto; no versionar. |
+| `EMAIL_USE_TLS` | No | `1` | TLS (STARTTLS) para SMTP. |
+| `EMAIL_USE_SSL` | No | `0` | SSL para SMTP (alternativa a TLS). |
+| `DEFAULT_FROM_EMAIL` | No | `hospitaldhp@gmail.com` | Remitente de los correos. |
 
 No leer, copiar ni versionar claves reales. La configuración de esta aplicación se define por variables de entorno; no usar el `.env` heredado de la aplicación anterior.
 

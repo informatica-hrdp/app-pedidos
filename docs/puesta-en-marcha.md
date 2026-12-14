@@ -30,6 +30,12 @@ Para el caso concreto de un servidor interno con repositorio Git privado, ver [`
 | `PEDIDOS_DB_PORT` | No | `3306` |
 | `PEDIDOS_PUERTO` | No | `8000`; puerto del host que publica `web` |
 | `DJANGO_DEBUG` | No | `0` (el servicio `web` ya lo define) |
+| `EMAIL_HOST` | No | `smtp.gmail.com` |
+| `EMAIL_PORT` | No | `587` |
+| `EMAIL_HOST_USER` | No | `hospitaldhp@gmail.com` |
+| `EMAIL_HOST_PASSWORD` | Sí (recuperación) | Contraseña de aplicación de Gmail (secreto) |
+| `EMAIL_USE_TLS` | No | `1` |
+| `DEFAULT_FROM_EMAIL` | No | `hospitaldhp@gmail.com` |
 
 Generar claves de prueba o producción sin reutilizar las de desarrollo:
 
@@ -81,9 +87,9 @@ docker compose exec -u pedidos web python manage.py shell -c "from django.contri
 Después, desde `/admin/`:
 
 - crear los servicios;
-- crear los usuarios con su servicio asignado;
+- crear los usuarios con su servicio asignado y correo electrónico (obligatorio);
 - asignar los grupos `Administrador`, `Compras` o `Servicio`;
-- verificar que cada usuario tenga un solo servicio.
+- verificar que cada usuario tenga un solo servicio y un correo.
 
 ## 6. Datos iniciales
 

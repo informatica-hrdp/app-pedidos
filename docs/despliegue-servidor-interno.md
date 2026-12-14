@@ -114,6 +114,14 @@ Si el clonado falla, no seguir: es el problema más frecuente (credencial, firew
 | `PEDIDOS_DB_HOST` | `db` (el servicio `web` ya lo define) |
 | `PEDIDOS_DB_PORT` | `3306` |
 | `PEDIDOS_PUERTO` | `8000` |
+| `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
+| `EMAIL_HOST` | `smtp.gmail.com` |
+| `EMAIL_PORT` | `587` |
+| `EMAIL_HOST_USER` | `hospitaldhp@gmail.com` |
+| `EMAIL_HOST_PASSWORD` | Contraseña de aplicación de Gmail (secreto en Dokploy; no versionar) |
+| `EMAIL_USE_TLS` | `1` |
+| `EMAIL_USE_SSL` | `0` |
+| `DEFAULT_FROM_EMAIL` | `hospitaldhp@gmail.com` |
 
 Generar cada clave por separado:
 
@@ -122,6 +130,8 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
 No reutilizar las claves de desarrollo ni guardarlas en el repositorio. Si una clave se filtra, rotarla en Dokploy, redesplegar y volver a crear los usuarios si corresponde.
+
+Para la recuperación de clave, el servidor necesita salida a Internet hacia `smtp.gmail.com:587`. La contraseña SMTP (`EMAIL_HOST_PASSWORD`) debe ser una contraseña de aplicación de Gmail, cargada como secreto.
 
 ## 5. Primer despliegue **[humano]**
 
@@ -152,9 +162,9 @@ docker compose exec -u pedidos web python manage.py shell -c "from django.contri
 Después, desde `/admin/`:
 
 1. Crear los servicios.
-2. Crear los usuarios con su servicio asignado.
+2. Crear los usuarios con su servicio asignado y su correo electrónico (obligatorio).
 3. Asignar los grupos `Administrador`, `Compras` o `Servicio`.
-4. Verificar que cada usuario tenga un solo servicio.
+4. Verificar que cada usuario tenga un solo servicio y un correo válido.
 5. Importar el catálogo SIDICO desde `/catalogo/importar` con un usuario de Compras.
 
 No crear usuarios con las claves de prueba de la máquina de desarrollo.

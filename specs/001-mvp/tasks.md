@@ -225,7 +225,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar con `mail.outbox`: usuario activo con correo ficticio recibe enlace; correo no registrado muestra el mismo mensaje y no envía mail; enlace válido permite cambiar clave e iniciar sesión; enlace inválido/vencido/usado se rechaza.
   - Hecho cuando: los tests pasan y el flujo completo funciona sin revelar existencia de usuarios.
 
-- [ ] **T42. Documentación y verificación del cambio.** RNF-17
+- [x] **T42. Documentación y verificación del cambio.** RNF-17
   - Actualizar README, `docs/despliegue-servidor-interno.md` y `docs/puesta-en-marcha.md` con variables SMTP, remitente y nota de contraseña de aplicación (secreto).
   - Ejecutar `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check`.
   - Hecho cuando: tests/lint/check pasan y la documentación coincide con la configuración.
