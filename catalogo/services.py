@@ -18,6 +18,9 @@ COLUMNAS_SIDICO = (
 # La fila 1 del archivo es el encabezado; los datos empiezan en la fila 2.
 PRIMERA_FILA_DE_DATOS = 2
 
+# max_digits=12, decimal_places=2 en Insumo.precio_ref.
+PRECIO_REF_MAXIMO = Decimal("9999999999.99")
+
 
 def validar_columnas(encabezados):
     """Devuelve las columnas del SIDICO que faltan en el archivo."""
@@ -58,13 +61,19 @@ def _normalizar_fila(fila):
         raise ValueError("Falta el código de insumo")
     if not descripcion:
         raise ValueError("Falta la descripción del insumo")
+    precio_ref = _decimal(fila.get("Precio Ref."), "precio de referencia")
+    if abs(precio_ref) > PRECIO_REF_MAXIMO:
+        raise ValueError(
+            f"Precio de referencia fuera de rango para el insumo {insumo}; "
+            f"el máximo es {PRECIO_REF_MAXIMO}."
+        )
     return {
         "insumo": insumo,
         "subins": _entero(fila.get("SubIns."), "subinsumo"),
         "descripcion": descripcion,
         "presentacion": _texto(fila.get("Presentación")),
         "solicitado": _texto(fila.get("Solicitado")),
-        "precio_ref": _decimal(fila.get("Precio Ref."), "precio de referencia"),
+        "precio_ref": precio_ref,
         "estado": _texto(fila.get("Estado")),
     }
 

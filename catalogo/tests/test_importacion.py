@@ -129,6 +129,30 @@ class ImportarCatalogoTests(TestCase):
         self.assertEqual(registro.resultado, ImportacionCatalogo.Resultado.RECHAZADO)
         self.assertIn("fila 3", registro.detalle.lower())
 
+    def test_precio_fuera_de_rango_conserva_el_catalogo_e_indica_fila_y_codigo(self):
+        contenido = crear_xlsx(
+            [
+                fila(insumo="0101"),
+                fila(
+                    insumo="0103",
+                    descripcion="Insumo Prueba Precio",
+                    **{"Precio Ref.": 10000000000},
+                ),
+            ]
+        )
+        respuesta = self.subir(contenido, "sidico-precio.xlsx")
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(Insumo.objects.count(), 1)
+        self.assertTrue(Insumo.objects.filter(pk=self.anterior.pk).exists())
+        registro = ImportacionCatalogo.objects.get()
+        self.assertEqual(registro.resultado, ImportacionCatalogo.Resultado.RECHAZADO)
+        self.assertIn("fila 3", registro.detalle.lower())
+        self.assertIn("0103", registro.detalle)
+        self.assertIn("rango", registro.detalle.lower())
+        pantalla = self.client.get(respuesta["Location"])
+        self.assertContains(pantalla, "fila 3")
+        self.assertContains(pantalla, "0103")
+
     def test_la_importacion_rechazada_queda_con_usuario_y_fecha(self):
         contenido = crear_xlsx([fila()], encabezados=["Insumo", "SubIns."])
         self.subir(contenido, "incompleto.xlsx")

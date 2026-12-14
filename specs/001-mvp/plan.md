@@ -345,3 +345,55 @@ Revisión con `django-security-review` aplicada al diseño:
 | RF-51, RF-41 | T40 |
 | RNF-17 | T39, T42 |
 | CL-24..CL-28, CA-28..CA-31 | T40, T41 |
+
+## 12. Enmienda 2026-12-14: precio de referencia fuera de rango
+
+### 1. Componentes y archivos
+
+| Componente | Archivos | Responsabilidad |
+|-----------|----------|-----------------|
+| Validación del SIDICO | `catalogo/services.py` | Rechazar precios de referencia fuera de rango durante el parseo, con fila y código de insumo |
+| Vista de importación | `catalogo/views.py` | Sin cambios: reutiliza `_detalle_errores` y `_rechazar` para conservar el catálogo y registrar el motivo |
+| Pruebas | `catalogo/tests/test_services.py`, `catalogo/tests/test_importacion.py` | Casos unitarios y de vista con datos ficticios |
+
+### 2. Modelo de datos y cambios de esquema
+
+- Sin cambios de esquema: `Insumo.precio_ref` sigue con `max_digits=12, decimal_places=2`.
+- No se ejecutan migraciones: la validación ocurre antes de guardar.
+
+### 3. Lógica de negocio en funciones puras
+
+- Constante `PRECIO_REF_MAXIMO = Decimal("9999999999.99")` en `catalogo/services.py`.
+- `_normalizar_fila` valida `abs(precio_ref) <= PRECIO_REF_MAXIMO`; si no, lanza `ValueError` con texto que incluye el código de insumo y el límite.
+- `parsear_filas` sigue armando `{"fila": numero, "motivo": ...}`; la vista compone el aviso con “fila N: …” y registra el rechazo.
+
+### 4. Algoritmo principal
+
+1. Leer encabezados/filas y validar columnas (existente).
+2. Normalizar cada fila; si el precio excede el rango, acumular error con fila y código.
+3. Si hay errores, rechazar sin borrar el catálogo anterior y mostrar los primeros errores.
+4. Si no hay errores, reemplazar el catálogo en una transacción (existente).
+
+### 5. Interfaz y flujos
+
+- El mensaje de error de la importación y el registro de auditoría contienen la fila y el código del insumo con precio inválido.
+
+### 6. Seguridad, permisos y auditoría
+
+- Sin cambios: la importación sigue restringida al rol Compras y el rechazo queda registrado con usuario, fecha y hora.
+
+### 7. Decisiones con alternativa descartada
+
+- **Validar en el parseo** (elegido) vs. capturar `DataError` de MariaDB al guardar. Alternativa descartada: depende del motor de base y da un mensaje genérico; la validación pura es portable y testeable.
+- **Mantener el rango actual** (elegido por la persona responsable) vs. ampliar el campo y migrar. Alternativa descartada: aceptaría precios probablemente erróneos y requeriría cambio de esquema.
+
+### 8. Estrategia de tests
+
+- `test_services.py`: precio mayor y menor que el límite producen error con fila y código; precio en el límite se acepta.
+- `test_importacion.py`: archivo `.xlsx` ficticio con precio fuera de rango conserva el catálogo anterior, registra rechazo y muestra fila/código en el detalle.
+
+### 9. Trazabilidad
+
+| Requisito | Tarea |
+|-----------|-------|
+| RF-38, RF-52, RF-53, CL-29, CA-32 | T43 |

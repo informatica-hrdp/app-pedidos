@@ -230,6 +230,13 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Ejecutar `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check`.
   - Hecho cuando: tests/lint/check pasan y la documentación coincide con la configuración.
 
+## Enmienda 2026-12-14: precio de referencia fuera de rango (spec aprobada)
+
+- [x] **T43. Validar rango del precio de referencia e informar fila y código.** RF-38, RF-52, RF-53, CL-29, CA-32
+  - Agregar validación pura en `catalogo/services.py`: precio de referencia con valor absoluto mayor a 9.999.999.999,99 produce error con fila y código de insumo.
+  - Probar en `test_services.py` (límite, fuera de rango positivo y negativo) y en `test_importacion.py` (catálogo anterior intacto, rechazo registrado y detalle con fila/código).
+  - Hecho cuando: los tests pasan, `ruff check .` y `makemigrations --check` están en verde.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -282,3 +289,4 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RF-51 | T40 |
 | RNF-16 | T41 |
 | RNF-17 | T39, T42 |
+| RF-52, RF-53, CL-29, CA-32 | T43 |

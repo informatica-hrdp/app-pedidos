@@ -121,6 +121,8 @@ Reglas de identidad:
 - **RF-38:** SI el archivo no tiene el formato esperado o la importación falla, ENTONCES EL SISTEMA rechazará la operación, conservará el catálogo anterior y avisará el motivo.
 - **RF-39:** SI una persona sin el rol de Compras intenta importar el catálogo, ENTONCES EL SISTEMA negará la operación.
 - **RF-40:** MIENTRAS el catálogo esté vacío, EL SISTEMA informará que no hay insumos disponibles al buscar.
+- **RF-52:** SI el archivo del SIDICO contiene un precio de referencia cuyo valor absoluto supera 9.999.999.999,99, ENTONCES EL SISTEMA rechazará la importación sin modificar el catálogo vigente.
+- **RF-53:** CUANDO EL SISTEMA rechace una importación por precio de referencia fuera de rango, EL SISTEMA informará el número de fila y el código de insumo.
 
 ### Administración
 
@@ -184,6 +186,7 @@ Reglas de identidad:
 | CL-26 | Abre enlace vencido (>1 h) o ya usado | Se rechaza el cambio y se indica solicitar uno nuevo | RF-50, RNF-16 |
 | CL-27 | Usuario existente sin correo cargado | No puede recuperar por correo hasta que el Administrador le registre un correo; el login normal sigue funcionando | RF-47, RF-51 |
 | CL-28 | El Administrador intenta guardar un usuario sin correo | Se rechaza el cambio y se indica que el correo es obligatorio | RF-51 |
+| CL-29 | Archivo del SIDICO con precio de referencia de valor absoluto mayor a 9.999.999.999,99 | Se rechaza, se conserva el catálogo anterior y el aviso indica la fila y el código del insumo | RF-52, RF-53 |
 
 ## 8. Criterios de aceptación
 
@@ -218,6 +221,7 @@ Reglas de identidad:
 - **CA-29:** Al solicitar recuperación con un correo no registrado, el sistema muestra el mismo mensaje genérico que en el caso exitoso.
 - **CA-30:** Un enlace de recuperación vencido o ya usado no permite cambiar la clave e indica solicitar uno nuevo.
 - **CA-31:** El Administrador no puede guardar un usuario sin correo electrónico.
+- **CA-32:** Compras importa un archivo con un precio de referencia fuera de rango; el catálogo anterior sigue disponible y el aviso indica la fila y el código del insumo para corregir el archivo.
 
 ## 9. Preguntas abiertas
 

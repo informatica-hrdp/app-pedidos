@@ -112,6 +112,31 @@ class ParsearFilasTests(SimpleTestCase):
         self.assertEqual(len(errores), 1)
         self.assertIn("precio", errores[0]["motivo"].lower())
 
+    def test_informa_precio_fuera_de_rango_con_fila_y_codigo(self):
+        insumos, errores = parsear_filas(
+            [fila(), fila(**{"Insumo": "0103", "Precio Ref.": 10000000000})]
+        )
+        self.assertEqual(len(insumos), 1)
+        self.assertEqual(len(errores), 1)
+        self.assertEqual(errores[0]["fila"], 3)
+        self.assertIn("0103", errores[0]["motivo"])
+        self.assertIn("rango", errores[0]["motivo"].lower())
+
+    def test_informa_precio_negativo_fuera_de_rango(self):
+        _, errores = parsear_filas(
+            [fila(**{"Insumo": "0104", "Precio Ref.": -10000000000})]
+        )
+        self.assertEqual(len(errores), 1)
+        self.assertIn("0104", errores[0]["motivo"])
+        self.assertIn("rango", errores[0]["motivo"].lower())
+
+    def test_acepta_precio_en_el_limite_del_rango(self):
+        insumos, errores = parsear_filas(
+            [fila(**{"Precio Ref.": Decimal("9999999999.99")})]
+        )
+        self.assertEqual(errores, [])
+        self.assertEqual(insumos[0]["precio_ref"], Decimal("9999999999.99"))
+
     def test_informa_insumo_repetido_en_el_archivo(self):
         insumos, errores = parsear_filas([fila(), fila()])
         self.assertEqual(len(insumos), 1)
