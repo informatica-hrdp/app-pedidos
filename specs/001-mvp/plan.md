@@ -315,19 +315,19 @@ Revisión con `django-security-review` aplicada al diseño:
 
 - **Django auth views built-in** (elegido) vs. flujo propio. Alternativa descartada: implementar tokens/envío manual (más código y riesgo). Justificación: simplicidad y seguridad probada.
 - **Email obligatorio en form/admin, no constraint DB nueva** (elegido) vs. `email` NOT NULL/unique con migración. Alternativa descartada: migración forzada que rompe usuarios existentes sin correo. Justificación: compatibilidad con CL-27 y decisión aprobada.
-- **Backend SMTP configurable por env; consola en desarrollo** (elegido) vs. SMTP fijo. Justificación: evita envíos reales en dev/tests y permite Gmail/otro SMTP.
-- **Gmail SMTP** confirmado por el Solicitante: `smtp.gmail.com:587`, STARTTLS, remitente `hospitaldhp@gmail.com`, auth sí; clave como secreto. Requiere salida a Internet desde el servidor.
+- **Backend SMTP configurable por env; consola en desarrollo** (elegido) vs. SMTP fijo. Justificación: evita envíos reales en dev/tests y permite cambiar el proveedor SMTP por entorno.
+- **SMTP Hotmail/Outlook** confirmado por el Solicitante: `smtp-mail.outlook.com:587`, STARTTLS, remitente `hdp_usuarios@hotmail.com`, auth sí; clave como secreto. Requiere salida a Internet desde el servidor.
 
 ### 7. Configuración (variables nuevas)
 
 - `EMAIL_BACKEND` (default `django.core.mail.backends.console.EmailBackend` en dev; SMTP en prod)
-- `EMAIL_HOST` (default `smtp.gmail.com`)
+- `EMAIL_HOST` (default `smtp-mail.outlook.com`)
 - `EMAIL_PORT` (default `587`)
-- `EMAIL_HOST_USER` (default `hospitaldhp@gmail.com`)
+- `EMAIL_HOST_USER` (default `hdp_usuarios@hotmail.com`)
 - `EMAIL_HOST_PASSWORD` (secreto, vacío por defecto)
 - `EMAIL_USE_TLS` (default `1`)
 - `EMAIL_USE_SSL` (default `0`)
-- `DEFAULT_FROM_EMAIL` (default `hospitaldhp@gmail.com`)
+- `DEFAULT_FROM_EMAIL` (default `hdp_usuarios@hotmail.com`)
 - `PASSWORD_RESET_TIMEOUT` fijo en settings a `3600` (no secreto).
 
 ### 8. Estrategia de tests

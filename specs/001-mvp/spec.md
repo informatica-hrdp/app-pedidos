@@ -152,7 +152,7 @@ Reglas de identidad:
 - **RNF-14 (IP auditada):** el sistema registrará en cada intento de ingreso, exitoso o fallido, la dirección IP de origen de la persona y no la del servicio que publica la aplicación. Verificable comparando el registro con la IP de la máquina de origen.
 - **RNF-15 (límite de intentos):** SI una misma dirección IP acumula 10 intentos de ingreso fallidos en 15 minutos, ENTONCES el sistema rechazará nuevos intentos desde esa IP durante 15 minutos con un mensaje genérico. Un ingreso exitoso reinicia el conteo y los intentos rechazados durante el bloqueo no lo extienden. Verificable intentando ingresar antes, durante y después del bloqueo.
 - **RNF-16 (recuperación de clave):** el enlace de restablecimiento vence a 1 hora y es de un solo uso. Las claves y los enlaces no se registran en logs ni se muestran en claro. Verificable usando un enlace vencido/usado y revisando logs.
-- **RNF-17 (correo):** el envío de correo usa SMTP configurado por variables de entorno (host, puerto, cifrado, remitente, autenticación); las credenciales no se versionan. Remitente definido: `hospitaldhp@gmail.com` (SMTP Gmail `smtp.gmail.com:587`, STARTTLS, autenticación sí). La clave de correo se carga como secreto. Verificable con envío de prueba en entorno controlado.
+- **RNF-17 (correo):** el envío de correo usa SMTP configurado por variables de entorno (host, puerto, cifrado, remitente, autenticación); las credenciales no se versionan. Remitente definido: `hdp_usuarios@hotmail.com` (SMTP Hotmail/Outlook `smtp-mail.outlook.com:587`, STARTTLS, autenticación sí). La clave de correo se carga como secreto. Verificable con envío de prueba en entorno controlado.
 
 ## 7. Casos límite
 

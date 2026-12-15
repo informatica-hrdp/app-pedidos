@@ -115,13 +115,13 @@ Si el clonado falla, no seguir: es el problema más frecuente (credencial, firew
 | `PEDIDOS_DB_PORT` | `3306` |
 | `PEDIDOS_PUERTO` | `8000` |
 | `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
-| `EMAIL_HOST` | `smtp.gmail.com` |
+| `EMAIL_HOST` | `smtp-mail.outlook.com` |
 | `EMAIL_PORT` | `587` |
-| `EMAIL_HOST_USER` | `hospitaldhp@gmail.com` |
-| `EMAIL_HOST_PASSWORD` | Contraseña de aplicación de Gmail (secreto en Dokploy; no versionar) |
+| `EMAIL_HOST_USER` | `hdp_usuarios@hotmail.com` |
+| `EMAIL_HOST_PASSWORD` | Contraseña SMTP de la cuenta (secreto en Dokploy; no versionar) |
 | `EMAIL_USE_TLS` | `1` |
 | `EMAIL_USE_SSL` | `0` |
-| `DEFAULT_FROM_EMAIL` | `hospitaldhp@gmail.com` |
+| `DEFAULT_FROM_EMAIL` | `hdp_usuarios@hotmail.com` |
 
 Generar cada clave por separado:
 
@@ -131,7 +131,7 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"
 
 No reutilizar las claves de desarrollo ni guardarlas en el repositorio. Si una clave se filtra, rotarla en Dokploy, redesplegar y volver a crear los usuarios si corresponde.
 
-Para la recuperación de clave, el servidor necesita salida a Internet hacia `smtp.gmail.com:587`. La contraseña SMTP (`EMAIL_HOST_PASSWORD`) debe ser una contraseña de aplicación de Gmail, cargada como secreto.
+Para la recuperación de clave, el servidor necesita salida a Internet hacia `smtp-mail.outlook.com:587`. La contraseña SMTP (`EMAIL_HOST_PASSWORD`) debe cargarse como secreto (no versionar).
 
 ## 5. Primer despliegue **[humano]**
 

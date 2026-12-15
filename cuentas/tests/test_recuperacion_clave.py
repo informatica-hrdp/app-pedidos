@@ -16,12 +16,12 @@ class ConfiguracionCorreoTests(TestCase):
 
     def test_configuracion_smtp_usa_variables_de_entorno(self):
         # Los valores por defecto del proyecto (sin secretos reales).
-        self.assertEqual(settings.EMAIL_HOST, "smtp.gmail.com")
+        self.assertEqual(settings.EMAIL_HOST, "smtp-mail.outlook.com")
         self.assertEqual(settings.EMAIL_PORT, 587)
         self.assertTrue(settings.EMAIL_USE_TLS)
         self.assertFalse(settings.EMAIL_USE_SSL)
-        self.assertEqual(settings.DEFAULT_FROM_EMAIL, "hospitaldhp@gmail.com")
-        self.assertEqual(settings.EMAIL_HOST_USER, "hospitaldhp@gmail.com")
+        self.assertEqual(settings.DEFAULT_FROM_EMAIL, "hdp_usuarios@hotmail.com")
+        self.assertEqual(settings.EMAIL_HOST_USER, "hdp_usuarios@hotmail.com")
 
     def test_backend_de_correo_por_defecto_en_desarrollo_no_usa_smtp(self):
         # En desarrollo/tests no debe usar SMTP real (consola o locmem de tests).
