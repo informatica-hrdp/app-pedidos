@@ -237,6 +237,23 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Probar en `test_services.py` (límite, fuera de rango positivo y negativo) y en `test_importacion.py` (catálogo anterior intacto, rechazo registrado y detalle con fila/código).
   - Hecho cuando: los tests pasan, `ruff check .` y `makemigrations --check` están en verde.
 
+## Enmienda 2026-12-16: remitente y proveedor SMTP configurables (spec aprobada)
+
+- [x] **T44. Pruebas del nuevo remitente y proveedor SMTP (rojo).** RNF-17, CA-33
+  - Actualizar `cuentas/tests/test_recuperacion_clave.py`: defaults de Gmail (`smtp.gmail.com:587`, STARTTLS) y marcador `<REMITENTE_CONFIGURADO>` como remitente.
+  - Probar que el remitente configurado se usa en el mensaje y que no queda dirección real del remitente anterior en archivos versionados (correos de prueba ficticios).
+  - Hecho cuando: los tests nuevos fallan con la configuración actual y no escriben direcciones reales.
+
+- [x] **T45. Configuración SMTP y documentación (verde).** RNF-17, CA-33
+  - Cambiar defaults en `config/settings.py` y `docker-compose.yml`; actualizar `.env.example`, README, `docs/puesta-en-marcha.md` y `docs/despliegue-servidor-interno.md` con el marcador y la nota de contraseña de aplicación de Gmail.
+  - Quitar la dirección anterior de `plan.md`, `MEMORY.md` y cualquier otro archivo versionado; no tocar `.env` ni credenciales.
+  - Hecho cuando: los tests de T44 pasan y la búsqueda de la dirección anterior no da resultados en archivos versionados.
+
+- [x] **T46. Verificación de cierre de la enmienda.** RNF-17, CA-33
+  - Ejecutar `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check` y `check --deploy` con perfil de producción.
+  - Dejar registrado que el envío real con la cuenta configurada lo verifica la persona responsable fuera del repositorio.
+  - Hecho cuando: todos los checks pasan y el registro queda actualizado en `MEMORY.md`.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -288,5 +305,6 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RF-50 | T41 |
 | RF-51 | T40 |
 | RNF-16 | T41 |
-| RNF-17 | T39, T42 |
+| RNF-17 | T39, T42, T44, T45, T46 |
+| CA-33 | T44, T45, T46 |
 | RF-52, RF-53, CL-29, CA-32 | T43 |

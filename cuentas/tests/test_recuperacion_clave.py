@@ -1,10 +1,12 @@
-﻿"""Pruebas de recuperación de clave (T39/T41)."""
+﻿"""Pruebas de recuperación de clave (T39/T41/T44)."""
 
+import os
 import re
+from pathlib import Path
 
 from django.conf import settings
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from cuentas.models import Servicio, Usuario
@@ -15,13 +17,52 @@ class ConfiguracionCorreoTests(TestCase):
         self.assertEqual(settings.PASSWORD_RESET_TIMEOUT, 3600)
 
     def test_configuracion_smtp_usa_variables_de_entorno(self):
-        # Los valores por defecto del proyecto (sin secretos reales).
-        self.assertEqual(settings.EMAIL_HOST, "smtp-mail.outlook.com")
+        # Defaults del proyecto: Gmail y marcador; la dirección real va por entorno.
+        self.assertEqual(settings.EMAIL_HOST, "smtp.gmail.com")
         self.assertEqual(settings.EMAIL_PORT, 587)
         self.assertTrue(settings.EMAIL_USE_TLS)
         self.assertFalse(settings.EMAIL_USE_SSL)
-        self.assertEqual(settings.DEFAULT_FROM_EMAIL, "hdp_usuarios@hotmail.com")
-        self.assertEqual(settings.EMAIL_HOST_USER, "hdp_usuarios@hotmail.com")
+        self.assertEqual(settings.DEFAULT_FROM_EMAIL, "<REMITENTE_CONFIGURADO>")
+        self.assertEqual(settings.EMAIL_HOST_USER, "<REMITENTE_CONFIGURADO>")
+
+    @override_settings(
+        DEFAULT_FROM_EMAIL="remitente@example.com",
+        EMAIL_HOST_USER="remitente@example.com",
+    )
+    def test_el_remitente_configurado_se_usa_en_el_correo(self):
+        servicio = Servicio.objects.create(nombre="Servicio Prueba")
+        Usuario.objects.create_user(
+            username="persona.remitente",
+            email="persona.remitente@example.com",
+            password="clave-ficticia-01",
+            servicio=servicio,
+        )
+        self.client.post(
+            reverse("password_reset"), {"email": "persona.remitente@example.com"}
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].from_email, "remitente@example.com")
+
+    def test_no_queda_remitente_real_en_archivos_versionados(self):
+        raiz = Path(settings.BASE_DIR)
+        extensiones = {".py", ".md", ".yml", ".yaml", ".txt"}
+        excluidos = {".git", ".venv", "node_modules", "staticfiles", "__pycache__"}
+        # Se arman por partes para no versionar la dirección anterior completa.
+        patrones = ("hdp" + "_usuarios", "hotmail", "outlook")
+        encontrados = []
+        for directorio, subdirectorios, archivos in os.walk(raiz):
+            subdirectorios[:] = [d for d in subdirectorios if d not in excluidos]
+            for nombre in archivos:
+                ruta = Path(directorio) / nombre
+                if ruta.resolve() == Path(__file__).resolve():
+                    continue
+                if ruta.suffix not in extensiones and ruta.name != ".env.example":
+                    continue
+                texto = ruta.read_text(encoding="utf-8", errors="ignore")
+                for patron in patrones:
+                    if patron in texto:
+                        encontrados.append(f"{ruta.relative_to(raiz)}: {patron}")
+        self.assertEqual(encontrados, [])
 
     def test_backend_de_correo_por_defecto_en_desarrollo_no_usa_smtp(self):
         # En desarrollo/tests no debe usar SMTP real (consola o locmem de tests).

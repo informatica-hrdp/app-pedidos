@@ -4,6 +4,7 @@ Estado: borrador para clarificación (Etapa 2)
 Fecha: 2026-11-03
 Origen: `docs/notas-requisitos.md`
 Revisión: `spec-lint` aplicado el 2026-11-03 (44 RF, 12 RNF)
+Enmienda aplicada el 2026-12-16: remitente y proveedor SMTP configurables en el entorno; sin cambios en el flujo de recuperación de clave.
 
 ## 1. Contexto y problema
 
@@ -152,7 +153,7 @@ Reglas de identidad:
 - **RNF-14 (IP auditada):** el sistema registrará en cada intento de ingreso, exitoso o fallido, la dirección IP de origen de la persona y no la del servicio que publica la aplicación. Verificable comparando el registro con la IP de la máquina de origen.
 - **RNF-15 (límite de intentos):** SI una misma dirección IP acumula 10 intentos de ingreso fallidos en 15 minutos, ENTONCES el sistema rechazará nuevos intentos desde esa IP durante 15 minutos con un mensaje genérico. Un ingreso exitoso reinicia el conteo y los intentos rechazados durante el bloqueo no lo extienden. Verificable intentando ingresar antes, durante y después del bloqueo.
 - **RNF-16 (recuperación de clave):** el enlace de restablecimiento vence a 1 hora y es de un solo uso. Las claves y los enlaces no se registran en logs ni se muestran en claro. Verificable usando un enlace vencido/usado y revisando logs.
-- **RNF-17 (correo):** el envío de correo usa SMTP configurado por variables de entorno (host, puerto, cifrado, remitente, autenticación); las credenciales no se versionan. Remitente definido: `hdp_usuarios@hotmail.com` (SMTP Hotmail/Outlook `smtp-mail.outlook.com:587`, STARTTLS, autenticación sí). La clave de correo se carga como secreto. Verificable con envío de prueba en entorno controlado.
+- **RNF-17 (correo):** el envío de correo usa SMTP configurado por variables de entorno (host, puerto, cifrado, remitente, autenticación); las credenciales no se versionan. El servidor es `smtp.gmail.com:587` con STARTTLS y autenticación mediante contraseña de aplicación; la dirección del remitente se define en el entorno y no se fija en la spec. La clave de correo se carga como secreto. Verificable con envío de prueba en entorno controlado.
 
 ## 7. Casos límite
 
@@ -222,6 +223,7 @@ Reglas de identidad:
 - **CA-30:** Un enlace de recuperación vencido o ya usado no permite cambiar la clave e indica solicitar uno nuevo.
 - **CA-31:** El Administrador no puede guardar un usuario sin correo electrónico.
 - **CA-32:** Compras importa un archivo con un precio de referencia fuera de rango; el catálogo anterior sigue disponible y el aviso indica la fila y el código del insumo para corregir el archivo.
+- **CA-33:** con el remitente y la cuenta SMTP configurados en el entorno, una persona solicita recuperación de clave y recibe el enlace enviado desde esa dirección configurada.
 
 ## 9. Preguntas abiertas
 

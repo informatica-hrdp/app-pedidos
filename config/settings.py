@@ -144,6 +144,7 @@ CSRF_TRUSTED_ORIGINS = [
 
 # Correo para recuperación de clave. En desarrollo usa consola; en producción
 # se configura SMTP por variables de entorno (las credenciales van como secretos).
+# El remitente real llega por entorno: el default es solo un marcador visible.
 PASSWORD_RESET_TIMEOUT = 3600
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
@@ -151,13 +152,13 @@ EMAIL_BACKEND = os.getenv(
     if DEBUG
     else "django.core.mail.backends.smtp.EmailBackend",
 )
-EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-mail.outlook.com")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "hdp_usuarios@hotmail.com")
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "<REMITENTE_CONFIGURADO>")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "1") == "1"
 EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "0") == "1"
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "hdp_usuarios@hotmail.com")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "<REMITENTE_CONFIGURADO>")
 
 # Los errores se registran en la salida del contenedor. El filtro quita la
 # query string y las trazas, que pueden contener valores de formularios o

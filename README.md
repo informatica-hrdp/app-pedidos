@@ -91,13 +91,13 @@ En producción no se versiona un archivo `.env`: las variables se cargan en el e
 | `PEDIDOS_RESPALDOS_DIR` | No | `respaldos/` | Carpeta del host donde se guardan los respaldos. |
 | `PEDIDOS_RETENCION_DIAS` | No | `7` | Días de respaldos que se conservan. |
 | `EMAIL_BACKEND` | No | Consola en desarrollo; SMTP en Compose | Backend de correo. En producción usar `django.core.mail.backends.smtp.EmailBackend`. |
-| `EMAIL_HOST` | No | `smtp-mail.outlook.com` | Servidor SMTP para recuperación de clave. |
+| `EMAIL_HOST` | No | `smtp.gmail.com` | Servidor SMTP para recuperación de clave. |
 | `EMAIL_PORT` | No | `587` | Puerto SMTP. |
-| `EMAIL_HOST_USER` | No | `hdp_usuarios@hotmail.com` | Usuario SMTP/remitente. |
-| `EMAIL_HOST_PASSWORD` | Sí (si se usa recuperación) | Vacío | Contraseña SMTP. Cargar como secreto; no versionar. |
+| `EMAIL_HOST_USER` | No | `<REMITENTE_CONFIGURADO>` | Usuario SMTP; cargar la dirección del buzón en el entorno. |
+| `EMAIL_HOST_PASSWORD` | Sí (si se usa recuperación) | Vacío | Contraseña de aplicación de Gmail. Cargar como secreto; no versionar. |
 | `EMAIL_USE_TLS` | No | `1` | TLS (STARTTLS) para SMTP. |
 | `EMAIL_USE_SSL` | No | `0` | SSL para SMTP (alternativa a TLS). |
-| `DEFAULT_FROM_EMAIL` | No | `hdp_usuarios@hotmail.com` | Remitente de los correos. |
+| `DEFAULT_FROM_EMAIL` | No | `<REMITENTE_CONFIGURADO>` | Remitente de los correos; cargar la dirección del buzón en el entorno. |
 
 No leer, copiar ni versionar claves reales. La configuración de esta aplicación se define por variables de entorno; no usar el `.env` heredado de la aplicación anterior.
 

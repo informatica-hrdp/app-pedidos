@@ -316,18 +316,18 @@ Revisión con `django-security-review` aplicada al diseño:
 - **Django auth views built-in** (elegido) vs. flujo propio. Alternativa descartada: implementar tokens/envío manual (más código y riesgo). Justificación: simplicidad y seguridad probada.
 - **Email obligatorio en form/admin, no constraint DB nueva** (elegido) vs. `email` NOT NULL/unique con migración. Alternativa descartada: migración forzada que rompe usuarios existentes sin correo. Justificación: compatibilidad con CL-27 y decisión aprobada.
 - **Backend SMTP configurable por env; consola en desarrollo** (elegido) vs. SMTP fijo. Justificación: evita envíos reales en dev/tests y permite cambiar el proveedor SMTP por entorno.
-- **SMTP Hotmail/Outlook** confirmado por el Solicitante: `smtp-mail.outlook.com:587`, STARTTLS, remitente `hdp_usuarios@hotmail.com`, auth sí; clave como secreto. Requiere salida a Internet desde el servidor.
+- **SMTP del proveedor anterior** (antecedente histórico, reemplazado por la enmienda 2026-12-16): host anterior, STARTTLS, remitente fijado en la configuración, autenticación sí y clave como secreto. Requiere salida a Internet desde el servidor.
 
 ### 7. Configuración (variables nuevas)
 
 - `EMAIL_BACKEND` (default `django.core.mail.backends.console.EmailBackend` en dev; SMTP en prod)
-- `EMAIL_HOST` (default `smtp-mail.outlook.com`)
+- `EMAIL_HOST` (default `smtp.gmail.com` según enmienda 2026-12-16)
 - `EMAIL_PORT` (default `587`)
-- `EMAIL_HOST_USER` (default `hdp_usuarios@hotmail.com`)
+- `EMAIL_HOST_USER` (default `<REMITENTE_CONFIGURADO>` según enmienda 2026-12-16)
 - `EMAIL_HOST_PASSWORD` (secreto, vacío por defecto)
 - `EMAIL_USE_TLS` (default `1`)
 - `EMAIL_USE_SSL` (default `0`)
-- `DEFAULT_FROM_EMAIL` (default `hdp_usuarios@hotmail.com`)
+- `DEFAULT_FROM_EMAIL` (default `<REMITENTE_CONFIGURADO>` según enmienda 2026-12-16)
 - `PASSWORD_RESET_TIMEOUT` fijo en settings a `3600` (no secreto).
 
 ### 8. Estrategia de tests
@@ -397,3 +397,68 @@ Revisión con `django-security-review` aplicada al diseño:
 | Requisito | Tarea |
 |-----------|-------|
 | RF-38, RF-52, RF-53, CL-29, CA-32 | T43 |
+
+## 13. Enmienda 2026-12-16: remitente y proveedor SMTP configurables
+
+### 1. Componentes y archivos
+
+| Componente | Archivos | Responsabilidad |
+|------------|----------|-----------------|
+| Configuración de correo | `config/settings.py` | Defaults del SMTP (Gmail) y del remitente como marcador; la dirección real llega por entorno |
+| Compose | `docker-compose.yml` | Propagar las variables SMTP al servicio `web` con defaults sin dirección real |
+| Plantilla de entorno | `.env.example` | Documentar `EMAIL_HOST`, `EMAIL_HOST_USER` y `DEFAULT_FROM_EMAIL` con marcador, sin credenciales |
+| Documentación | `README.md`, `docs/puesta-en-marcha.md`, `docs/despliegue-servidor-interno.md` | Tablas de variables actualizadas y nota sobre contraseña de aplicación de Gmail |
+| Pruebas | `cuentas/tests/test_recuperacion_clave.py` | Verificar defaults, override por entorno y que no quede dirección real en el repositorio |
+| Registro | `MEMORY.md` | Enmienda aprobada y fase en curso |
+
+### 2. Modelo de datos y cambios de esquema
+
+- Sin cambios de esquema y sin migraciones: solo configuración, documentación y pruebas.
+- El correo de cada usuario sigue en `Usuario.email`; el flujo de restablecimiento no se modifica.
+
+### 3. Lógica de negocio en funciones puras
+
+- No se agrega lógica propia: Django construye y envía el mensaje con la configuración vigente.
+- Defaults: `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=1`, `EMAIL_USE_SSL=0`.
+- `EMAIL_HOST_USER` y `DEFAULT_FROM_EMAIL` tienen como default el marcador `<REMITENTE_CONFIGURADO>`; el valor real se entrega solo por variables de entorno.
+- `PASSWORD_RESET_TIMEOUT` sigue en `3600` (1 hora, RNF-16).
+
+### 4. Algoritmo principal
+
+1. Al iniciar, Django lee las variables SMTP del entorno; si faltan, usa los defaults de Gmail y el marcador.
+2. La persona solicita recuperación desde “Olvidé mi clave” y Django envía el enlace de un solo uso desde la dirección configurada.
+3. El enlace define la clave nueva igual que hoy; el remitente no interviene en el token ni en el vencimiento.
+4. La verificación de envío real se hace en un entorno controlado con la cuenta ya configurada por la persona responsable.
+
+### 5. Interfaz y flujos
+
+- Sin cambios de pantallas ni de textos: el enlace de recuperación y el mensaje genérico se mantienen.
+- Único cambio visible: el correo recibido figura con el remitente configurado en el entorno.
+
+### 6. Seguridad, permisos y auditoría
+
+- La autenticación SMTP usa contraseña de aplicación de Gmail, cargada como secreto en el entorno; no se lee ni se escribe en el repositorio.
+- La dirección institucional real no se copia a spec, plan, tareas, tests ni documentación; solo se usa marcador en esos archivos.
+- Los logs no registran credenciales ni el contenido del correo; se mantiene el filtro actual.
+- En pruebas se usan correos ficticios y el backend de consola/locmem; nunca envíos reales.
+
+### 7. Decisiones con su alternativa descartada
+
+- **SMTP de Gmail (`smtp.gmail.com:587`, STARTTLS)** elegido por el Solicitante frente a conservar el proveedor anterior. Alternativa descartada: el host anterior no corresponde al buzón nuevo y el envío fallaría.
+- **Contraseña de aplicación** elegida frente a la contraseña normal de la cuenta: es lo que Gmail exige para SMTP con autenticación y evita exponer la clave principal.
+- **Marcador `<REMITENTE_CONFIGURADO>` en spec, plan, tareas y docs** frente a escribir la dirección literal como estaba en RNF-17. Alternativa descartada: publicar un dato institucional en el repositorio.
+- **Sin dependencias nuevas**: se reutiliza la configuración SMTP que ya trae Django.
+
+### 8. Estrategia de tests
+
+- Actualizar `cuentas/tests/test_recuperacion_clave.py`: las aserciones que fijaban el remitente anterior pasan a comprobar `smtp.gmail.com`, puerto 587, TLS activo y el marcador como default.
+- Probar que un valor de entorno/distinto override el remitente, sin escribir la dirección real en el test (usar `remitente@example.com`).
+- Búsqueda de la dirección anterior en los archivos versionados para confirmar que no queda referencia.
+- Cierre: `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check` y `check --deploy` con perfil de producción.
+
+### 9. Trazabilidad
+
+| Requisito | Tarea |
+|-----------|-------|
+| RNF-17 | T44, T45 |
+| CA-33 | T45 |

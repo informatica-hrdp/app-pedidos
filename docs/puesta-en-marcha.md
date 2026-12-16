@@ -30,12 +30,12 @@ Para el caso concreto de un servidor interno con repositorio Git privado, ver [`
 | `PEDIDOS_DB_PORT` | No | `3306` |
 | `PEDIDOS_PUERTO` | No | `8000`; puerto del host que publica `web` |
 | `DJANGO_DEBUG` | No | `0` (el servicio `web` ya lo define) |
-| `EMAIL_HOST` | No | `smtp-mail.outlook.com` |
+| `EMAIL_HOST` | No | `smtp.gmail.com` |
 | `EMAIL_PORT` | No | `587` |
-| `EMAIL_HOST_USER` | No | `hdp_usuarios@hotmail.com` |
-| `EMAIL_HOST_PASSWORD` | Sí (recuperación) | Contraseña SMTP de la cuenta (secreto) |
+| `EMAIL_HOST_USER` | No | `<REMITENTE_CONFIGURADO>`; cargar la dirección del buzón |
+| `EMAIL_HOST_PASSWORD` | Sí (recuperación) | Contraseña de aplicación de Gmail (secreto) |
 | `EMAIL_USE_TLS` | No | `1` |
-| `DEFAULT_FROM_EMAIL` | No | `hdp_usuarios@hotmail.com` |
+| `DEFAULT_FROM_EMAIL` | No | `<REMITENTE_CONFIGURADO>`; cargar la dirección del buzón |
 
 Generar claves de prueba o producción sin reutilizar las de desarrollo:
 
