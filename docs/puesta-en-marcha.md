@@ -106,7 +106,7 @@ Después, desde `/admin/`:
 - [ ] Se muestra el aviso de duplicado cuando corresponde.
 - [ ] El pedido aparece en la consulta y en el detalle.
 - [ ] La exportación Excel abre con el modelo de cotización.
-- [ ] La exportación PDF muestra el logo, la leyenda de Compras debajo del logo, el bloque FG-68 y las firmas.
+- [ ] La exportación PDF muestra el logo, la leyenda de Compras en 12 pt en la esquina superior derecha y las firmas; no muestra el bloque de calidad ni leyenda debajo del logo.
 - [ ] Un usuario de Compras importa el catálogo y consulta pedidos de todos los servicios.
 - [ ] Un usuario de Servicio no puede importar catálogo ni ver pedidos de otro servicio.
 - [ ] Un administrador cambia el servicio de un usuario desde `/admin/`.

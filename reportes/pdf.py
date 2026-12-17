@@ -14,10 +14,6 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from pedidos.services import formatear_necesidad, formatear_solicita
 
 SISTEMA = "Sistema de Gestión de Compras"
-CALIDAD = "Sistema de Gestión de Calidad"
-CODIGO = "FG-68"
-REVISION = "Rev. 0"
-FECHA_REVISION = "31/12/2006"
 RUTA_LOGO = settings.BASE_DIR / "static" / "images" / "logo.png"
 
 ENCABEZADOS = [
@@ -113,19 +109,12 @@ def _pagina(lienzo, documento):
         lienzo.drawImage(
             str(RUTA_LOGO), 30, alto - 62, width=140, height=26, mask="auto"
         )
-    lienzo.setFont("Helvetica", 8.5)
-    lienzo.drawString(30, alto - 72, SISTEMA)
+    lienzo.setFont("Helvetica", 12)
+    lienzo.drawRightString(ancho - 30, alto - 30, SISTEMA)
 
-    lienzo.setFont("Helvetica-Bold", 8.5)
-    lienzo.drawRightString(ancho - 30, alto - 30, CALIDAD)
-    lienzo.setFont("Helvetica", 8)
-    lienzo.drawRightString(ancho - 30, alto - 42, f"{CODIGO} · {REVISION}")
-    lienzo.drawRightString(
-        ancho - 30, alto - 54, f"Fecha de revisión: {FECHA_REVISION}"
-    )
     lienzo.setFont("Helvetica", 7.5)
     impreso = timezone.localtime().strftime("%d/%m/%Y %H:%M")
-    lienzo.drawRightString(ancho - 30, alto - 66, f"Impreso: {impreso}")
+    lienzo.drawRightString(ancho - 30, alto - 42, f"Impreso: {impreso}")
 
     lienzo.setStrokeColor(colors.black)
     lienzo.setLineWidth(0.8)

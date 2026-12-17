@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6 (2026-12-17)
+
+- El encabezado del PDF ya no muestra "Sistema de Gestión de Calidad", el código FG-68, la revisión ni la fecha de revisión.
+- La leyenda "Sistema de Gestión de Compras" se traslada de debajo del logo a la esquina superior derecha, con 12 pt; el cambio alcanza al PDF que se abre al guardar y a los que se exportan después.
+
 ## 1.5 (2026-11-13)
 
 - La sesión se cierra a las 8 horas de su inicio, aunque la cookie siga vigente.

@@ -120,8 +120,8 @@ class PdfPedidoTests(PdfBase):
         _pagina(lienzo, None)
         ancho, alto = landscape(A4)
         llamadas = lienzo.mock_calls
-        fuente = call("setFont", "Helvetica", 12)
-        leyenda = call("drawRightString", ancho - 30, alto - 30, SISTEMA)
+        fuente = call.setFont("Helvetica", 12)
+        leyenda = call.drawRightString(ancho - 30, alto - 30, SISTEMA)
         self.assertIn(fuente, llamadas)
         self.assertIn(leyenda, llamadas)
         self.assertLess(llamadas.index(fuente), llamadas.index(leyenda))

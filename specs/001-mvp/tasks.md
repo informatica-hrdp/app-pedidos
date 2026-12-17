@@ -261,7 +261,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Comprobar el encabezado en el PDF exportado desde el detalle y en el PDF devuelto al guardar, con datos ficticios.
   - Hecho cuando: los tests nuevos fallan con el encabezado actual y no se tocó código de producción.
 
-- [ ] **T48. Encabezado del PDF (verde).** RF-32, RF-54, RF-55, RF-56, RNF-08, CA-19, CA-34
+- [x] **T48. Encabezado del PDF (verde).** RF-32, RF-54, RF-55, RF-56, RNF-08, CA-19, CA-34
   - Cambiar `reportes/pdf.py`: dibujar `SISTEMA` con Helvetica 12 en el extremo derecho, en la fila del bloque anterior; quitar el dibujo debajo del logo y las constantes del bloque de calidad; conservar "Impreso", la línea horizontal y la numeración de páginas.
   - Actualizar `docs/decisiones-tecnicas.md`, `docs/puesta-en-marcha.md`, `CHANGELOG.md` y README si mencionan el encabezado viejo; sin datos reales.
   - Hecho cuando: los tests de T47 pasan y no queda referencia al bloque eliminado en archivos versionados.
