@@ -1,12 +1,15 @@
 """Exportación a PDF con el formato institucional FG-68."""
 
+import json
 import re
+import uuid
 from datetime import date, time
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, call
 
 from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
+from reportlab.lib.pagesizes import A4, landscape
 
 from cuentas.models import Servicio, Usuario
 from cuentas.roles import COMPRAS, SERVICIO
@@ -99,32 +102,62 @@ class PdfPedidoTests(PdfBase):
             respuesta["Content-Disposition"],
         )
 
-    def test_el_encabezado_tiene_el_bloque_de_calidad(self):
+    def test_el_pdf_no_muestra_el_bloque_de_calidad(self):
         self.client.force_login(self.persona_a)
         contenido = self.contenido(self.exportar())
         for texto in (
-            SISTEMA,
             "Sistema de Gestión de Calidad",
             "FG-68",
             "Rev. 0",
+            "Fecha de revisión",
             "31/12/2006",
         ):
-            self.assertIn(texto, contenido)
+            self.assertNotIn(texto, contenido)
         self.assertNotIn("HOSPITAL REGIONAL DIEGO PAROISSIEN", contenido)
 
-    def test_el_sistema_de_compras_va_debajo_del_logo(self):
+    def test_la_leyenda_de_compras_va_en_la_esquina_superior_derecha_con_12_pt(self):
         lienzo = MagicMock()
         _pagina(lienzo, None)
-        llamadas = lienzo.drawString.call_args_list
-        textos = [llamada.args[2] for llamada in llamadas]
-        self.assertIn(SISTEMA, textos)
+        ancho, alto = landscape(A4)
+        llamadas = lienzo.mock_calls
+        fuente = call("setFont", "Helvetica", 12)
+        leyenda = call("drawRightString", ancho - 30, alto - 30, SISTEMA)
+        self.assertIn(fuente, llamadas)
+        self.assertIn(leyenda, llamadas)
+        self.assertLess(llamadas.index(fuente), llamadas.index(leyenda))
+
+    def test_la_leyenda_de_compras_no_va_debajo_del_logo(self):
+        lienzo = MagicMock()
+        _pagina(lienzo, None)
+        textos = [llamada.args[2] for llamada in lienzo.drawString.call_args_list]
+        self.assertNotIn(SISTEMA, textos)
         self.assertNotIn("HOSPITAL REGIONAL DIEGO PAROISSIEN", textos)
-        llamada_sistema = next(
-            llamada for llamada in llamadas if llamada.args[2] == SISTEMA
-        )
-        imagen = lienzo.drawImage.call_args
-        self.assertEqual(llamada_sistema.args[0], 30)
-        self.assertLess(llamada_sistema.args[1], imagen.args[2])
+
+    def test_el_pdf_del_guardado_tiene_el_mismo_encabezado(self):
+        self.client.force_login(self.persona_a)
+        datos = {
+            "necesidad": Necesidad.URGENTE,
+            "solicita": "Persona Prueba",
+            "observacion": "",
+            "items": json.dumps(
+                [
+                    {
+                        "codigo": "0101",
+                        "subins": 0,
+                        "descripcion": "Guante de examen",
+                        "unidad": "caja",
+                        "presentacion": "Caja x 100",
+                        "cantidad": "2",
+                    }
+                ]
+            ),
+            "token": str(uuid.uuid4()),
+        }
+        respuesta = self.client.post(reverse("nuevo_pedido"), datos)
+        contenido = self.contenido(self.client.get(respuesta["Location"]))
+        self.assertIn(SISTEMA, contenido)
+        for texto in ("Sistema de Gestión de Calidad", "FG-68", "31/12/2006"):
+            self.assertNotIn(texto, contenido)
 
     def test_los_datos_del_pedido_van_en_el_encabezado(self):
         self.client.force_login(self.persona_a)

@@ -462,3 +462,63 @@ Revisión con `django-security-review` aplicada al diseño:
 |-----------|-------|
 | RNF-17 | T44, T45 |
 | CA-33 | T45 |
+
+## 14. Enmienda 2026-12-17: encabezado del PDF FG-68
+
+### 1. Componentes y archivos
+
+| Componente | Archivos | Responsabilidad |
+|------------|----------|-----------------|
+| Generación del PDF | `reportes/pdf.py` | Dibujar la leyenda de Compras en 12 pt en la esquina superior derecha; quitar el bloque de calidad y la leyenda debajo del logo |
+| Pruebas | `reportes/tests/test_pdf.py` | Verificar texto, tamaño y posición en el PDF generado al exportar y al guardar |
+| Documentación | `docs/decisiones-tecnicas.md`, `docs/puesta-en-marcha.md`, `CHANGELOG.md`, `README.md` (si aplica) | Describir el encabezado vigente sin referencias al bloque eliminado |
+| Registro | `MEMORY.md` | Enmienda aprobada y fase en curso |
+
+### 2. Modelo de datos y cambios de esquema
+
+- Sin cambios de esquema y sin migraciones: solo cambia el dibujo del encabezado del PDF.
+- Los pedidos guardados no se editan (RF-23): el encabezado nuevo se aplica a todos los PDF generados desde ahora (CA-34).
+
+### 3. Lógica de negocio en funciones puras
+
+- No hay lógica de negocio nueva; los datos del pedido siguen saliendo de `datos_pdf`.
+- Se conserva una sola constante para la leyenda (`SISTEMA`) y se eliminan las del bloque de calidad.
+
+### 4. Algoritmo principal
+
+```
+_pagina(lienzo, documento):
+  dibujar el logo en la esquina superior izquierda
+  dibujar "Sistema de Gestión de Compras" con Helvetica 12 alineado a la derecha, en la fila del bloque anterior
+  dibujar "Impreso: <fecha y hora>" debajo de la leyenda
+  trazar la línea horizontal del encabezado
+```
+
+### 5. Interfaz y flujos
+
+- El PDF que se abre al guardar y el que se exporta desde el detalle usan el mismo generador y muestran el encabezado nuevo.
+- Debajo del logo queda solo el logo, sin texto nuevo en ese lugar.
+
+### 6. Seguridad, permisos y auditoría
+
+- Sin cambios de permisos ni de auditoría: se mantienen las verificaciones de acceso a detalle y exportación.
+- No se agregan datos personales al PDF; se conservan "Impreso" y la numeración de páginas.
+
+### 7. Decisiones con alternativa descartada
+
+| Decisión | Alternativa descartada | Motivo |
+|----------|------------------------|--------|
+| Trasladar la leyenda al extremo superior derecho con 12 pt | Duplicarla debajo del logo y en el bloque derecho | El Solicitante pidió moverla, no repetirla; 12 pt fija "letras medianas" con un valor verificable |
+| Borrar Calidad, FG-68, revisión y fecha de revisión | Conservar FG-68 como referencia del formulario | El Solicitante pidió sacar todo ese bloque |
+| Aplicar el cambio a todos los PDF | Aplicarlo solo al PDF que se abre al guardar | El encabezado pertenece al generador compartido y los pedidos guardados no se editan |
+
+### 8. Estrategia de tests
+
+- `reportes/tests/test_pdf.py`: comprobar que la leyenda se dibuja con 12 pt y alineada a la derecha, que no queda debajo del logo y que el PDF no contiene los textos del bloque eliminado; verificarlo en la exportación y en la respuesta de guardado.
+- Sin datos reales: solo servicios, usuarios e insumos ficticios que ya usa la suite.
+
+### 9. Trazabilidad
+
+| Requisito | Tarea |
+|-----------|-------|
+| RF-32, RF-54, RF-55, RF-56, RNF-08, CA-19, CA-34 | T47, T48, T49 |

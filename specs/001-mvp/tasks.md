@@ -254,6 +254,23 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Dejar registrado que el envío real con la cuenta configurada lo verifica la persona responsable fuera del repositorio.
   - Hecho cuando: todos los checks pasan y el registro queda actualizado en `MEMORY.md`.
 
+## Enmienda 2026-12-17: encabezado del PDF FG-68 (spec aprobada)
+
+- [x] **T47. Pruebas del encabezado nuevo (rojo).** RF-54, RF-55, RF-56, CA-34
+  - Actualizar `reportes/tests/test_pdf.py`: la leyenda se dibuja con Helvetica 12 y alineada al extremo derecho; no se dibuja debajo del logo; el contenido no incluye "Sistema de Gestión de Calidad", "FG-68", "Rev. 0" ni "Fecha de revisión".
+  - Comprobar el encabezado en el PDF exportado desde el detalle y en el PDF devuelto al guardar, con datos ficticios.
+  - Hecho cuando: los tests nuevos fallan con el encabezado actual y no se tocó código de producción.
+
+- [ ] **T48. Encabezado del PDF (verde).** RF-32, RF-54, RF-55, RF-56, RNF-08, CA-19, CA-34
+  - Cambiar `reportes/pdf.py`: dibujar `SISTEMA` con Helvetica 12 en el extremo derecho, en la fila del bloque anterior; quitar el dibujo debajo del logo y las constantes del bloque de calidad; conservar "Impreso", la línea horizontal y la numeración de páginas.
+  - Actualizar `docs/decisiones-tecnicas.md`, `docs/puesta-en-marcha.md`, `CHANGELOG.md` y README si mencionan el encabezado viejo; sin datos reales.
+  - Hecho cuando: los tests de T47 pasan y no queda referencia al bloque eliminado en archivos versionados.
+
+- [ ] **T49. Verificación de cierre de la enmienda.** RF-54, RF-55, RF-56, CA-34
+  - Ejecutar `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check` y `check --deploy` con perfil de producción.
+  - Registrar la enmienda y el resultado en `MEMORY.md`.
+  - Hecho cuando: todos los checks pasan y el registro queda actualizado.
+
 ## Trazabilidad RF/RNF → tareas
 
 | Requisito | Tareas |
@@ -308,3 +325,4 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | RNF-17 | T39, T42, T44, T45, T46 |
 | CA-33 | T44, T45, T46 |
 | RF-52, RF-53, CL-29, CA-32 | T43 |
+| RF-32, RF-54, RF-55, RF-56, RNF-08, CA-19, CA-34 | T47, T48, T49 |

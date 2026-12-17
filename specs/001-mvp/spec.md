@@ -5,6 +5,7 @@ Fecha: 2026-11-03
 Origen: `docs/notas-requisitos.md`
 Revisión: `spec-lint` aplicado el 2026-11-03 (44 RF, 12 RNF)
 Enmienda aplicada el 2026-12-16: remitente y proveedor SMTP configurables en el entorno; sin cambios en el flujo de recuperación de clave.
+Enmienda aplicada el 2026-12-17: encabezado del PDF sin bloque de calidad y con la leyenda de Compras en 12 pt en la esquina superior derecha.
 
 ## 1. Contexto y problema
 
@@ -110,7 +111,10 @@ Reglas de identidad:
 - **RF-29:** DONDE la persona tenga el rol de Compras, EL SISTEMA le mostrará los pedidos de todos los servicios y le permitirá filtrar por servicio.
 - **RF-30:** EL SISTEMA permitirá ver el detalle de un pedido con sus datos generales y sus insumos.
 - **RF-31:** EL SISTEMA permitirá exportar un pedido individual a Excel con el modelo de cotización, dejando vacíos los campos de proveedor, CUIT, domicilio, teléfono, email, precio unitario, precio total y total.
-- **RF-32:** EL SISTEMA permitirá exportar un pedido individual a PDF con el formato institucional: logo, leyenda "Sistema de Gestión de Compras" debajo del logo, bloque "Sistema de Gestión de Calidad" con código FG-68, revisión y fecha de revisión, número de pedido, fecha, hora, servicio, solicitante, necesidad, tabla con renglón, código, descripción, unidad, presentación, marca (vacía) y cantidad, observación y líneas de firma.
+- **RF-32:** EL SISTEMA permitirá exportar un pedido individual a PDF con número de pedido, fecha, hora, servicio, solicitante, necesidad, tabla con renglón, código, descripción, unidad, presentación, marca (vacía) y cantidad, observación y líneas de firma.
+- **RF-54:** EL SISTEMA mostrará en la esquina superior derecha del PDF la leyenda "Sistema de Gestión de Compras" con tamaño de 12 pt.
+- **RF-55:** EL SISTEMA omitirá en el PDF el bloque "Sistema de Gestión de Calidad", incluido su código FG-68, su revisión y su fecha de revisión.
+- **RF-56:** EL SISTEMA no mostrará la leyenda "Sistema de Gestión de Compras" debajo del logo del PDF.
 - **RF-33:** EL SISTEMA permitirá exportar a Excel el resultado de una consulta, con los mismos datos que muestra el listado.
 - **RF-34:** SI la persona intenta ver o exportar un pedido de un servicio distinto al suyo y no tiene el rol de Compras, ENTONCES EL SISTEMA negará la operación.
 - **RF-35:** SI el pedido solicitado no existe, ENTONCES EL SISTEMA informará que no se encontró.
@@ -144,7 +148,7 @@ Reglas de identidad:
 - **RNF-05 (dispositivos):** las pantallas son usables en computadora, tablet y celular, sin desplazamiento horizontal en las tareas principales (iniciar sesión, cargar pedido, consultar). Verificable en los tres tamaños.
 - **RNF-06 (rendimiento):** la búsqueda de insumos devuelve resultados en menos de 1 segundo con el volumen declarado (~15 servicios, más de 7 pedidos por día, catálogo del SIDICO). Verificable con medición repetida.
 - **RNF-07 (integridad):** ningún pedido queda guardado parcialmente ante un corte de conexión o un error de la base. Verificable interrumpiendo el guardado.
-- **RNF-08 (exportaciones):** el Excel de un pedido replica el modelo de cotización (encabezado con número, fecha, necesidad y depósito; detalle con renglón, código-subinsumo, insumo, presentación/unidad, marca y cantidad; totales y bloques de proveedor vacíos) y el PDF replica el formato institucional FG-68 descrito en RF-32. Ambos se abren sin errores y son legibles. Verificable abriendo los archivos generados y comparándolos con los modelos de `docs/formatos/`.
+- **RNF-08 (exportaciones):** el Excel de un pedido replica el modelo de cotización (encabezado con número, fecha, necesidad y depósito; detalle con renglón, código-subinsumo, insumo, presentación/unidad, marca y cantidad; totales y bloques de proveedor vacíos) y el PDF replica el formato institucional FG-68 descrito en RF-32, RF-54, RF-55 y RF-56. Ambos se abren sin errores y son legibles. Verificable abriendo los archivos generados y comparándolos con los modelos de `docs/formatos/`.
 - **RNF-09 (auditoría):** el sistema registra los inicios de sesión (exitosos y fallidos) y cada importación de catálogo con fecha, hora y usuario. La creación de pedidos se identifica por servicio, fecha y hora, según lo acordado con el Solicitante. Verificable consultando el registro.
 - **RNF-10 (disponibilidad):** el sistema está disponible las 24 horas, todos los días; una caída del catálogo o de una exportación no impide consultar los pedidos existentes. Verificable con pruebas de falla controlada y con el registro de disponibilidad.
 - **RNF-11 (fechas):** las fechas se muestran en formato día/mes/año y las horas en formato de 24 horas, en la zona horaria de la institución. Verificable en pantalla y en las exportaciones.
@@ -209,7 +213,7 @@ Reglas de identidad:
 - **CA-16:** Una persona sin servicio asignado no puede cargar pedidos y recibe la indicación de contactar a quien administra los usuarios.
 - **CA-17:** Un doble clic en "Guardar" produce un solo pedido.
 - **CA-18:** El Excel de un pedido sigue el modelo de cotización y los campos de proveedor y precios aparecen vacíos.
-- **CA-19:** El PDF de un pedido sigue el formato institucional FG-68, con logo, leyenda "Sistema de Gestión de Compras" debajo del logo, columna "Marca" vacía y líneas de firma; no muestra el nombre de la institución.
+- **CA-19:** El PDF de un pedido sigue el formato institucional FG-68, con logo, columna "Marca" vacía y líneas de firma; la leyenda "Sistema de Gestión de Compras" aparece en 12 pt en la esquina superior derecha y no muestra el nombre de la institución.
 - **CA-20:** Si "Solicita" está vacío, el campo aparece en blanco en el Excel y en el PDF; si tiene valor, se muestra.
 - **CA-21:** Un administrador crea un usuario, le asigna un servicio y ese usuario puede cargar pedidos; un usuario común no accede a la administración.
 - **CA-22:** Un usuario de Compras carga un pedido para un servicio elegido y el pedido queda asociado a ese servicio.
@@ -224,6 +228,7 @@ Reglas de identidad:
 - **CA-31:** El Administrador no puede guardar un usuario sin correo electrónico.
 - **CA-32:** Compras importa un archivo con un precio de referencia fuera de rango; el catálogo anterior sigue disponible y el aviso indica la fila y el código del insumo para corregir el archivo.
 - **CA-33:** con el remitente y la cuenta SMTP configurados en el entorno, una persona solicita recuperación de clave y recibe el enlace enviado desde esa dirección configurada.
+- **CA-34:** Tanto el PDF que se abre al guardar un pedido como el que se exporta desde el detalle muestran "Sistema de Gestión de Compras" en 12 pt en la esquina superior derecha; ninguno muestra el bloque de calidad, su código, su revisión, su fecha de revisión ni leyenda debajo del logo.
 
 ## 9. Preguntas abiertas
 
@@ -231,7 +236,7 @@ Reglas de identidad:
 |---|----------|-------------|---------|
 | Q1 | **Resuelta 2026-11-03:** se mantienen los seis valores de necesidad (Prioridad Baja, Prioridad Media, Urgente, Inmediatamente, Por Receta, Por Licitación). | Solicitante | — |
 | Q2 | **Resuelta 2026-11-03:** sin periodicidad fija; se importa cuando cambia el catálogo y la operación la inicia a mano una persona de Compras. | Solicitante | — |
-| Q3 | **Resuelta 2026-11-03, actualizada 2026-11-06:** el Excel replica el modelo de cotización, disponible para todos los usuarios, con proveedor y precios vacíos para que Compras los complete fuera del sistema; el PDF replica el formato institucional FG-68 con logo, leyenda "Sistema de Gestión de Compras" debajo del logo, sin el nombre de la institución, y columna "Marca" vacía. Modelos en `docs/formatos/`. | Solicitante | — |
+| Q3 | **Resuelta 2026-11-03, actualizada 2026-11-06 y 2026-12-17:** el Excel replica el modelo de cotización, disponible para todos los usuarios, con proveedor y precios vacíos para que Compras los complete fuera del sistema; el PDF replica el formato institucional FG-68 con logo, leyenda "Sistema de Gestión de Compras" en 12 pt en la esquina superior derecha, sin el bloque de calidad ni leyenda debajo del logo, sin el nombre de la institución y con columna "Marca" vacía. Modelos en `docs/formatos/`. | Solicitante | — |
 | Q4 | **Resuelta 2026-11-03:** se confirma el alcance. El pedido queda identificado por servicio, fecha y hora; no se registra la autoría por persona. | Solicitante | — |
 | Q5 | **Resuelta 2026-11-03, actualizada 2026-11-06:** cada usuario tiene un servicio asignado en su registro y el sistema lo toma de ahí; un usuario pertenece a un solo servicio. Los cambios de servicio los realiza el rol Administrador desde el panel de administración. | Responsable técnico | - |
 | Q6 | **Resuelta 2026-11-03:** si "Solicita" está vacío, el campo sale en blanco en el Excel y en el PDF; si tiene valor, se muestra. | Solicitante | — |
