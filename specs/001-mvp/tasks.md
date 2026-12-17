@@ -266,7 +266,7 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
   - Actualizar `docs/decisiones-tecnicas.md`, `docs/puesta-en-marcha.md`, `CHANGELOG.md` y README si mencionan el encabezado viejo; sin datos reales.
   - Hecho cuando: los tests de T47 pasan y no queda referencia al bloque eliminado en archivos versionados.
 
-- [ ] **T49. Verificación de cierre de la enmienda.** RF-54, RF-55, RF-56, CA-34
+- [x] **T49. Verificación de cierre de la enmienda.** RF-54, RF-55, RF-56, CA-34
   - Ejecutar `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check` y `check --deploy` con perfil de producción.
   - Registrar la enmienda y el resultado en `MEMORY.md`.
   - Hecho cuando: todos los checks pasan y el registro queda actualizado.
