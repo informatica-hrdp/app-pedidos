@@ -522,3 +522,68 @@ _pagina(lienzo, documento):
 | Requisito | Tarea |
 |-----------|-------|
 | RF-32, RF-54, RF-55, RF-56, RNF-08, CA-19, CA-34 | T47, T48, T49 |
+
+## 15. Enmienda 2026-12-28: enlace «Manual de uso» y manual con capturas reales
+
+### 1. Componentes y archivos
+
+| Componente | Archivos | Responsabilidad |
+|------------|----------|-----------------|
+| Pie y menú móvil | `templates/base.html` | Reemplazar «Pedidos de insumos» del lado derecho del pie por el enlace «Manual de uso» al PDF; agregar el mismo enlace al menú de celular |
+| Manual en Word | `docs/manual-usuario-pedidos.docx` | Guía para los usuarios con las capturas reales y el texto de los cuatro temas |
+| Manual en PDF enlazado | `static/manual/manual-usuario-pedidos.pdf` | Versión PDF servida como archivo estático, destino del enlace «Manual de uso» |
+| Copia del PDF junto al Word | `docs/manual-usuario-pedidos.pdf` | Entregable para distribuir o imprimir junto al `.docx` |
+| Pruebas | `comun/tests/test_interfaz.py` | Verificar el pie, el destino del enlace y la presencia de los archivos del manual |
+| Registro | `MEMORY.md` | Enmienda aprobada y resultado de los checks |
+
+### 2. Modelo de datos y cambios de esquema
+
+- Sin cambios de esquema ni migraciones: solo cambia una plantilla y se suman archivos de documentación y estáticos.
+
+### 3. Lógica de negocio en funciones puras
+
+- No hay lógica de negocio nueva: el enlace usa `{% static %}` y el PDF es un archivo versionado servido por el middleware de estáticos ya configurado.
+
+### 4. Algoritmo principal
+
+```
+pie de base.html:
+  izquierda: "Hospital Regional Diego Paroissien · Uso interno"
+  derecha: <a href="{% static 'manual/manual-usuario-pedidos.pdf' %}" target="_blank">Manual de uso</a>
+menú móvil:
+  agregar el mismo enlace «Manual de uso»
+```
+
+### 5. Interfaz y flujos
+
+- Después de ingresar, el menú lateral y el pie de página se muestran en todas las pantallas autenticadas. En el pie, el texto del extremo derecho pasa de «Pedidos de insumos» a «Manual de uso», que abre el PDF en una pestaña nueva.
+- En celular, «Manual de uso» también está dentro del menú desplegable.
+- El login no muestra menú ni pie, por lo que no cambia.
+- El manual cubre: ingreso y cierre de sesión; alta de pedido (incluidos los avisos de duplicado y la apertura del PDF); consulta, filtros y exportaciones; importación del catálogo SIDICO; y administración de usuarios y claves por el rol Administrador (alta, rol, cambio de clave y desactivación, sin recuperación por correo).
+- Las capturas se toman de la aplicación real en un entorno local descartable con datos ficticios (`Servicio Alfa`, `Persona Prueba 01`, `0101 / Guante de examen`, `persona.beta@example.com`), con el logo del hospital en el encabezado. No se usan usuarios, servicios, pedidos ni catálogo de ninguna base con datos institucionales.
+
+### 6. Seguridad, permisos y auditoría
+
+- El PDF se sirve como archivo estático dentro del perímetro de la red interna (RNF-04); contiene únicamente datos ficticios y explicaciones de uso, sin credenciales ni información sensible.
+- No se modifican permisos, sesiones ni auditoría: el enlace está en la plantilla base y no agrega vistas ni endpoints nuevos.
+- Las capturas del panel de administración muestran solo campos del formulario y datos ficticios, nunca claves en claro ni datos reales de personal.
+
+### 7. Decisiones con alternativa descartada
+
+| Decisión | Alternativa descartada | Motivo |
+|----------|------------------------|--------|
+| Servir el PDF como archivo estático en `/static/manual/` | Agregar una vista autenticada para descargarlo | Reutiliza WhiteNoise sin código ni dependencias nuevas; el manual no contiene datos sensibles y el sistema ya está limitado a la red interna |
+| Conservar `docs/manual-usuario-pedidos.docx` y agregar su PDF | Crear otro archivo con la grafía «manual-susario-pedidos.docx» | Es el archivo del manual ya versionado; la grafía del pedido fue un error de tipeo, no un nombre nuevo |
+| Capturas en entorno descartable con datos ficticios | Capturar la base local `pedidos-mudanza` o la de producción | Esa base contiene usuarios y catálogo que parecen reales; la constitución prohíbe datos reales en capturas |
+| Incluir en «claves» solo la administración por el rol Administrador | Documentar el flujo de recuperación por correo | El Solicitante pidió «administrar las claves» y el alcance aprobado es alta/cambio de usuarios y contraseñas |
+
+### 8. Estrategia de tests
+
+- `comun/tests/test_interfaz.py`: para cada rol, comprobar que el pie contiene «Manual de uso» apuntando a `/static/manual/manual-usuario-pedidos.pdf` y que ya no muestra `<span>Pedidos de insumos</span>`; comprobar que el enlace está también en el menú móvil y que el PDF enlazado es encontrado por los finders de estáticos y tiene estructura válida. La validación del `.docx` (OOXML con 7 capturas, sin datos reales) se hace fuera del contenedor porque `.dockerignore` excluye `docs/`.
+- Cierre: `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check` y `check --deploy` con perfil de producción.
+
+### 9. Trazabilidad
+
+| Requisito | Tarea |
+|-----------|-------|
+| RF-57, RF-58, RF-59, CL-30, CA-35 | T50, T51, T52 |

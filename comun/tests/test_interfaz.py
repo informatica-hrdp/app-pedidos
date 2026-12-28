@@ -1,9 +1,11 @@
 """Pruebas de la interfaz base, el inicio y los menús por rol."""
 
+import re
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.models import Group
+from django.contrib.staticfiles import finders
 from django.test import TestCase
 from django.urls import reverse
 
@@ -92,6 +94,15 @@ class InterfazBase(TestCase):
         self.assertContains(respuesta, 'id="contenido"')
         self.assertNotContains(respuesta, "cdn.tailwindcss.com")
 
+    def test_el_pie_muestra_manual_de_uso_en_lugar_de_pedidos_de_insumos(self):
+        ruta = "/static/manual/manual-usuario-pedidos.pdf"
+        for persona in self.personas.values():
+            respuesta = self.inicio(persona)
+            self.assertContains(respuesta, f'<a href="{ruta}"')
+            self.assertContains(respuesta, ">Manual de uso</a>")
+            self.assertNotContains(respuesta, "<span>Pedidos de insumos</span>")
+            self.assertGreaterEqual(respuesta.content.count(b">Manual de uso</a>"), 2)
+
 
 class LoginInterfazTests(TestCase):
     def test_el_login_es_publico_y_usa_el_css_compilado(self):
@@ -137,3 +148,14 @@ class CssCompiladoTests(TestCase):
 
     def test_la_url_de_estaticos_es_absoluta(self):
         self.assertEqual(settings.STATIC_URL, "/static/")
+
+
+class ManualDeUsoArchivosTests(TestCase):
+    def test_el_pdf_del_enlace_esta_versionado_y_es_valido(self):
+        ruta = finders.find("manual/manual-usuario-pedidos.pdf")
+        self.assertIsNotNone(ruta)
+        datos = Path(ruta).read_bytes()
+        self.assertEqual(datos[:5], b"%PDF-")
+        self.assertIn(b"%%EOF", datos)
+        self.assertGreater(len(datos), 10000)
+        self.assertGreaterEqual(len(re.findall(rb"/Type\s*/Page\b", datos)), 5)

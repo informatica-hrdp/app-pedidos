@@ -326,3 +326,27 @@ Regla: tests primero. Una tarea por vez, commit `Tn: descripción`, y detenerse.
 | CA-33 | T44, T45, T46 |
 | RF-52, RF-53, CL-29, CA-32 | T43 |
 | RF-32, RF-54, RF-55, RF-56, RNF-08, CA-19, CA-34 | T47, T48, T49 |
+
+## Enmienda 2026-12-28: enlace «Manual de uso» y manual con capturas reales (spec y plan aprobados)
+
+- [x] **T50. Pruebas del pie «Manual de uso» y de los archivos del manual (rojo).** RF-57, RF-58, RF-59, CL-30, CA-35
+  - Agregar en `comun/tests/test_interfaz.py` pruebas por rol: el pie muestra «Manual de uso» con destino `/static/manual/manual-usuario-pedidos.pdf` y ya no muestra «Pedidos de insumos» en el pie; el enlace está también en el menú móvil.
+  - Probar que `static/manual/manual-usuario-pedidos.pdf` es encontrado por los finders de estáticos y tiene estructura PDF válida con al menos 5 páginas.
+  - Validar por fuera del contenedor (`.dockerignore` excluye `docs/`) que `docs/manual-usuario-pedidos.docx` sea OOXML válido con 7 capturas, que `docs/manual-usuario-pedidos.pdf` sea igual al PDF enlazado y que el texto no contenga datos reales de personas.
+  - Hecho cuando: los tests nuevos fallan con la plantilla o sin el PDF enlazado y no usan datos reales.
+
+- [x] **T51. Pie con «Manual de uso» y manual con capturas reales (verde).** RF-57, RF-58, RF-59, CL-30, CA-35
+  - Reemplazar «Pedidos de insumos» por el enlace «Manual de uso» en el pie derecho de `templates/base.html` y agregarlo al menú móvil.
+  - Regenerar `docs/manual-usuario-pedidos.docx` y `static/manual/manual-usuario-pedidos.pdf` (más copia en `docs/`) con 7 capturas reales de la app tomadas en entorno descartable con datos ficticios y el logo del hospital, cubriendo ingreso, alta y consulta de pedidos, importación de catálogo y administración de claves.
+  - Hecho cuando: los tests de T50 pasan y el PDF responde HTTP 200 `application/pdf` en el entorno local.
+
+- [x] **T52. Verificación de cierre de la enmienda.** RF-57, RF-58, RF-59, CL-30, CA-35
+  - Ejecutar `python manage.py test`, `ruff check .`, `python manage.py makemigrations --check` y `check --deploy` con perfil de producción.
+  - Registrar la enmienda, los checks y el estado del despliegue en `MEMORY.md`.
+  - Hecho cuando: todos los checks pasan y el registro queda actualizado; el commit, push y redespliegue quedan a cargo de la persona responsable.
+
+## Trazabilidad RF/RNF → tareas (continuación)
+
+| Requisito | Tareas |
+|-----------|--------|
+| RF-57, RF-58, RF-59, CL-30, CA-35 | T50, T51, T52 |

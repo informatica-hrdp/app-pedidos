@@ -139,6 +139,12 @@ Reglas de identidad:
 - **RF-43:** DONDE la persona tenga el rol Compras, EL SISTEMA le permitirá elegir el servicio destinatario al cargar un pedido.
 - **RF-44:** CUANDO la persona agregue un insumo, EL SISTEMA le permitirá registrar una observación opcional por insumo, que se muestra junto a la descripción en pantalla y en las exportaciones.
 
+### Manual de uso
+
+- **RF-57:** EL SISTEMA mostrará «Manual de uso» en el lado derecho del pie de página de las pantallas con menú, en lugar de «Pedidos de insumos».
+- **RF-58:** CUANDO la persona haga clic en «Manual de uso», EL SISTEMA abrirá el manual de usuario en formato PDF.
+- **RF-59:** EL SISTEMA dispondrá del manual de usuario en formatos Word y PDF con capturas reales de las pantallas de la aplicación, el logo del hospital y datos ficticios, que cubra cómo hacer un pedido, cómo consultar un pedido, cómo importar insumos y cómo administrar las claves desde el rol Administrador.
+
 ## 6. Requisitos no funcionales (RNF)
 
 - **RNF-01 (seguridad y permisos):** toda función requiere sesión activa; solo Compras importa el catálogo y consulta todos los servicios. Verificable con pruebas de acceso por rol.
@@ -192,6 +198,7 @@ Reglas de identidad:
 | CL-27 | Usuario existente sin correo cargado | No puede recuperar por correo hasta que el Administrador le registre un correo; el login normal sigue funcionando | RF-47, RF-51 |
 | CL-28 | El Administrador intenta guardar un usuario sin correo | Se rechaza el cambio y se indica que el correo es obligatorio | RF-51 |
 | CL-29 | Archivo del SIDICO con precio de referencia de valor absoluto mayor a 9.999.999.999,99 | Se rechaza, se conserva el catálogo anterior y el aviso indica la fila y el código del insumo | RF-52, RF-53 |
+| CL-30 | Se abre «Manual de uso» desde el pie de página o desde el menú en celular | Se abre el mismo manual en PDF, sin datos reales de personas | RF-57, RF-58 |
 
 ## 8. Criterios de aceptación
 
@@ -229,6 +236,7 @@ Reglas de identidad:
 - **CA-32:** Compras importa un archivo con un precio de referencia fuera de rango; el catálogo anterior sigue disponible y el aviso indica la fila y el código del insumo para corregir el archivo.
 - **CA-33:** con el remitente y la cuenta SMTP configurados en el entorno, una persona solicita recuperación de clave y recibe el enlace enviado desde esa dirección configurada.
 - **CA-34:** Tanto el PDF que se abre al guardar un pedido como el que se exporta desde el detalle muestran "Sistema de Gestión de Compras" en 12 pt en la esquina superior derecha; ninguno muestra el bloque de calidad, su código, su revisión, su fecha de revisión ni leyenda debajo del logo.
+- **CA-35:** En las pantallas con menú posteriores al ingreso, el pie de página muestra «Manual de uso» del lado derecho y ya no muestra «Pedidos de insumos» en ese lugar; al hacer clic se abre el manual en PDF. Los archivos Word y PDF del manual contienen capturas de las pantallas reales con el logo del hospital, solo datos ficticios y explican cómo hacer un pedido, consultarlo, importar insumos y administrar las claves como Administrador.
 
 ## 9. Preguntas abiertas
 
